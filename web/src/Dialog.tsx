@@ -2,8 +2,8 @@ import { useEffect, useRef, type ReactNode } from 'react'
 import { X } from 'lucide-react'
 import { format, type Replay } from './domain'
 
-export function Dialog({ title, children, close }: {
-  title: string, children: ReactNode, close: () => void
+export function Dialog({ title, children, close, className, actions }: {
+  title: string, children: ReactNode, close: () => void, className?: string, actions?: ReactNode
 }) {
   const dialog = useRef<HTMLDialogElement>(null)
   useEffect(() => {
@@ -11,12 +11,13 @@ export function Dialog({ title, children, close }: {
     current.showModal()
     return () => current.close()
   }, [])
-  return <dialog ref={dialog} onCancel={close} aria-label={title} onClick={event => {
+  return <dialog className={className} ref={dialog} onCancel={close} aria-label={title} onClick={event => {
     if (event.target === dialog.current) close()
   }}>
     <article>
       <div className="panel-header">
         <h2>{title}</h2>
+        {actions}
         <button aria-label="Close dialog" onClick={close}><X size={20} /></button>
       </div>
       {children}
@@ -33,7 +34,8 @@ export function Method({ metrics, close }: { metrics: Replay['metrics'], close: 
     <h3>What the model knew</h3>
     <p>XGBoost uses the promised window, approval timing, product and shipping details, and transit
       times from orders already delivered at approval. The map connects states. The model uses
-      approximate straight-line distances between postal areas.</p>
+      approximate straight-line distances between postal areas. Open any order to see which inputs
+      raised or lowered its score and how each rule ranked it.</p>
     <h3>What counts as late</h3>
     <p>Delivery after the promised calendar date counts as late. Reveal outcomes to count how
       many late orders each policy flagged. The record contains no experiment with faster shipping,

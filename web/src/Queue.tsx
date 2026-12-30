@@ -1,8 +1,7 @@
 import { useState } from 'react'
 import { ArrowRight, Check, ChevronLeft, ChevronRight, Download, Search, X } from 'lucide-react'
 import states from './brazil.json'
-import { dateLabel, exportQueue, format, money, percent, type Order, type Policy } from './domain'
-import { Dialog } from './Dialog'
+import { dateLabel, exportQueue, money, percent, type Order, type Policy } from './domain'
 
 type QueueProps = {
   day: string
@@ -10,6 +9,7 @@ type QueueProps = {
   selected: Order[]
   revealed: boolean
   policy: Policy
+  inspect: (id: string) => void
 }
 const PAGE_SIZE = 8
 
@@ -19,33 +19,10 @@ function Arrival({ delay }: { delay: number }) {
   </span>
 }
 
-function OrderDetails({ item, day, chosen, policy, revealed, close }: {
-  item: Order, day: string, chosen: boolean, policy: Policy, revealed: boolean, close: () => void
-}) {
-  return <Dialog title={'Order #' + item.id} close={close}>
-    <h3>{states[item.from].name} → {states[item.to].name}</h3>
-    <p>{item.category} · {item.km !== null ? format(item.km) + ' km between postal areas' : 'Distance unavailable'}</p>
-    <dl className="details">
-      <dt>Seller</dt><dd>#{item.seller}</dd>
-      <dt>Approved</dt><dd>{dateLabel(day, 0, true)}</dd>
-      <dt>Promised by</dt><dd>{dateLabel(day, item.days, true)}</dd>
-      <dt>Order value</dt><dd>{money(item.value, 2)}</dd>
-      <dt>Predicted delay risk</dt><dd>{percent(item.risk)}</dd>
-      {revealed && <><dt>Delivered</dt><dd>{dateLabel(day, item.days + item.delay, true)}</dd>
-        <dt>Outcome</dt><dd><Arrival delay={item.delay} /></dd></>}
-    </dl>
-    <h3>{chosen ? 'In the priority queue' : 'Outside daily capacity'}</h3>
-    <p>{policy === 'risk' ? 'Orders with higher predicted risk take the available slots first.' :
-      'Orders with an earlier promised delivery date take the available slots first.'}
-      {' '}Ties are resolved by order code.</p>
-  </Dialog>
-}
-
-export default function Queue({ ranked, selected, day, revealed, policy }: QueueProps) {
+export default function Queue({ ranked, selected, day, revealed, policy, inspect }: QueueProps) {
   const [query, setQuery] = useState('')
   const [showAll, setShowAll] = useState(false)
   const [page, setPage] = useState(0)
-  const [detail, setDetail] = useState<Order>()
   const rows = showAll ? ranked : selected
   const filter = query.trim().replace(/^#/, '').toLowerCase()
   const matches = rows.filter(o => !filter ||
@@ -85,7 +62,7 @@ export default function Queue({ ranked, selected, day, revealed, policy }: Queue
         </tr></thead>
         <tbody>
           {matches.slice(start, start + PAGE_SIZE).map(item =>
-            <tr key={item.id} onClick={() => setDetail(item)}>
+            <tr key={item.id} onClick={() => inspect(item.id)}>
               <td><button className="order-link" aria-label={'Order details ' + item.id}>
                 {showAll && ids.has(item.id) && <Check size={14} />}#{item.id}
               </button></td>
@@ -117,7 +94,5 @@ export default function Queue({ ranked, selected, day, revealed, policy }: Queue
           <ChevronRight size={17} /></button>
       </div>
     </div>}
-    {detail && <OrderDetails item={detail} day={day} chosen={ids.has(detail.id)} policy={policy}
-      revealed={revealed} close={() => setDetail(undefined)} />}
   </section>
 }

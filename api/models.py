@@ -81,6 +81,22 @@ class Delivery(Order):
     delay: int = Field(description="Days after the promise. Negative values mean early arrival.")
 
 
+class RiskFactor(SnapshotRow):
+    key: str
+    label: str
+    unit: Literal["days", "hours", "weekday", "boolean", "km", "BRL", "g", "items"]
+    value: float | None = Field(description="Rounded display value. Monday is weekday 0.")
+    log_odds: float = Field(description="Signed TreeSHAP contribution after logistic calibration")
+
+
+class RiskExplanation(SnapshotRow):
+    id: str
+    risk: Probability
+    base_log_odds: float
+    history: Literal["route", "destination"]
+    factors: list[RiskFactor]
+
+
 class Counts(SnapshotRow):
     orders: NonNegativeInt
     items: NonNegativeInt

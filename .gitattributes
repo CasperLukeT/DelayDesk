@@ -4,6 +4,7 @@
 *.woff2 binary
 web/public/replay.json linguist-generated=true -diff
 web/public/benchmark.json linguist-generated=true -diff
+web/public/explanations/*.json linguist-generated=true -diff
 web/public/segments.json linguist-generated=true -diff
 web/public/playbook.json linguist-generated=true -diff
 web/public/embeddings.json linguist-generated=true -diff

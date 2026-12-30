@@ -101,17 +101,16 @@ def load_orders(path: Path, download: bool = False) -> tuple[pd.DataFrame, dict]
     return orders, counts
 
 
-def past_transit(orders: pd.DataFrame, group: str, minimum: int) -> pd.Series:
-    """Median transit from completed deliveries available before each approval."""
+def past_transit(orders: pd.DataFrame, group: str, minimum: int, quantile: float = .5) -> pd.Series:
+    """Transit times from deliveries completed strictly before each approval."""
     completed = orders.delivered.ge(orders.approved)
     history = orders.loc[completed, [group, "approved", "delivered", "order_id"]].sort_values(
         ["delivered", "order_id"]
     )
     history["transit"] = (history.delivered - history.approved).dt.total_seconds() / 86_400
-    history["typical"] = (
-        history.groupby(group)["transit"].rolling(100, min_periods=minimum).median()
-        .reset_index(level=0, drop=True)
-    )
+    window = history.groupby(group)["transit"].rolling(100, min_periods=minimum)
+    times = window.median() if quantile == .5 else window.quantile(quantile)
+    history["typical"] = times.reset_index(level=0, drop=True)
     left = orders[[group, "approved"]].sort_values("approved").reset_index()
     return pd.merge_asof(
         left, history[[group, "delivered", "typical"]], by=group,
@@ -119,9 +118,15 @@ def past_transit(orders: pd.DataFrame, group: str, minimum: int) -> pd.Series:
     ).set_index("index").typical.reindex(orders.index)
 
 
-def make_features(orders: pd.DataFrame) -> pd.DataFrame:
+def route_history(orders: pd.DataFrame, quantile: float = .5) -> tuple[pd.Series, pd.Series]:
     route = orders.assign(lane=orders.origin + "-" + orders.destination)
-    usual = past_transit(route, "lane", 12).fillna(past_transit(orders, "destination", 12))
+    lane = past_transit(route, "lane", 12, quantile)
+    destination = past_transit(orders, "destination", 12, quantile)
+    return lane.fillna(destination), lane.isna()
+
+
+def make_features(orders: pd.DataFrame) -> pd.DataFrame:
+    usual, _ = route_history(orders)
     return pd.DataFrame({
         "window_days": orders.days,
         "route_duration": usual,

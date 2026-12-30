@@ -4,11 +4,14 @@ import {
   MessageSquareText, Wallet,
 } from 'lucide-react'
 import { DayPicker, Controls, Outcomes } from './Controls'
-import { Method } from './Dialog'
+import { Dialog, Method } from './Dialog'
 import { RouteMap } from './RouteMap'
 import Queue from './Queue'
+import OrderDetails from './OrderDetails'
+import { orderPath, requestedOrder } from './orderLink'
 import { rank, type Policy, type Replay } from './domain'
 import { defaults } from './budget'
+import mark from './mark.svg'
 
 const Performance = lazy(() => import('./Performance'))
 const Budget = lazy(() => import('./BudgetView'))
@@ -29,10 +32,11 @@ function currentPage(): Page {
 }
 
 export default function App({ data }: { data: Replay }) {
-  const [day, setDay] = useState('2018-08-01')
+  const [detail, setDetail] = useState(() => requestedOrder(data))
+  const [day, setDay] = useState(detail?.day ?? '2018-08-01')
   const [revealed, setRevealed] = useState(false)
-  const [capacity, setCapacity] = useState(20)
-  const [policy, setPolicy] = useState<Policy>('risk')
+  const [capacity, setCapacity] = useState(detail?.capacity ?? 20)
+  const [policy, setPolicy] = useState<Policy>(detail?.policy ?? 'risk')
   const [scenario, setScenario] = useState(defaults)
   const [page, setPage] = useState<Page>(currentPage)
   const [guide, setGuide] = useState(false)
@@ -41,6 +45,7 @@ export default function App({ data }: { data: Replay }) {
   const ranked = rank(orders, policy)
   const selected = ranked.slice(0, capacity)
   const other = policy === 'risk' ? 'deadline' : 'risk'
+  const item = detail && orders.find(order => order.id === detail.id)
   const apiLinks = {
     planner: { label: 'Queue as JSON', url: `/api/v1/queue/${day}?policy=${policy}&capacity=${capacity}&reveal=${revealed}` },
     performance: { label: 'Comparison as JSON', url: `/api/v1/compare?capacity=${capacity}` },
@@ -52,10 +57,33 @@ export default function App({ data }: { data: Replay }) {
   }
 
   useEffect(() => {
-    const sync = () => setPage(currentPage())
+    const sync = () => {
+      const link = requestedOrder(data)
+      setPage(currentPage())
+      setDetail(link)
+      if (link) {
+        setDay(link.day)
+        setCapacity(link.capacity)
+        setPolicy(link.policy)
+        setRevealed(false)
+      }
+    }
     window.addEventListener('hashchange', sync)
     return () => window.removeEventListener('hashchange', sync)
-  }, [])
+  }, [data])
+
+  function inspectOrder(id: string) {
+    history.pushState({ fromQueue: true }, '', orderPath(id, policy, capacity))
+    setDetail({ id, day, policy, capacity })
+  }
+
+  function closeOrder() {
+    if (history.state?.fromQueue) history.back()
+    else {
+      history.replaceState(null, '', '#planner')
+      setDetail(undefined)
+    }
+  }
 
   function navigate(target: Page) {
     const topic = page === 'budget' ? 'cost' : page === 'audit' ? 'forecast' : location.hash === '#segments/seller' ? 'seller'
@@ -68,7 +96,7 @@ export default function App({ data }: { data: Replay }) {
     <header>
       <div className="shell topbar">
         <button className="brand" onClick={() => navigate('planner')}>
-          <img src="./mark.svg" width="36" height="36" alt="" />DelayDesk
+          <img src={mark} width="36" height="36" alt="" />DelayDesk
         </button>
         <nav aria-label="Workspace">
           <button aria-current={page === 'planner' ? 'page' : undefined} onClick={() => navigate('planner')}>
@@ -122,7 +150,13 @@ export default function App({ data }: { data: Replay }) {
         </div>
         {revealed && <Outcomes orders={orders} selected={selected} other={other}
           alternate={rank(orders, other).slice(0, capacity)} openReport={() => navigate('performance')} />}
-        <Queue key={day} day={day} ranked={ranked} selected={selected} policy={policy} revealed={revealed} />
+        <Queue key={day} day={day} ranked={ranked} selected={selected} policy={policy} revealed={revealed}
+          inspect={inspectOrder} />
+        {item && <OrderDetails key={item.id} day={day} item={item} orders={orders} policy={policy}
+          capacity={capacity} revealed={revealed} close={closeOrder} />}
+        {detail === null && <Dialog title="Order unavailable" close={closeOrder}>
+          <p>This link doesn’t match an order in the replay. Close this message to explore the queue.</p>
+        </Dialog>}
       </> : <Suspense fallback={<div className="loading">Opening workspace…</div>}>
         {page === 'assistant' ? <Assistant days={data.days} repo={repo} />
           : page === 'playbook' ? <Playbook repo={repo} /> : page === 'budget'

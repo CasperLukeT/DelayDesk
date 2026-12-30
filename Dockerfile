@@ -3,7 +3,9 @@ WORKDIR /build
 COPY web/package.json web/package-lock.json ./
 RUN npm ci --no-fund --no-audit
 COPY web/ ./
-RUN npm run build -- --mode service && mv dist/replay.json /replay.json
+RUN npm run build -- --mode service \
+    && mv dist/replay.json /replay.json \
+    && mv dist/explanations /explanations
 
 FROM python:3.12-slim-bookworm@sha256:632b142d1919e68b62ff253ce73cec78dc0ea7ae7809f096f50e36311ac3d0b2 AS runtime
 WORKDIR /app
@@ -12,6 +14,7 @@ COPY api/requirements.txt api/requirements.txt
 RUN python -m pip install --no-cache-dir --only-binary=:all: -r api/requirements.txt
 COPY api/ api/
 COPY --from=planner /replay.json web/public/replay.json
+COPY --from=planner /explanations/ web/public/explanations/
 COPY --from=planner /build/public/playbook.json web/public/playbook.json
 COPY --from=planner /build/public/embeddings.json web/public/embeddings.json
 COPY --from=planner /build/dist/ web/dist/

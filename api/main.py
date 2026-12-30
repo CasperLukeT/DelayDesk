@@ -7,19 +7,22 @@ from pathlib import Path
 from typing import Annotated
 
 from fastapi import APIRouter, FastAPI, HTTPException, Query
+from fastapi import Path as PathParam
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.staticfiles import StaticFiles
 
 from . import dispatch, lexical
 from .assistant import Assistant
+from .explanations import ExplanationIndex
 from .models import (
     Comparison, Day, Evidence, PlaybookAnswer, PlaybookNote, Policy, Question, Queue,
-    Replay, RetrievalRequest, RetrievalResult,
+    Replay, RetrievalRequest, RetrievalResult, RiskExplanation,
 )
 from .retrieval import Retriever
 
 WEB = Path(__file__).resolve().parents[1] / "web"
 history = Replay.model_validate_json((WEB / "public/replay.json").read_bytes())
+explanations = ExplanationIndex(WEB / "public/explanations", history)
 playbook = json.loads((WEB / "public/playbook.json").read_bytes())
 notes = {note["id"]: PlaybookNote.model_validate(note) for note in playbook["notes"]}
 retriever = Retriever(
@@ -70,6 +73,15 @@ def get_queue(
     if day not in history.days:
         raise HTTPException(404, "No orders on this date. Check /api/v1/days for available dates.")
     return dispatch.queue(day, history.days[day], policy, capacity, reveal)
+
+
+@router.get("/explanations/{order_id}", tags=["Dispatch"])
+def explain_risk(order_id: Annotated[str, PathParam(pattern="^[a-fA-F0-9]{8}$")]) -> RiskExplanation:
+    """Explain one planner score at approval. Add the contributions to the baseline in log-odds space."""
+    explanation = explanations.get(order_id.upper())
+    if explanation is None:
+        raise HTTPException(404, "Unknown order code. Use an order ID from the queue.")
+    return explanation
 
 
 @router.get("/compare", tags=["Evaluation"])

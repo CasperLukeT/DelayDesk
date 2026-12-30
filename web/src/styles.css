@@ -231,9 +231,7 @@ dialog article { padding: 26px }
 dialog h2 { font-size: 21px }
 dialog .panel-header button { padding: 6px }
 dialog p, .diagnostics p { font-size: 14px; margin-top: 9px; line-height: 1.65 }
-.details { margin-top: 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 18px; background: var(--surface); border-radius: 12px }
-.details dt { color: var(--muted) }
-.details dd { text-align: right; font-weight: 600 }
+body:has(dialog[open]) { overflow: hidden }
 .loading { min-height: 50vh; display: grid; align-content: center; justify-content: center; gap: 15px; color: var(--muted) }
 .trend, .comparison, .diagnostics { padding: 26px }
 .segments.report-tabs { width: min(408px, 100%); background: #e9ebf4; margin: 0; flex-shrink: 0 }

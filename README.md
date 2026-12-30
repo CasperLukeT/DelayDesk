@@ -8,6 +8,19 @@ Choose a dispatch rule, move the capacity slider and reveal which deliveries arr
 
 [![DelayDesk showing the 1 August dispatch queue, Brazilian shipping routes and capacity controls](https://casperluket.github.io/DelayDesk/planner.png)](https://casperluket.github.io/DelayDesk/)
 
+Try two orders from the same shift. The model ranked [a shipment to Maranhão](https://casperluket.github.io/DelayDesk/#order/12D7E2A5) first and [a São Paulo order due the next day](https://casperluket.github.io/DelayDesk/#order/98A99076/deadline/20) 112th. Open each one and select **Reveal outcome**.
+
+<details>
+<summary>Why did the model pass over the São Paulo order?</summary>
+
+The short delivery window pushed the score up. The route’s typical transit time, freight and distance pulled it back down. Switch between odds and SHAP values, then select an input to see what the model knew at approval.
+
+[![A São Paulo order ranked third by deadline and 112th by predicted risk, with its six largest SHAP contributions](https://casperluket.github.io/DelayDesk/order.png)](https://casperluket.github.io/DelayDesk/#order/98A99076/deadline/20)
+
+[How the scores are explained](pipeline/explanations.md) · [Would a buffer for slower trips help?](pipeline/explanations.md#what-if-the-trip-takes-longer-than-usual)
+
+</details>
+
 ## What changed in August?
 
 In July, the model flagged almost twice as many late deliveries as the earliest-deadline rule. In August, the order reversed. A team looking at July alone would have put the weaker policy into service just as late deliveries became more frequent.
@@ -121,6 +134,8 @@ curl "http://127.0.0.1:8000/api/v1/compare?start=2018-07-01&end=2018-07-31&capac
 
 The queue omits outcomes by default. Append `&reveal=true` to see how many deliveries arrived late. Use `GET /api/v1/days` for available dates. The full historical snapshot at `GET /api/v1/replay` includes recorded outcomes.
 
+For a single order, [`GET /api/v1/explanations/98A99076`](http://127.0.0.1:8000/api/v1/explanations/98A99076) returns the model baseline, all 12 inputs and their contributions to the score.
+
 Search the handbook with [`GET /api/v1/playbook?q=Sao%20Paulo`](http://127.0.0.1:8000/api/v1/playbook?q=Sao%20Paulo) or look up a citation such as [DD-03](http://127.0.0.1:8000/api/v1/playbook/DD-03). For semantic search, [start the pgvector profile](playbook/search.md#run-the-search-service).
 
 To ask your own questions through `POST /api/v1/ask`, [run the assistant profile](playbook/answers.md#run-the-assistant). The basic planner works without downloading an LLM.
@@ -154,10 +169,11 @@ The demo includes all the data it needs. To reproduce the results from [Olist's 
 ```sh
 python -m pip install -r pipeline/requirements.txt
 python pipeline/build.py data/raw/olist.zip --download
+python pipeline/explain.py data/raw/olist.zip
 python pipeline/benchmark.py data/raw/olist.zip
 ```
 
-The build reuses an existing ZIP. It checks the [seven input files](pipeline/source.lock.json), then reconciles order counts, item counts, merchandise and freight against the source before applying exclusions. To see the counts alone, run the build with `--audit-only`. The benchmark reads the replay and rebuilds the model audit.
+The build reuses an existing ZIP. It checks the [seven input files](pipeline/source.lock.json), then reconciles order counts, item counts, merchandise and freight against the source before applying exclusions. To see the counts alone, run the build with `--audit-only`. The next two commands rebuild the order explanations and the model audit.
 
 ## Data credits
 
