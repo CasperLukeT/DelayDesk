@@ -1,0 +1,82 @@
+# Run DelayDesk
+
+[Live demo](https://casperluket.github.io/DelayDesk/) · [Architecture](README.md) · [Results](../README.md#what-changed-in-august)
+
+## Planner and API
+
+The checkout includes the scored orders, model explanations and dashboard reports. The default service needs Docker Compose. It runs without a database, a model download or an API key.
+
+```sh
+git clone https://github.com/CasperLukeT/DelayDesk.git
+cd DelayDesk
+docker compose up --build --wait
+```
+
+Open the [planner](http://127.0.0.1:8000/) or the [interactive API docs](http://127.0.0.1:8000/docs). The planner footer links to the nationwide queue for the current date, capacity and policy. [Check the service](http://127.0.0.1:8000/healthz) for the loaded order count of 12,171. Run `docker compose down` when you finish.
+
+## Optional services
+
+From the repository root, pick the command for the service you need. Each works independently with Docker Compose and Python 3.10+. The launcher uses only the Python standard library.
+
+| What you want to do | Command | Where to look |
+| --- | --- | --- |
+| Rebuild the PostgreSQL tables and check both dashboard reports with dbt | `python delaydesk.py warehouse` | [Explore the results in SQL](../warehouse/) |
+| Find handbook notes by meaning with MiniLM and pgvector | `python delaydesk.py search` | [Local playbook](http://127.0.0.1:8001/#playbook) · [How ranking works](../playbook/search.md) |
+| Ask your own questions with Qwen through Ollama | `python delaydesk.py assistant` | [Local assistant](http://127.0.0.1:8002/#assistant) · [How to check an answer](../playbook/answers.md) |
+
+The assistant downloads about 2.5 GB of model weights on first use. All three commands share a local database. [The launcher](../delaydesk.py) saves a random password in a new `.env` file that Git ignores. If you already have a `.env` file, set `DELAYDESK_DB_PASSWORD` there. Keep the password for the lifetime of the database.
+
+Run `docker compose --profile "*" down` to stop all services and keep the database and model for next time.
+
+## Explore the API
+
+Start with [five orders](http://127.0.0.1:8000/api/v1/queue/2018-08-01?capacity=5&policy=risk), then [compare the two rules over July](http://127.0.0.1:8000/api/v1/compare?start=2018-07-01&end=2018-07-31&capacity=20). The comparison should return 569 slots, 49 late deliveries flagged by risk and 27 by deadline. In a shell with curl, run
+
+```sh
+curl "http://127.0.0.1:8000/api/v1/queue/2018-08-01?capacity=5&policy=risk"
+curl "http://127.0.0.1:8000/api/v1/compare?start=2018-07-01&end=2018-07-31&capacity=20"
+```
+
+The queue omits outcomes by default. Append `&reveal=true` to see how many deliveries arrived late. Use `GET /api/v1/days` for available dates. The full historical snapshot at `GET /api/v1/replay` includes recorded outcomes.
+
+For a single order, [`GET /api/v1/explanations/98A99076`](http://127.0.0.1:8000/api/v1/explanations/98A99076) returns the model baseline, all 12 inputs and their contributions to the score.
+
+Search the handbook with [`GET /api/v1/playbook?q=Sao%20Paulo`](http://127.0.0.1:8000/api/v1/playbook?q=Sao%20Paulo) or look up a citation such as [DD-03](http://127.0.0.1:8000/api/v1/playbook/DD-03). Use `POST /api/v1/retrieve` on port 8001 for semantic search or `POST /api/v1/ask` on port 8002 for a cited answer.
+
+On each port, `GET /healthz` reports the loaded order count and configuration. `GET /readyz` checks the active search index and model inventory. A missing dependency returns HTTP 503 with its status. You can still use the dispatch queue.
+
+## Run the web app or API separately
+
+For frontend work, use Node.js 22.14 or newer. From the repository root, run
+
+```sh
+cd web
+npm ci
+npm run dev
+```
+
+Open the address Vite prints. The dev server reads the snapshot in `web/public`. To enable on-device semantic search, run `python -m pipeline.fetch_encoder web/public/encoder` from the repository root with Python 3.12. [Search setup](../playbook/search.md#edit-and-rebuild-the-notes) covers rebuilding the embeddings if you edit the notes.
+
+For the API, use a Python 3.12 virtual environment from the repository root.
+
+```sh
+python -m pip install -r api/requirements.txt
+python -m uvicorn api.main:app --port 8000
+```
+
+Open [FastAPI’s interactive docs](http://127.0.0.1:8000/docs) to call the endpoints. Use the [Compose service](#planner-and-api) to run React and FastAPI together on one port.
+
+## Rebuild the dataset
+
+To reproduce the results from [Olist's original files](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce), run these commands from the repository root in a Python 3.12 virtual environment. They replace the generated files in `web/public`.
+
+```sh
+python -m pip install -r pipeline/requirements.txt
+python pipeline/build.py data/raw/olist.zip --download
+python pipeline/explain.py data/raw/olist.zip
+python pipeline/benchmark.py data/raw/olist.zip
+```
+
+The build reuses an existing ZIP. It checks the [seven input files](../pipeline/source.lock.json), then reconciles order counts, item counts, merchandise and freight against the source before applying exclusions. To see the counts alone, run the build with `--audit-only`. The next two commands rebuild the order explanations and the model audit.
+
+[Check the model comparison](../pipeline/benchmark.md) with `python pipeline/benchmark.py data/raw/olist.zip --check`. To rebuild the [SQL reports](../warehouse/) against the new snapshot, run `python delaydesk.py warehouse`. Add `--write` only if you intend to replace the segment and forecast files. Rebuild any running planner image to serve updated data.

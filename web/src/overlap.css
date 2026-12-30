@@ -1,0 +1,75 @@
+.overlap {
+  margin-top: 22px; padding: 22px 26px 18px; font-size: 13px;
+  font-variant-numeric: tabular-nums; container-type: inline-size;
+}
+.overlap h2 { text-wrap: balance }
+.overlap h2 svg { color: var(--primary); flex-shrink: 0 }
+.overlap h2 + p { margin-top: 4px }
+.overlap .segments { width: auto; margin: 0 }
+.overlap .segments button { height: 31px; font-size: 12px; padding: 0 14px }
+.overlap-grid {
+  display: grid; align-items: center; grid-template-columns: 1fr 1.15fr;
+  gap: 5%; margin: 24px 0; color: #535a71;
+}
+.overlap-picks { display: grid; grid-template-columns: 160px 1fr; align-items: center; gap: 7% }
+.overlap-ring { position: relative; width: 160px }
+.overlap-ring > div:last-child {
+  position: absolute; inset: 0; display: grid; place-content: center; text-align: center;
+  font-size: 12px; color: var(--muted);
+}
+.overlap-ring strong { font: 780 32px/1.26 Manrope, sans-serif; letter-spacing: -1px; color: var(--ink) }
+.overlap dl { display: grid; gap: 12px }
+.overlap dl div { display: flex; justify-content: space-between; gap: 8px; align-items: center }
+.overlap dt { display: inline-flex; gap: 9px; align-items: center }
+.overlap dt i { width: 9px; height: 9px; border-radius: 3px; flex-shrink: 0 }
+.overlap dd { color: var(--ink); font-size: 15px; font-weight: 670 }
+.overlap-states { padding-left: 9%; border-left: 1px solid var(--line) }
+.overlap .legend { display: flex; gap: 22px; font-size: 12px; align-items: center; margin-left: 120px }
+.overlap-pair {
+  display: grid; grid-template-columns: 120px 1fr; align-items: center; gap: 2px 0;
+  margin-top: 16px;
+}
+.overlap-pair h3 { grid-row: span 2; margin: 0; font: 630 14px/1.5 Inter, sans-serif; color: var(--ink) }
+.overlap-pair h3 span { display: block; font-size: 12px; color: var(--muted); font-weight: 450; letter-spacing: 0 }
+.overlap-pair > div { display: flex; align-items: center; gap: 12px }
+.overlap-track { flex: 1; background: #f1f3f8; height: 9px; border-radius: 4px }
+.overlap-track i { display: block; border-radius: inherit; height: 100% }
+.overlap-pair b { width: 28px; color: var(--ink); text-align: right; font-weight: 650 }
+.overlap-result { padding-top: 16px; border-top: 1px solid var(--line) }
+.overlap-result p { color: #535a71; line-height: 1.65; text-wrap: pretty }
+.overlap-result strong { color: var(--ink); font-weight: 660 }
+.overlap-result button { flex-shrink: 0 }
+
+@media (max-width: 1140px) {
+  .overlap { margin-top: 16px }
+}
+@media (max-width: 800px) {
+  .overlap { padding: 18px }
+}
+@container (max-width: 1000px) {
+  .overlap-grid { grid-template-columns: 1fr 1fr; gap: 4% }
+  .overlap-picks { gap: 5% }
+  .overlap-states { padding-left: 6% }
+  .overlap .legend { margin-left: 103px; gap: 14px }
+  .overlap-pair { grid-template-columns: 103px 1fr }
+}
+@container (max-width: 840px) {
+  .overlap-grid { grid-template-columns: 1fr; gap: 22px }
+  .overlap-picks { grid-template-columns: 160px minmax(0, 340px); justify-content: center; gap: 8% }
+  .overlap-states { padding: 18px 0 0; border-top: 1px solid var(--line); border-left: none }
+}
+@container (max-width: 670px) {
+  .overlap .panel-header { flex-direction: column; align-items: stretch }
+  .overlap .segments button { padding: 0 4px }
+  .overlap h2 { justify-content: flex-start }
+}
+@container (max-width: 425px) {
+  .overlap-grid { margin: 17px 0 20px; gap: 17px }
+  .overlap-picks { grid-template-columns: 1fr; justify-items: center; gap: 15px }
+  .overlap dl { width: 100%; gap: 7px }
+  .overlap .legend { margin-left: 0; justify-content: center }
+  .overlap-pair { grid-template-columns: 94px 1fr }
+  .overlap-pair h3 { font-size: 13px }
+  .overlap-pair > div { gap: 6px }
+  .overlap .segments button { font-size: 11px; padding: 0 2px }
+}

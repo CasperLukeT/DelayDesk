@@ -64,6 +64,15 @@ try {
     assert.equal(await page.getByLabel('Destination state').inputValue(), '')
 
     await page.goto('http://127.0.0.1:4173/#performance')
+    const overlap = page.getByRole('region', { name: 'Did the queues flag the same delays?' })
+    await overlap.locator('.recharts-pie-sector').first().waitFor()
+    assert.deepEqual(await overlap.locator('dd').allTextContents(), ['67', '9', '104', '419'])
+    assert.deepEqual(await overlap.locator('b').allTextContents(), ['22', '101', '54', '12'])
+    await overlap.screenshot({ path: 'dist/overlap.png', animations: 'disabled' })
+    await overlap.getByRole('button', { name: '1–26 Aug' }).click()
+    assert.deepEqual(await overlap.locator('dd').allTextContents(), ['19', '8', '78', '301'])
+    assert.deepEqual(await overlap.locator('b').allTextContents(), ['11', '77', '16', '9'])
+
     const coverage = page.getByRole('region', { name: 'Order coverage' })
     await coverage.screenshot({ path: 'dist/coverage.png', animations: 'disabled' })
 

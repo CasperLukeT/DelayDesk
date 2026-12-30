@@ -4,6 +4,7 @@ import { Activity, ArrowRight, BarChart3, ChartNoAxesCombined, Layers, ScanSearc
 import { compare, format, percent, type Policy, type Replay } from './domain'
 import { Capacity, DayPicker } from './Controls'
 import { Coverage } from './Coverage'
+import { PolicyOverlap } from './PolicyOverlap'
 import { plannerPath } from './plannerLink'
 import './trend.css'
 
@@ -143,6 +144,7 @@ function PolicyReport({ data, capacity, policy, setCapacity }: PolicyProps) {
           and {format(m.orders - m.late)} on-time deliveries.</p>
       </section>
     </div>
+    <PolicyOverlap lateOrders={report.lateOrders} capacity={capacity} />
     {data.coverage && <Coverage counts={data.coverage} />}
     <section className="panel diagnostics">
       <h2>Model checks</h2>

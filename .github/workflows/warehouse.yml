@@ -34,6 +34,21 @@ jobs:
           2018-07,5923,193,569,49,27
           2018-08,6248,406,500,27,86
           EXPECTED
+      - name: Check which late orders each rule found
+        run: |
+          docker compose exec -T postgres psql -X -U delaydesk -d delaydesk --csv -t -v ON_ERROR_STOP=1 \
+            < warehouse/policy_overlap.sql > "$RUNNER_TEMP/overlap.csv"
+          diff -u - "$RUNNER_TEMP/overlap.csv" <<'EXPECTED'
+          All,BR,599,67,9,104,419,76,113
+          All,Other,216,51,3,9,153,54,12
+          All,SP,383,16,6,95,266,22,101
+          2018-07,BR,193,48,1,26,118,49,27
+          2018-07,Other,105,38,0,3,64,38,3
+          2018-07,SP,88,10,1,23,54,11,24
+          2018-08,BR,406,19,8,78,301,27,86
+          2018-08,Other,111,13,3,6,89,16,9
+          2018-08,SP,295,6,5,72,212,11,77
+          EXPECTED
       - name: Compare all three queues under the default budget
         run: |
           docker compose exec -T postgres psql -X -U delaydesk -d delaydesk --csv -t -v ON_ERROR_STOP=1 \

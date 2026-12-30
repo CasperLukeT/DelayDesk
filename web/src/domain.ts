@@ -67,15 +67,25 @@ export function rank<T extends Pick<Order, 'risk' | 'days' | 'id'>>(orders: T[],
 
 export const late = (orders: Order[]) => orders.filter(o => o.delay > 0).length
 
+export function inPeriod(date: string, period: Period) {
+  return period === 'all' || date.startsWith(period === 'july' ? '2018-07' : '2018-08')
+}
+
+export type LateOrder = { date: string, order: Order, riskRank: number, deadlineRank: number }
+
 export function compare(days: Replay['days'], capacity: number) {
+  const lateOrders: LateOrder[] = []
   const daily = Object.entries(days).map(([date, orders]) => {
     const available = Math.min(capacity, orders.length)
-    const count = late(orders)
+    const deadlines = new Map(rank(orders, 'deadline').map((order, i) => [order.id, i + 1]))
+    const delays = rank(orders, 'risk').flatMap((order, i) => order.delay > 0
+      ? [{ date, order, riskRank: i + 1, deadlineRank: deadlines.get(order.id)! }] : [])
+    lateOrders.push(...delays)
     return {
-      date, day: dateLabel(date), late: count, slots: available,
-      risk: late(rank(orders, 'risk').slice(0, available)),
-      deadline: late(rank(orders, 'deadline').slice(0, available)),
-      random: count * available / orders.length,
+      date, day: dateLabel(date), late: delays.length, slots: available,
+      risk: delays.filter(row => row.riskRank <= available).length,
+      deadline: delays.filter(row => row.deadlineRank <= available).length,
+      random: delays.length * available / orders.length,
     }
   })
   let risk = 0, deadline = 0, random = 0, slots = 0, count = 0
@@ -87,7 +97,7 @@ export function compare(days: Replay['days'], capacity: number) {
     count += point.late
     return { date: point.date, day: point.day, risk, deadline, random, slots, late: count }
   })
-  return { risk, deadline, random: Math.round(random), slots, chart, daily }
+  return { risk, deadline, random: Math.round(random), slots, chart, daily, lateOrders }
 }
 
 export function exportQueue(

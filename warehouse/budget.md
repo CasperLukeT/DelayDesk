@@ -18,6 +18,13 @@ Skipping 150 upgrades cuts spending by R$ 600. Five of those orders arrived late
 
 The model expected 163.4 delays among those 919 orders. Only 71 arrived late. The gap explains why the same spending plan looks profitable under **Model forecast** and loses money under **Recorded delays**. Switching views keeps the selected orders fixed. The [model audit](https://casperluket.github.io/DelayDesk/#audit) examines how forecasts held up across months and training cutoffs.
 
+<details>
+<summary>Compare the break-even points in the simulator</summary>
+
+[![Estimated net benefit for three queues as the share of delays prevented changes](https://casperluket.github.io/DelayDesk/budget.png)](https://casperluket.github.io/DelayDesk/#budget)
+
+</details>
+
 ## When an expensive order goes first
 
 Consider a different compensation policy. Alongside the R$ 80 fixed loss, each delay now costs an extra 20% of merchandise value. [Try this scenario](https://casperluket.github.io/DelayDesk/#budget?share=20) and open **#FB719725** in the expected value queue for 1 August.

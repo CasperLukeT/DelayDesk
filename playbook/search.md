@@ -4,6 +4,8 @@ A dispatcher asking “Did the model stay ahead in the second month?” needs [t
 
 Try that question in the [playbook](https://casperluket.github.io/DelayDesk/#playbook), then switch on **Search by meaning**. The first use loads MiniLM, its tokenizer and the WebAssembly runtime, about 36 MB in total. The public demo runs queries on the device. Once loaded, the open tab can search offline. If the download fails, keyword search stays available.
 
+[![The August note links the monthly comparison to the policy report and supporting figures](https://casperluket.github.io/DelayDesk/playbook.png)](https://casperluket.github.io/DelayDesk/#playbook/DD-02)
+
 ## Run the search service
 
 From the repository root, run the [launcher](../delaydesk.py) with Python 3.10+ and Docker Compose. It creates a local `.env` if needed. If you already have a `.env` file, set `DELAYDESK_DB_PASSWORD` there. Search and the [warehouse](../warehouse/) share the same local PostgreSQL volume and password.

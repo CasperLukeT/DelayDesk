@@ -1,4 +1,4 @@
-import { downloadCsv, policies, rank, type Order, type Period, type Replay } from './domain'
+import { downloadCsv, inPeriod, policies, rank, type Order, type Period, type Replay } from './domain'
 
 export type Scenario = {
   basis: 'recorded' | 'forecast'
@@ -17,8 +17,7 @@ export const defaults: Scenario = {
 
 export function dispatchDays(days: Replay['days'], period: Period) {
   if (period === 'all') return days
-  const month = period === 'july' ? '2018-07' : '2018-08'
-  return Object.fromEntries(Object.entries(days).filter(([date]) => date.startsWith(month)))
+  return Object.fromEntries(Object.entries(days).filter(([date]) => inPeriod(date, period)))
 }
 
 export const rules = { ...policies, value: 'Expected value' }

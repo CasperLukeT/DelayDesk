@@ -34,6 +34,20 @@ São Paulo (SP) was the only state with at least 100 orders where delays exceede
 
 Exit with `\q`. When no other service needs the database, run `docker compose --profile warehouse stop postgres` to stop it and retain its volume.
 
+## Did the same orders make both queues?
+
+Run [policy_overlap.sql](policy_overlap.sql) to match the [Performance view](https://casperluket.github.io/DelayDesk/#performance). Each rule ranks a whole day across Brazil. The query then keeps late deliveries and splits them by destination. Change `values (20)` to try another daily limit.
+
+| Destination | Risk only | Both | Deadline only | Neither | All late |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| São Paulo state | 16 | 6 | 95 | 266 | 383 |
+| Other states | 51 | 3 | 9 | 153 | 216 |
+| Brazil | 67 | 9 | 104 | 419 | 599 |
+
+Read across a row to account for every late order once. Add **Both** to either exclusive count to recover that queue's total. The two rules share just nine late orders. Combining their picks would exceed the daily limit.
+
+In July the deadline rule led by 13 in São Paulo while risk led by 35 elsewhere. In August those margins were 66 and 7. The national lead changed hands even though the same rule stayed ahead in each region. Splitting capacity by destination would be a different policy and would need a separate evaluation.
+
 ## What one row represents
 
 | Table in `delaydesk` | Grain | What to use it for |
@@ -59,3 +73,5 @@ python delaydesk.py warehouse --write
 [The query](segment_report.sql) counts each dimension’s groups before excluding groups below 30 orders. This stops a handful of shipments from dominating the late-rate ranking. It also limits coverage. At 30 orders, 82 of 1,577 sellers qualify, representing 41.4% of all orders. The cutoff is a display rule. It does not establish statistical significance.
 
 [Segments](https://casperluket.github.io/DelayDesk/#segments) reads these aggregates and applies the selected volume threshold across the full replay. Monthly rates need 30 orders in that month. For a selected group, the app uses the order snapshot to find the origin or destination state with the most late orders among states with at least 30 orders in the group. The CSV includes all late orders in that group.
+
+[![The segment report shows the July and August late rates alongside order volume and forecast delays](https://casperluket.github.io/DelayDesk/segments.png)](https://casperluket.github.io/DelayDesk/#segments)

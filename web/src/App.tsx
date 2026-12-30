@@ -29,7 +29,7 @@ const titles = {
 type Page = keyof typeof titles
 
 function currentPage(): Page {
-  if (location.hash === '#performance') return 'performance'
+  if (location.hash === '#performance' || location.hash === '#performance/overlap') return 'performance'
   if (location.hash.split('/')[0] === '#segments') return 'segments'
   if (location.hash.split('/')[0] === '#monitor') return 'monitor'
   if (location.hash.split('/')[0] === '#audit') return 'audit'
