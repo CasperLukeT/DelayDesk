@@ -2,7 +2,7 @@ name: Check the dispatch service
 
 on:
   push:
-    branches: [main, 'api/**', 'feature/**']
+    branches: [main, 'api/**', 'feature/**', 'data/**']
     paths:
       - 'api/**'
       - 'web/**'

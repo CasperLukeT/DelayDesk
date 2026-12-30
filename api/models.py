@@ -14,6 +14,7 @@ class SnapshotRow(BaseModel):
 
 class Order(SnapshotRow):
     id: str
+    seller: str = Field(pattern=r"^[0-9A-F]{8}$", description="Stable seller code within the replay")
     origin: str = Field(alias="from")
     to: str
     category: str

@@ -18,7 +18,7 @@ In July, the model flagged almost twice as many late deliveries as the earliest-
 | 1–26 August | 6,248 | 406 | 27 | **86** |
 | Total | 12,171 | 599 | 76 | **113** |
 
-Both queues had up to 20 slots per day. They used 1,069 each. Random selection at the same daily limit would flag about 47 late orders on average.
+Both queues had up to 20 slots per day. They used 1,069 each. Random selection at the same daily limit would flag about 47 late orders on average. [Reproduce the table in SQL](warehouse/policy_report.sql).
 
 **Dispatch recommendation.** Keep earliest deadline as the default operating rule while monitoring the model alongside it. Before paying to expedite orders, run an experiment to measure how often faster shipping actually prevents a late delivery. Historical records only tell us what arrived late.
 
@@ -44,6 +44,7 @@ The simulator fills each queue up to the daily capacity, spend limit and number 
 3. [XGBoost and scikit-learn](pipeline/build.py) learn from 63,352 earlier orders and calibrate probabilities on 6,327 May orders. The replay starts in July. No outcome from the order being scored enters its features.
 4. [React and TypeScript](web/src) rank each day's orders and compare both strategies at equal capacity. Recharts plots the cumulative results. The public demo reads a compact, anonymised snapshot on GitHub Pages.
 5. [FastAPI](api/main.py) makes the same decisions available to other applications. The Docker build serves the dashboard and API together. It loads the scores once and checks them against the published order counts.
+6. [PostgreSQL and dbt](warehouse/) rebuild both queues from approval data, then join the outcomes. Analysts can compare all 50 capacity settings and explore patterns by seller, category and destination.
 
 ## Which orders counted?
 
@@ -76,6 +77,8 @@ curl "http://127.0.0.1:8000/api/v1/compare?start=2018-07-01&end=2018-07-31&capac
 ```
 
 The queue omits outcomes by default. Append `&reveal=true` to see how many deliveries arrived late. Use `GET /api/v1/days` for available dates. The full historical snapshot at `GET /api/v1/replay` includes recorded outcomes.
+
+The [optional warehouse](warehouse/README.md) runs in a separate Compose profile. Its setup guide includes a query for states where actual delays exceeded the forecast.
 
 <details>
 <summary>Run the web app or API separately</summary>
@@ -110,6 +113,6 @@ The command reuses an existing ZIP. It checks the [seven input files](pipeline/s
 
 ## Data credits
 
-The replay adapts the [Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce). The derived data is shared under the same [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) terms. Changes include filtering, aggregation, replacement of order IDs, feature engineering and model scores. The original CSV files are excluded.
+The replay adapts the [Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce). The derived data is shared under the same [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) terms. Changes include filtering, aggregation, replacement of order and seller IDs, feature engineering and model scores. The original CSV files are excluded.
 
 [State boundaries](web/src/brazil.json) were converted from [Natural Earth, Admin 1 at 1:50m](https://www.naturalearthdata.com/downloads/50m-cultural-vectors/50m-admin-1-states-provinces/) using [this script](pipeline/map.py).

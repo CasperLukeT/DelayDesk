@@ -48,8 +48,11 @@ def replay(orders: pd.DataFrame) -> dict:
     sample = orders.loc[holdout].copy()
     sample["risk"] = scale.predict_proba(margins(holdout))[:, 1].round(6)
     sample["code"] = sample.order_id.map(lambda x: alias(x, 8))
+    sample["seller"] = sample.seller_id.map(lambda x: alias("seller:" + x, 8))
     if not sample.code.is_unique:
         raise ValueError("Display IDs overlap")
+    if sample.seller.nunique() != sample.seller_id.nunique():
+        raise ValueError("Two sellers share a display code")
     metrics = {
         "train": int(train.sum()), "calibration": int(calibrate.sum()), "orders": len(sample),
         "late": int(sample.late.sum()),
@@ -63,7 +66,7 @@ def replay(orders: pd.DataFrame) -> dict:
     for day, batch in sample.groupby("day"):
         days[day.date().isoformat()] = [
             {
-                "id": r.code, "from": r.origin, "to": r.destination,
+                "id": r.code, "seller": r.seller, "from": r.origin, "to": r.destination,
                 "category": CATEGORIES.get(r.category, r.category.replace("_", " ").capitalize()),
                 "value": round(r.merchandise, 2), "days": r.days,
                 "km": None if np.isnan(r.km) else round(r.km),

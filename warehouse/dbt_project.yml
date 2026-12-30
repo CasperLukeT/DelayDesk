@@ -1,0 +1,11 @@
+name: delaydesk
+version: '1.0.0'
+config-version: 2
+profile: delaydesk
+
+models:
+  delaydesk:
+    staging:
+      +materialized: view
+    marts:
+      +materialized: table

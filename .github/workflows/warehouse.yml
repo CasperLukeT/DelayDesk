@@ -1,0 +1,37 @@
+name: Build the dispatch warehouse
+
+on:
+  push:
+    branches: [main, 'data/**']
+    paths:
+      - 'warehouse/**'
+      - 'web/public/replay.json'
+      - compose.yaml
+      - .github/workflows/warehouse.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  warehouse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      COMPOSE_PROFILES: warehouse
+    steps:
+      - uses: actions/checkout@v6
+      - name: Load the replay and build the dbt models
+        run: |
+          export DELAYDESK_DB_PASSWORD="$(openssl rand -hex 32)"
+          docker compose run --rm --build warehouse
+      - name: Reproduce the monthly results at 20 orders per day
+        run: |
+          docker compose exec -T postgres psql -X -U delaydesk -d delaydesk --csv -t -v ON_ERROR_STOP=1 \
+            < warehouse/policy_report.sql > "$RUNNER_TEMP/report.csv"
+          diff -u - "$RUNNER_TEMP/report.csv" <<'EXPECTED'
+          2018-07,5923,193,569,49,27
+          2018-08,6248,406,500,27,86
+          EXPECTED
+      - if: always()
+        run: docker compose down

@@ -26,6 +26,7 @@ function OrderDetails({ item, day, chosen, policy, revealed, close }: {
     <h3>{states[item.from].name} → {states[item.to].name}</h3>
     <p>{item.category} · {item.km !== null ? format(item.km) + ' km between postal areas' : 'Distance unavailable'}</p>
     <dl className="details">
+      <dt>Seller</dt><dd>#{item.seller}</dd>
       <dt>Approved</dt><dd>{dateLabel(day, 0, true)}</dd>
       <dt>Promised by</dt><dd>{dateLabel(day, item.days, true)}</dd>
       <dt>Order value</dt><dd>{money(item.value, 2)}</dd>

@@ -1,0 +1,11 @@
+**
+!requirements.txt
+!dbt_project.yml
+!profiles.yml
+!load.py
+!schema.sql
+!models/
+!models/**/*.yml
+!models/**/*.sql
+!tests/
+!tests/*.sql

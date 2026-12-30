@@ -4,6 +4,7 @@ export type StateCode = keyof typeof states
 export type Policy = 'risk' | 'deadline'
 export type Order = {
   id: string
+  seller: string
   from: StateCode
   to: StateCode
   category: string

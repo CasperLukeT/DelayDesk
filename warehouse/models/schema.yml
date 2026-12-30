@@ -1,0 +1,37 @@
+version: 2
+
+models:
+  - name: stg_approvals
+    description: Approval-time inputs for a completed, single-seller order.
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]
+  - name: stg_deliveries
+    description: Recorded outcome for one delivered order, joined only after ranking.
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]
+  - name: fct_dispatch
+    description: One order with its position in each daily queue. Ties use the display ID.
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]
+  - name: mart_daily_policy
+    description: One approval date and capacity from 1 to 50. Filter to a single capacity before summing.
+    columns:
+      - name: forecast_risk_queue
+        description: Sum of approval-time probabilities in the risk queue, in expected late orders.
+      - name: forecast_deadline_queue
+        description: Sum of the same probabilities in the earliest-deadline queue.
+  - name: mart_seller_history
+    description: One active seller per approval date. History covers earlier deliveries in the replay only.
+  - name: mart_segment_daily
+    description: One approval date, dimension and segment. Each order contributes once per dimension.
+    columns:
+      - name: segment_type
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['seller', 'category', 'destination']
+      - name: days_late
+        description: Total calendar days beyond the promise, without offsets from early deliveries.

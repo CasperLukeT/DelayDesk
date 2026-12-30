@@ -1,0 +1,10 @@
+version: 2
+
+sources:
+  - name: replay
+    schema: delaydesk_raw
+    tables:
+      - name: approvals
+        description: One row per approved order in the delivered cohort, including its precomputed risk.
+      - name: outcomes
+        description: Signed delivery offsets in calendar days. Positive means late.
