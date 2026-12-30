@@ -2,20 +2,20 @@
 
 **Which deliveries need a call before it’s too late?**
 
-With 20 checks a day, DelayDesk flagged **378 of 599 late deliveries** before the promised day. Checking the nearest deadlines first flagged **296**. That’s **82 more warnings** for the same amount of work.
+With 20 checks a day, DelayDesk flagged **405 of 599 late deliveries** before the promised day. Checking the nearest deadlines first flagged **296**. That’s **109 more warnings** for the same amount of work.
 
 [**Live demo**](https://casperluket.github.io/DelayDesk/) · [**Full report & analysis**](https://casperluket.github.io/DelayDesk/#report) · [Follow one parcel](https://casperluket.github.io/DelayDesk/#example) · [Check the numbers](pipeline/mornings.md) · [Run locally](#run-locally)
 
 <a href="https://casperluket.github.io/DelayDesk/">
   <picture>
-    <source media="(max-width: 600px)" srcset="https://casperluket.github.io/DelayDesk/start-mobile.png?v=6">
-    <img src="https://casperluket.github.io/DelayDesk/start.png?v=6" alt="DelayDesk spotted 378 late orders, compared with 296 by due date. Change the daily limit or open the full report.">
+    <source media="(max-width: 600px)" srcset="https://casperluket.github.io/DelayDesk/start-mobile.png?v=7">
+    <img src="https://casperluket.github.io/DelayDesk/start.png?v=7" alt="DelayDesk spotted 405 late orders, compared with 296 by due date. Change the daily limit or open the full report.">
   </picture>
 </a>
 
 ## What did the team know?
 
-A parcel in São Paulo was due on 8 August. On the morning of the 7th, the courier still hadn’t recorded a pickup. DelayDesk flagged the order. The deadline list missed it. It arrived on the 13th, five days late.
+A parcel in São Paulo was due on 8 August. On the morning of the 6th, the courier still hadn’t recorded a pickup. DelayDesk flagged the order. The deadline list missed it. It arrived on the 13th, five days late.
 
 We replayed 57 mornings using 12,171 real orders from Olist, a Brazilian marketplace. Each method checked 1,130 different parcels. A team could use the warning to contact the seller. The records don’t tell us whether that would have prevented the delay.
 
@@ -23,37 +23,36 @@ We replayed 57 mornings using 12,171 real orders from Olist, a Brazilian marketp
 | --- | ---: | ---: |
 | Earliest deadline first | 296 | 92 |
 | Same deadline? Check missing pickups first | 360 | 107 |
-| DelayDesk | **378** | **204** |
+| First model | 378 | **204** |
+| DelayDesk | **405** | 174 |
 
-**The daily limit matters.** At 50 checks a day the pickup rule found 588 delays and the model found 532. [Explore the daily lists](https://casperluket.github.io/DelayDesk/#checks) or [compare the earlier months and incomplete records](pipeline/mornings.md).
+**When should the team act?** Giving urgent parcels more weight found 27 additional delays, at the cost of 30 fewer warnings with three days to act. At 50 checks a day the pickup rule nearly caught up, with 588 delays against 590. [Explore the daily lists](https://casperluket.github.io/DelayDesk/#checks) or [compare the earlier months and incomplete records](pipeline/mornings.md).
 
 ## Why check again after checkout?
 
-The original question was which orders should get express shipping at approval. At that point there are no courier updates. The original model missed short deadlines, so we tested travel time and then built a separate morning list for support staff. These decisions use different information and have separate results.
+At checkout, a dispatcher must decide which orders deserve faster shipping before there are any courier updates. The [travel time model](pipeline/transit.py) combines two trip forecasts with recent route history. It puts orders first when the trip looks long compared with the time left. A support team can check again after a courier scan.
 
-[Dispatch planner](https://casperluket.github.io/DelayDesk/#planner) · [One order explained](https://casperluket.github.io/DelayDesk/#order/98A99076/deadline/20) · [Dispatch study (PDF)](https://casperluket.github.io/DelayDesk/dispatch-brief.pdf)
+[Dispatch planner](https://casperluket.github.io/DelayDesk/#planner) · [One order explained](https://casperluket.github.io/DelayDesk/#order/98A99076/deadline/20) · [Original risk model study (PDF)](https://casperluket.github.io/DelayDesk/dispatch-brief.pdf)
 
 ## What changed in August?
 
-At order approval, the deadline rule flagged **113 of the 599 late orders**. XGBoost flagged **76**. Only **nine** late orders made both queues.
+At approval, **travel time flagged 155 late orders**, compared with **113** for the earliest deadlines and **76** for the original risk model. Each method used 1,069 express spots across 55 days. Travel time and earliest deadline had 68 late orders in common.
 
-Each rule used 1,069 spots over 55 days from 1 July to 26 August 2018. The last two rows count the late orders each rule spotted.
-
-| Measure | July | August |
+| Late orders flagged at 20 spots a day | July | 1–26 August |
 | --- | ---: | ---: |
-| Orders | 5,923 | 6,248 |
-| Late | 193 | 406 |
-| XGBoost | **49** | 27 |
-| Deadline | 27 | **86** |
+| Travel time | **57** | **98** |
+| Earliest deadline | 27 | 86 |
+| Original risk model | 49 | 27 |
+| All late deliveries | 193 | 406 |
 
-In São Paulo, the deadline rule’s lead grew from 13 delays to 66. In the rest of Brazil, XGBoost stayed ahead but its lead shrank from 35 to seven.
+In São Paulo, deadlines outperformed travel time by 19 orders. In the rest of Brazil, travel time led by 61. The [model audit](pipeline/benchmark.md) includes all 50 capacities, alternative tie breaks and orders with uncertain outcomes.
 
-**Try the day the lead changed.** Open [7 August in São Paulo](https://casperluket.github.io/DelayDesk/#planner?to=SP&day=2018-08-07&policy=deadline), select **Reveal outcomes**, then **Review 48 missed**. Switch to **Delay risk** and see how many spots went to the state.
+**Try a day when deadlines did better.** Open [7 August in São Paulo](https://casperluket.github.io/DelayDesk/#planner?to=SP&day=2018-08-07&policy=deadline), select **Reveal outcomes**, then **Review 48 missed**. Switch to **Travel time** and see how many spots went to the state.
 
 <a href="https://casperluket.github.io/DelayDesk/#performance/overlap">
   <picture>
-    <source media="(max-width: 600px)" srcset="https://casperluket.github.io/DelayDesk/overlap-mobile.png?v=4">
-    <img src="https://casperluket.github.io/DelayDesk/overlap.png?v=4" alt="Explore 599 late deliveries. Both rules flagged 9, risk alone flagged 67, deadline alone flagged 104 and both missed 419.">
+    <source media="(max-width: 600px)" srcset="https://casperluket.github.io/DelayDesk/overlap-mobile.png?v=7">
+    <img src="https://casperluket.github.io/DelayDesk/overlap.png?v=7" alt="Explore 599 late deliveries. Both rules flagged 68, travel time alone flagged 87, deadline alone flagged 45 and both missed 399.">
   </picture>
 </a>
 
@@ -69,19 +68,19 @@ Start with [shipments within São Paulo](https://casperluket.github.io/DelayDesk
 
 ## Would faster shipping pay for itself?
 
-Suppose an upgrade costs R$ 4, a delay costs R$ 80 and faster shipping prevents half of delays. The [budget simulator](https://casperluket.github.io/DelayDesk/#budget) picks 919 upgrades by expected value. The model forecasts a **R$ 2,858 surplus**. Using recorded delays for those orders gives a **R$ 836 shortfall**.
+Suppose an upgrade costs R$ 4, a delay costs R$ 80 and faster shipping prevents half of delays. The [budget simulator](https://casperluket.github.io/DelayDesk/#budget) estimates a **R$ 1,924 surplus** for travel time and **R$ 244** for earliest deadline using the recorded delays. Travel time breaks even if upgrades prevent 34.5% of its selected delays.
 
 These are [scenario estimates](warehouse/budget.md). Measuring actual savings requires a [controlled pilot](https://casperluket.github.io/DelayDesk/#playbook/DD-07).
 
 ## How it works
 
 - [SQL](pipeline/orders.sql) combines item lines. [Python, pandas and NumPy](pipeline/data.py) build route and seller histories using deliveries recorded before approval.
-- [The morning model](pipeline/mornings.py) reconstructs the orders still open at 9 am and ranks them using courier activity and transit history.
+- [The morning model](pipeline/mornings.py) reconstructs the orders still open at 9 am and combines a delay classifier, an estimate of remaining travel time and urgency.
 - [XGBoost and scikit-learn](pipeline/model.py) estimate risk. [SHAP](pipeline/explanations.md) explains why one order ranked third by deadline and 112th by risk.
-- [PostgreSQL and dbt](warehouse/) reconstruct both queues. [React and TypeScript](web/src) run the replay in the browser. [FastAPI](api/main.py) serves the same history locally.
+- [PostgreSQL and dbt](warehouse/) reconstruct all three rankings. [React and TypeScript](web/src) run the replay in the browser. [FastAPI](api/main.py) serves the same history locally.
 - The [RAG assistant](playbook/answers.md) retrieves playbook notes with [BM25 and MiniLM](playbook/search.md). Compare [a cited answer](https://casperluket.github.io/DelayDesk/#assistant/august) with [a question the evidence cannot answer](https://casperluket.github.io/DelayDesk/#assistant/savings). The demo includes nine saved Qwen3 answers. Ask your own questions locally with pgvector and Ollama.
 
-The replay ranks a full day at once. Of 12,661 approvals, [490 were excluded](docs/README.md#which-orders-counted). Selecting completed deliveries in hindsight can bias the results.
+We compared candidate methods after seeing these historical results. The checkout replay ranks a full day at once. Of 12,661 approvals, [490 were excluded](docs/README.md#which-orders-counted). Selecting completed deliveries in hindsight can bias the results.
 
 ## Run locally
 

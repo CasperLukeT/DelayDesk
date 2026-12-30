@@ -5,7 +5,7 @@ from .models import Comparison, Delivery, Order, Outcomes, Policy, Queue
 
 def prioritize(batch: list[Delivery], policy: Policy, capacity: int) -> list[Delivery]:
     def priority(order: Delivery):
-        score = -order.risk if policy == "risk" else order.days
+        score = {"transit": -order.transit, "risk": -order.risk, "deadline": order.days}[policy]
         return score, order.id
 
     return sorted(batch, key=priority)[:capacity]
@@ -37,7 +37,7 @@ def queue(day: date, batch: list[Delivery], policy: Policy, capacity: int, revea
 
 
 def compare(days: dict[date, list[Delivery]], capacity: int) -> Comparison:
-    slots = eligible = late = risk = deadline = 0
+    slots = eligible = late = risk = deadline = transit = 0
     expected = 0.0
     for batch in days.values():
         available = min(capacity, len(batch))
@@ -45,6 +45,7 @@ def compare(days: dict[date, list[Delivery]], capacity: int) -> Comparison:
         slots += available
         eligible += len(batch)
         late += actual
+        transit += count_late(prioritize(batch, "transit", capacity))
         risk += count_late(prioritize(batch, "risk", capacity))
         deadline += count_late(prioritize(batch, "deadline", capacity))
         expected += actual * available / len(batch)
@@ -57,6 +58,7 @@ def compare(days: dict[date, list[Delivery]], capacity: int) -> Comparison:
         slots_used=slots,
         eligible=eligible,
         late=late,
+        flagged_by_transit=transit,
         flagged_by_risk=risk,
         flagged_by_deadline=deadline,
         expected_at_random=round(expected, 2),

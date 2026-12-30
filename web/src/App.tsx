@@ -4,7 +4,7 @@ import {
   MessageSquareText, RotateCcw, Wallet,
 } from 'lucide-react'
 import { DayPicker } from './Controls'
-import { reportPath, type LimitProps } from './MorningLimit'
+import { reportPath, requestedLimit, type LimitProps } from './MorningLimit'
 import FullReport from './FullReport'
 import { Dialog, Method } from './Dialog'
 import LoadBoundary from './LoadBoundary'
@@ -48,8 +48,8 @@ export default function App({ data, limit, choose }: { data: Replay } & LimitPro
   const [detail, setDetail] = useState(() => requestedOrder(data))
   const [initialBudget] = useState(() => requestedBudget(data.days))
   const [plan, setPlan] = useState<Plan>(() => requestedPlan(data.days) ?? {
-    day: detail?.day ?? '2018-08-01', capacity: detail?.capacity ?? initialBudget?.capacity ?? 20,
-    policy: detail?.policy ?? 'risk', destination: null,
+    day: detail?.day ?? '2018-08-01', capacity: detail?.capacity ?? initialBudget?.capacity ?? limit,
+    policy: detail?.policy ?? 'transit', destination: null,
   })
   const { day, policy, capacity } = plan
   const [revealed, setRevealed] = useState(false)
@@ -82,6 +82,11 @@ export default function App({ data, limit, choose }: { data: Replay } & LimitPro
     setPlan(previous => ({ ...previous, capacity }))
   }
 
+  function changeReportLimit(value: number) {
+    choose(value)
+    setCapacity(value)
+  }
+
   function updatePlan(changes: Partial<Plan>) {
     const next = { ...plan, ...changes }
     if (next.day !== day) setRevealed(false)
@@ -100,7 +105,10 @@ export default function App({ data, limit, choose }: { data: Replay } & LimitPro
         setScenario(budget?.scenario ?? defaults)
       }
       const requested = requestedPlan(data.days)
-      if (requested) {
+      if (currentPage() === 'report') {
+        setPlan(previous => ({ ...previous, policy: 'transit', capacity: requestedLimit() ?? limit, destination: null }))
+        setRevealed(false)
+      } else if (requested) {
         setPlan(requested)
         if (!detail) setRevealed(false)
       } else if (link) {
@@ -115,7 +123,7 @@ export default function App({ data, limit, choose }: { data: Replay } & LimitPro
     }
     window.addEventListener('hashchange', sync)
     return () => window.removeEventListener('hashchange', sync)
-  }, [data, detail])
+  }, [data, detail, limit])
 
   function inspectOrder(id: string) {
     history.pushState({ fromQueue: true }, '', orderPath(id, policy, capacity))
@@ -140,12 +148,12 @@ export default function App({ data, limit, choose }: { data: Replay } & LimitPro
 
   return <>
     <button className="skip" onClick={() => document.getElementById('workspace')?.focus()}>Skip to workspace</button>
-    <header className="workspace-header">
+    <header className={page === 'report' ? 'workspace-header report-header' : 'workspace-header'}>
       <div className="shell topbar">
         <button className="brand" onClick={() => { location.hash = 'start' }} title="Back to morning checks">
           <img src={mark} width="36" height="36" alt="" />DelayDesk
         </button>
-        <nav aria-label="Workspace">
+        {page !== 'report' && <nav aria-label="Workspace">
           <button aria-current={page === 'planner' ? 'page' : undefined} onClick={() => navigate('planner')}>
             <LayoutDashboard size={17} />Planner
           </button>
@@ -162,7 +170,7 @@ export default function App({ data, limit, choose }: { data: Replay } & LimitPro
           <button aria-current={page === 'assistant' ? 'page' : undefined} onClick={() => navigate('assistant')}>
             <MessageSquareText size={17} />Assistant
           </button>
-        </nav>
+        </nav>}
         <div className="links">
           <button onClick={() => {
             if (page === 'report') location.hash = 'method'
@@ -181,13 +189,13 @@ export default function App({ data, limit, choose }: { data: Replay } & LimitPro
       <div className="study-caption">
         {page === 'report' ? <a href="#start">← Back to overview</a> : <>
           <a href={reportPath(limit)}>← Full report &amp; analysis</a>
-          <span>Original study · At order approval, before courier updates</span>
+          <span>Express shipping · At checkout, before courier updates</span>
         </>}
       </div>
-      {page === 'report' ? <FullReport limit={limit} choose={choose} /> : page === 'planner' ? <>
+      {page === 'report' ? <FullReport limit={limit} choose={changeReportLimit} days={data.days} /> : page === 'planner' ? <>
         <PageIntro title="Dispatch planner" lead={<>
           <strong>{slots} express {slots === 1 ? 'spot' : 'spots'}</strong> for {orders.length} {orders.length === 1 ? 'order' : 'orders'}.
-          {revealed ? ' Switch rules to compare your picks.' : ' Choose a rule, then reveal the results.'}
+          {revealed ? ' Switch rules to compare your picks.' : ' Reveal outcomes to compare all three methods.'}
         </>}>
           <div className="page-actions">
             <DayPicker day={day} dates={dates} select={value => updatePlan({ day: value, destination: null })} />

@@ -8,11 +8,11 @@ A shift lead has to decide which orders to prioritise, when to investigate a rou
 
 *Dispatch guidance*
 
-Start with the earliest promised delivery date. At 20 slots per day, that rule flagged 113 of the 599 late deliveries. Ranking by predicted delay risk flagged 76. Each rule selected 1,069 orders over 55 active days.
+Start with the travel time ranking for express upgrades. At 20 slots per day, this rule flagged 155 of the 599 actual delays. Earliest deadline flagged 113 and the original delay risk model flagged 76. Each rule selected 1,069 orders over 55 active days.
 
-Keep the risk model running alongside the deadline rule. The lead changed between July and August, so the decision needs a regular review. A flagged order is one the team would have selected that later arrived late.
+Compare the estimated length of each trip with the time left. A long journey with a tight promise goes first. A flagged order is one the team would have selected that later arrived late. These results concern express shipping at approval, before any courier updates.
 
-**Next step** Compare both queues at the capacity your team can actually handle.
+**Next step** Compare the three dispatch rules at the number of upgrades your team can afford.
 
 [Performance](https://casperluket.github.io/DelayDesk/#performance) · [Monthly comparison in SQL](../warehouse/policy_report.sql)
 
@@ -20,9 +20,9 @@ Keep the risk model running alongside the deadline rule. The lead changed betwee
 
 *Replay finding*
 
-In July, the model caught 49 late deliveries and the deadline rule caught 27. From 1 to 26 August the model caught 27 and earliest deadline caught 86. Both queues had up to 20 slots each day.
+Travel time stayed ahead at 20 slots per day. In July, it flagged 57 late deliveries and earliest deadline flagged 27. From 1 to 26 August, travel time flagged 98 and earliest deadline flagged 86. The original risk model flagged 49 in July and 27 in August.
 
-The underlying late rate rose from 193 of 5,923 approvals in July to 406 of 6,248 in August. A higher daily risk score alone cannot explain why the ranking reversed. The two periods differ in length and order mix.
+The late rate rose from 193 of 5,923 approvals in July to 406 of 6,248 in August. In São Paulo state, deadlines beat travel time 77 to 61 in August. The monthly mix of orders changed.
 
 **Next step** Split the results by destination and compare the promised windows before changing the dispatch rule.
 
@@ -56,9 +56,9 @@ At that cutoff, 82 of 1,577 sellers qualify, covering 41.4% of orders. The same 
 
 *Replay finding*
 
-At 20 slots per day, the model forecast 175.5 delays among the orders it ranked highest. Only 76 actually arrived late. For the earliest-deadline queue, the model forecast 59.3 delays and 113 arrived late.
+At 20 slots per day the original risk forecast estimated 131.3 delays in the travel time queue and 155 arrived late. It forecast 59.3 for earliest deadline against 113 recorded. In its own delay risk queue it forecast 175.5 against 76 recorded.
 
-The forecast adds the predicted probabilities for the selected orders. It can look convincing across the full population while overestimating risk in one queue and underestimating it in the other. That gap can reverse a budget decision.
+Expected and observed delays can differ because the forecast adds the predicted probabilities for the selected orders. It can overestimate risk in one queue and underestimate it in another. This gap can reverse a spending decision.
 
 **Next step** Switch between recorded delays and the model forecast under the same cost assumptions.
 
@@ -68,9 +68,9 @@ The forecast adds the predicted probabilities for the selected orders. It can lo
 
 *Cost scenario*
 
-Suppose an upgrade costs R$ 4 and a late delivery costs R$ 80. With 20 daily slots and a R$ 100 daily limit, either policy spends R$ 4,276 across the replay. Every fast-track has a cost, including orders that arrive on time.
+Suppose an upgrade costs R$ 4 and a late delivery costs R$ 80. With 20 daily slots and a R$ 100 daily limit, each queue spends R$ 4,276 across the replay. Every fast-track has a cost, including orders that arrive on time.
 
-For an upgrade to pay for itself, faster shipping would need to prevent about 47.3% of the 113 delays in the deadline queue or 70.3% of the 76 delays in the risk queue. At 50% prevention, the estimated net benefits are +R$ 244 and −R$ 1,236 respectively. The costs and prevention rate are assumptions.
+To break even, faster shipping would need to prevent about 34.5% of the 155 delays in the travel time queue, 47.3% of the 113 delays in the deadline queue or 70.3% of the 76 delays in the original risk queue. At 50% prevention, estimated net benefits are +R$ 1,924, +R$ 244 and −R$ 1,236 respectively. Costs and prevention rates are assumptions.
 
 **Next step** Replace the example amounts with a carrier quote and a documented loss per late order. Merchandise value is a poor proxy for that loss.
 
@@ -104,9 +104,9 @@ The delay refers to delivery to the customer. Dispatch and carrier pickup can he
 
 *Method*
 
-XGBoost uses the promised window, approval timing, order contents, freight, approximate distance and typical transit times for the seller and route. The historical features use only deliveries completed before that order was approved.
+At approval, two XGBoost models estimate typical and slower journeys. The travel time ranking combines these estimates with recent route times and divides by the time left. Inputs include order details, freight, postal areas, approximate distance, approval timing and past trips completed before approval.
 
-The model trained on 63,352 earlier orders. Another 6,327 May orders were used to calibrate its probabilities before the July replay. An order’s eventual arrival time and delay are kept out of its features. A score estimates risk under the historical process. Measuring the effect of an upgrade requires a separate study.
+The travel time models trained on 76,804 receipts observed before July. The original delay risk model used 63,352 earlier orders and 6,327 May orders for calibration. Neither ranking sees later pickup scans or the order’s eventual arrival time.
 
 **Next step** When adding a feature, verify the timestamp at which a dispatcher could first have seen it.
 
@@ -128,7 +128,7 @@ Each excluded order counts once. The historical cohort requires a completed deli
 
 *Method*
 
-Each approval date has a separate queue with 1 to 50 available slots. Delay risk puts the highest predicted probability first. Earliest deadline puts the closest promised date first. If two orders have the same risk or deadline, the lower order code wins the tie.
+Each approval date has a separate queue with 1 to 50 available slots. Travel time puts the largest ratio of trip length to time left first. Delay risk puts the highest predicted probability first. Earliest deadline puts the closest promised date first. When risk scores, travel time ratios or deadlines are identical, the lower order code wins the tie.
 
 A quiet day can leave unused slots. Capacity does not roll over to the next day. In the budget simulator, spending can further limit the number of upgrades to the whole orders the daily amount can buy.
 
@@ -140,7 +140,7 @@ A quiet day can leave unused slots. Capacity does not roll over to the next day.
 
 *Method*
 
-Random selection would flag about 47 late orders on average at a limit of 20 orders per day. The observed counts were 76 for the model and 113 for earliest deadline.
+A random selection benchmark shows what to expect by chance. Random selection would flag about 47 late orders on average at a limit of 20 orders per day. Travel time flagged 155, earliest deadline flagged 113 and the original risk model flagged 76.
 
 For each date, multiply the number of late deliveries by the share of orders the team can select that day. Sum these daily expectations before rounding. This respects changes in volume and leaves unused capacity on quiet days.
 

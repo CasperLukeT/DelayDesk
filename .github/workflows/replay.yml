@@ -10,6 +10,7 @@ on:
       - pipeline/orders.sql
       - pipeline/data.py
       - pipeline/model.py
+      - pipeline/transit.py
       - pipeline/build.py
       - pipeline/explain.py
       - pipeline/benchmark.py

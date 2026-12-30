@@ -139,3 +139,4 @@
   .model-notes { padding: 12px }
   .model-notes dl { grid-template-columns: 1fr 1fr }
 }
+.rule-transit { --tone: var(--mint) }

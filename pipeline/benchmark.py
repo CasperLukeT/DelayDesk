@@ -10,26 +10,14 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import average_precision_score, brier_score_loss, roc_auc_score
 
 from build import PUBLIC, alias
-from data import REPLAY_END, REPLAY_START, make_features, read_source
+from data import REPLAY_END, REPLAY_START, candidates, make_features, read_source
+from transit import dispatch_features, priority, travel_features
 from model import fit_tree, split_masks
 
 CAPACITIES = np.arange(1, 51)
 REFERENCE = ["window_days", "route_duration", "seller_duration"]
 MODELS = ["planner", "refit", "logistic"]
 BANDS = [0, .05, .10, .15, 1.01]
-
-
-def candidates(rows: pd.DataFrame) -> pd.DataFrame:
-    """Eligibility at approval must not depend on a future status or receipt."""
-    eligible = (
-        rows.sellers.eq(1) & rows.origin.notna() & rows.destination.notna()
-        & rows.approved.ge(rows.purchased) & rows.promised.ge(rows.day)
-    )
-    if (rows.excluded.isna() & ~eligible).any():
-        raise ValueError("The approval pool lost an order from the original replay")
-    pool = rows.loc[eligible].reset_index(drop=True)
-    pool["days"] = (pool.promised - pool.day).dt.days
-    return pool
 
 
 def cutoff_counts(pool: pd.DataFrame) -> dict:
@@ -79,13 +67,14 @@ def score_window(pool: pd.DataFrame, features: pd.DataFrame, start: str, end: st
 def attach_planner(pool: pd.DataFrame, replay: dict) -> pd.DataFrame:
     """Match the original scores only after selecting the new queues' inputs."""
     records = [
-        (r["id"], date, r["days"], r["delay"] > 0, r["risk"])
+        (r["id"], date, r["days"], r["delay"] > 0, r["risk"], r["transit"])
         for date, batch in replay["days"].items() for r in batch
     ]
-    snapshot = pd.DataFrame(records, columns=["code", "date", "window", "late", "planner"])
+    snapshot = pd.DataFrame(records, columns=["code", "date", "window", "late", "planner", "expected_transit"])
     scored = pool.merge(snapshot, on="code", how="left", validate="one_to_one")
     observed = scored[scored.excluded.isna()]
     if (len(observed) != len(records) or observed.planner.isna().any()
+            or observed.transit.ne(observed.expected_transit).any()
             or observed.day.dt.strftime("%Y-%m-%d").ne(observed.date).any()
             or observed.days.ne(observed.window).any()
             or observed.delivered.dt.normalize().gt(observed.promised).ne(observed.late).any()):
@@ -143,7 +132,7 @@ def daily_results(day: pd.DataFrame) -> pd.DataFrame:
         "capacity": CAPACITIES, "slots": slots, "random": slots * completed.late.mean(),
         "widerSlots": wider,
     }
-    for key in ["deadline", *MODELS]:
+    for key in ["transit", "deadline", *MODELS]:
         ordered = ranked(day, key)
         known = ordered[ordered.late.notna()]
         result[key] = known.late.astype(int).cumsum().to_numpy()[slots - 1]
@@ -168,12 +157,13 @@ def period_results(pool: pd.DataFrame) -> dict:
     }
 
 
-def earlier_months(pool: pd.DataFrame, features: pd.DataFrame) -> list[dict]:
+def earlier_months(pool: pd.DataFrame, features: pd.DataFrame, travel: pd.DataFrame) -> list[dict]:
     """Rerun the same calendar design for each month preceding July."""
     results = []
     for month in pd.period_range("2018-01", "2018-06", freq="M"):
         start, end = str(month.start_time.date()), str(month.end_time.date())
         sample, _ = score_window(pool, features, start, end)
+        sample["transit"] = priority(pool, travel, month.start_time, (month + 1).start_time).transit
         completed = sample[sample.excluded.isna()].copy()
         completed["late"] = completed.delivered.dt.normalize().gt(completed.promised)
         counts = completed.groupby("day").size().to_numpy()
@@ -181,7 +171,7 @@ def earlier_months(pool: pd.DataFrame, features: pd.DataFrame) -> list[dict]:
             "month": str(month), "orders": len(completed), "late": int(completed.late.sum()),
             "slots": np.minimum(counts[:, None], CAPACITIES).sum(axis=0).tolist(),
         }
-        for key in ["deadline", "refit", "logistic"]:
+        for key in ["transit", "deadline", "refit", "logistic"]:
             ordered = ranked(completed, key)
             position = ordered.groupby("day").cumcount()
             hits = np.bincount(position[ordered.late], minlength=len(CAPACITIES))
@@ -194,6 +184,8 @@ def benchmark(rows: pd.DataFrame, replay: dict) -> dict:
     pool = candidates(rows)
     features = make_features(pool)
     sample, formula = score_window(pool, features, REPLAY_START, REPLAY_END)
+    travel = dispatch_features(pool, travel_features(pool))
+    sample["transit"] = priority(pool, travel, pd.Timestamp(REPLAY_START), pd.Timestamp(REPLAY_END) + pd.Timedelta(days=1)).transit
     scored = attach_planner(sample, replay)
     periods = {
         "all": scored,
@@ -201,7 +193,7 @@ def benchmark(rows: pd.DataFrame, replay: dict) -> dict:
         "august": scored[scored.day.dt.month.eq(8)],
     }
     return {
-        "windows": cutoff_counts(pool), "reference": formula, "earlier": earlier_months(pool, features),
+        "windows": cutoff_counts(pool), "reference": formula, "earlier": earlier_months(pool, features, travel),
         "periods": {name: period_results(rows) for name, rows in periods.items()},
     }
 

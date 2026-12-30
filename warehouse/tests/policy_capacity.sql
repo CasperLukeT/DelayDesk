@@ -13,4 +13,4 @@ having count(*) <> 50
     or min(capacity) <> 1
     or max(capacity) <> 50
     or bool_or(eligible <> d.volume or slots_used <> least(capacity, d.volume))
-    or bool_or(greatest(flagged_by_deadline, flagged_by_risk) > least(late_orders, slots_used))
+    or bool_or(greatest(flagged_by_deadline, flagged_by_risk, flagged_by_transit) > least(late_orders, slots_used))

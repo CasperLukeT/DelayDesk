@@ -265,3 +265,4 @@
   .morning-bar > div { border: 1px solid CanvasText }
   .slip-controls button[aria-pressed=true] { outline: 2px solid Highlight }
 }
+.daily-back { display: inline-block; font-size: 14px; font-weight: 650; color: var(--sun); margin-bottom: 12px }

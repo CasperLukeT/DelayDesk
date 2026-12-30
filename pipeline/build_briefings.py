@@ -11,12 +11,12 @@ from api.models import AnswerDraft, Question
 from api.retrieval import PUBLIC
 
 EXAMPLES = [
-    ("august", "Did the model stay ahead in the second month?", "DD-02"),
-    ("priority", "How does the deadline rule compare with the risk model over the whole replay?", "DD-01"),
+    ("august", "How did travel time compare with earliest deadline in July and August?", "DD-02"),
+    ("priority", "Which orders should go first for express shipping at 20 slots per day?", "DD-01"),
     ("baseline", "What would a random queue have caught at 20 orders a day?", "DD-12"),
     ("route", "Which routes in São Paulo should we investigate first?", "DD-03"),
     ("seller", "Why should we check both months before contacting seller 664C29A9?", "DD-13"),
-    ("forecast", "How far off was the forecast for the two queues at 20 orders per day?", "DD-05"),
+    ("forecast", "At 20 slots per day, how many delays were forecast and observed in the travel time queue?", "DD-05"),
     ("cost", "Under the example costs, how often must faster shipping prevent a delay to break even?", "DD-06"),
     ("pilot", "How do we know if faster shipping actually prevents delays?", "DD-07"),
     ("savings", "How much did Olist save by using express delivery?", None),

@@ -14,6 +14,7 @@ priced as (
         f.order_id,
         f.approved_on,
         f.deadline_rank,
+        f.transit_rank,
         f.risk_rank,
         f.risk,
         fixed_loss + value_share * f.merchandise_brl as loss_if_late,
@@ -35,7 +36,7 @@ ranked as (
     from priced
 ),
 rules(policy) as (
-    values ('deadline'), ('risk'), ('value')
+    values ('deadline'), ('risk'), ('transit'), ('value')
 ),
 picks as (
     select policy, order_id, risk, loss_if_late, prevention, fee
@@ -43,6 +44,7 @@ picks as (
     cross join rules
     where case policy
         when 'deadline' then deadline_rank <= slots
+        when 'transit' then transit_rank <= slots
         when 'risk' then risk_rank <= slots
         when 'value' then value_rank <= slots and risk * loss_if_late * prevention > fee
     end

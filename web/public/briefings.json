@@ -3,17 +3,17 @@
   "modelDigest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
   "ollama": "0.40.26",
   "encoder": "Xenova/all-MiniLM-L6-v2",
-  "corpus": "3247b50a48c0a294bb96769b4afdcfe5a39a663f29f3078b42d524bc652c447a",
+  "corpus": "b0bd53eca7b5ebaea58028e1977f7217eab7d367e5449f38dba50ab2c47e6cf9",
   "retrieval": "memory",
   "examples": [
     {
       "key": "august",
-      "question": "Did the model stay ahead in the second month?",
+      "question": "How did travel time compare with earliest deadline in July and August?",
       "points": [
         {
           "note_id": "DD-02",
           "section": "text",
-          "text": "In August, the model caught 27 late deliveries, while the deadline rule caught 86, so the model did not stay ahead."
+          "text": "In July, travel time flagged 57 late deliveries and earliest deadline flagged 27. In August, travel time flagged 98 and earliest deadline flagged 86."
         }
       ],
       "status": "answered",
@@ -23,12 +23,12 @@
     },
     {
       "key": "priority",
-      "question": "How does the deadline rule compare with the risk model over the whole replay?",
+      "question": "Which orders should go first for express shipping at 20 slots per day?",
       "points": [
         {
           "note_id": "DD-01",
           "section": "text",
-          "text": "The deadline rule flagged 113 of the 599 late deliveries, while the risk model flagged 76, showing the deadline rule identified more late deliveries."
+          "text": "Start with the travel time ranking for express upgrades."
         }
       ],
       "status": "answered",
@@ -43,7 +43,7 @@
         {
           "note_id": "DD-12",
           "section": "text",
-          "text": "Random selection would flag about 47 late orders on average at a limit of 20 orders per day."
+          "text": "A random selection benchmark shows what to expect by chance. Random selection would flag about 47 late orders on average at a limit of 20 orders per day."
         }
       ],
       "status": "answered",
@@ -83,17 +83,12 @@
     },
     {
       "key": "forecast",
-      "question": "How far off was the forecast for the two queues at 20 orders per day?",
+      "question": "At 20 slots per day, how many delays were forecast and observed in the travel time queue?",
       "points": [
         {
           "note_id": "DD-05",
           "section": "text",
-          "text": "For the earliest-deadline queue, the model forecast 59.3 delays and 113 arrived late."
-        },
-        {
-          "note_id": "DD-05",
-          "section": "text",
-          "text": "At 20 slots per day, the model forecast 175.5 delays among the orders it ranked highest. Only 76 actually arrived late."
+          "text": "At 20 slots per day the original risk forecast estimated 131.3 delays in the travel time queue and 155 arrived late."
         }
       ],
       "status": "answered",
@@ -108,7 +103,7 @@
         {
           "note_id": "DD-06",
           "section": "detail",
-          "text": "Faster shipping must prevent about 47.3% of the 113 delays in the deadline queue or 70.3% of the 76 delays in the risk queue to break even."
+          "text": "To break even, faster shipping would need to prevent about 34.5% of the 155 delays in the travel time queue, 47.3% of the 113 delays in the deadline queue or 70.3% of the 76 delays in the original risk queue."
         }
       ],
       "status": "answered",
@@ -139,6 +134,7 @@
       "reason": "unsupported",
       "sources": [
         "DD-06",
+        "DD-01",
         "DD-07"
       ]
     }

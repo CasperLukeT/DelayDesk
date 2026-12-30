@@ -99,11 +99,11 @@ def morning_orders(capacity: int):
 @router.get("/queue/{day}", tags=["Dispatch"], response_model_exclude_defaults=True)
 def get_queue(
     day: date,
-    policy: Policy = "risk",
+    policy: Policy = "transit",
     capacity: Capacity = 20,
     reveal: bool = False,
 ) -> Queue:
-    """Rank one day's orders. Set reveal=true to include the recorded outcomes."""
+    """Prioritize orders by travel time, deadline or original delay risk. Set reveal=true for outcomes."""
     if day not in history.days:
         raise HTTPException(404, "No orders on this date. Check /api/v1/days for available dates.")
     return dispatch.queue(day, history.days[day], policy, capacity, reveal)

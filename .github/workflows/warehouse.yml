@@ -31,31 +31,32 @@ jobs:
           docker compose exec -T postgres psql -X -U delaydesk -d delaydesk --csv -t -v ON_ERROR_STOP=1 \
             < warehouse/policy_report.sql > "$RUNNER_TEMP/report.csv"
           diff -u - "$RUNNER_TEMP/report.csv" <<'EXPECTED'
-          2018-07,5923,193,569,49,27
-          2018-08,6248,406,500,27,86
+          2018-07,5923,193,569,57,49,27
+          2018-08,6248,406,500,98,27,86
           EXPECTED
       - name: Check which late orders each rule found
         run: |
           docker compose exec -T postgres psql -X -U delaydesk -d delaydesk --csv -t -v ON_ERROR_STOP=1 \
             < warehouse/policy_overlap.sql > "$RUNNER_TEMP/overlap.csv"
           diff -u - "$RUNNER_TEMP/overlap.csv" <<'EXPECTED'
-          All,BR,599,67,9,104,419,76,113
-          All,Other,216,51,3,9,153,54,12
-          All,SP,383,16,6,95,266,22,101
-          2018-07,BR,193,48,1,26,118,49,27
-          2018-07,Other,105,38,0,3,64,38,3
-          2018-07,SP,88,10,1,23,54,11,24
-          2018-08,BR,406,19,8,78,301,27,86
-          2018-08,Other,111,13,3,6,89,16,9
-          2018-08,SP,295,6,5,72,212,11,77
+          All,BR,599,87,68,45,399,155,113
+          All,Other,216,64,9,3,140,73,12
+          All,SP,383,23,59,42,259,82,101
+          2018-07,BR,193,47,10,17,119,57,27
+          2018-07,Other,105,35,1,2,67,36,3
+          2018-07,SP,88,12,9,15,52,21,24
+          2018-08,BR,406,40,58,28,280,98,86
+          2018-08,Other,111,29,8,1,73,37,9
+          2018-08,SP,295,11,50,27,207,61,77
           EXPECTED
-      - name: Compare all three queues under the default budget
+      - name: Compare all four queues under the default budget
         run: |
           docker compose exec -T postgres psql -X -U delaydesk -d delaydesk --csv -t -v ON_ERROR_STOP=1 \
             < warehouse/budget_report.sql > "$RUNNER_TEMP/budget.csv"
           diff -u - "$RUNNER_TEMP/budget.csv" <<'EXPECTED'
           deadline,1069,113,59.348611,4276.00,244.00,-1902.06
           risk,1069,76,175.473304,4276.00,-1236.00,2742.93
+          transit,1069,155,131.337847,4276.00,1924.00,977.51
           value,919,71,163.359399,3676.00,-836.00,2858.38
           EXPECTED
       - if: always()

@@ -6,6 +6,9 @@ models:
     columns:
       - name: order_id
         data_tests: [unique, not_null]
+      - name: transit
+        data_tests: [not_null]
+        description: Estimated trip length divided by time available at approval.
   - name: stg_deliveries
     description: Recorded outcome for one delivered order, joined only after ranking.
     columns:
@@ -19,6 +22,8 @@ models:
   - name: mart_daily_policy
     description: One approval date and capacity from 1 to 50. Filter to a single capacity before summing.
     columns:
+      - name: forecast_transit_queue
+        description: Sum of original risk probabilities for orders chosen by the travel time ranking.
       - name: forecast_risk_queue
         description: Sum of approval-time probabilities in the risk queue, in expected late orders.
       - name: forecast_deadline_queue

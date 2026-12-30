@@ -18,13 +18,14 @@ const visibleInputs = 6
 function OrderSummary({ item, day, capacity, orders, policy, revealed }: Omit<Props, 'close'>) {
   const [visible, setVisible] = useState(revealed)
   const position = (rule: Policy) => rank(orders, rule).findIndex(order => order.id === item.id) + 1
-  const ranks = { risk: position('risk'), deadline: position('deadline') }
+  const ranks = { transit: position('transit'), risk: position('risk'), deadline: position('deadline') }
+  const comparison = policy === 'risk' ? 'risk' : 'transit'
   const chosen = ranks[policy] <= capacity
-  const byRisk = ranks.risk <= capacity
+  const byModel = ranks[comparison] <= capacity
   const byDate = ranks.deadline <= capacity
-  const choice = byDate === byRisk
-    ? byDate ? 'Both rules pick this order.' : 'Neither rule picks this order.'
-    : byDate ? 'Only the deadline rule picks this order.' : 'Only the risk forecast picks this order.'
+  const choice = byDate === byModel
+    ? byDate ? 'Both methods pick this order.' : 'Neither method picks this order.'
+    : byDate ? 'Only the deadline rule picks this order.' : 'Only ' + policies[comparison].toLowerCase() + ' picks this order.'
   const days = Math.abs(item.delay)
   const arrival = days ? days + (days === 1 ? ' day' : ' days') + (item.delay > 0 ? ' late' : ' early') : 'On time'
 
@@ -34,12 +35,17 @@ function OrderSummary({ item, day, capacity, orders, policy, revealed }: Omit<Pr
       <p>{item.category}{item.km !== null && ' · ' + format(item.km) + ' km'}</p>
     </div>
     <div className="order-score">
-      <span>Chance of arriving late</span>
-      <strong>{percent(item.risk)}</strong>
+      {comparison === 'transit' ? <>
+        <span>Trip length ÷ time left</span>
+        <strong>{item.transit.toFixed(2)}×</strong>
+      </> : <>
+        <span>Chance of arriving late</span>
+        <strong>{percent(item.risk)}</strong>
+      </>}
     </div>
     <div className="order-position">
       <div>Place in line out of {format(orders.length)} orders</div>
-      <dl>{(['risk', 'deadline'] as const).map(rule =>
+      <dl>{([comparison, 'deadline'] as const).map(rule =>
         <div key={rule} data-rule={rule} aria-current={rule === policy} className={rule === policy ? 'active-rule' : ''}>
           <dt>{policies[rule]}</dt><dd>#{ranks[rule]}</dd>
         </div>)}</dl>
@@ -218,7 +224,24 @@ export default function OrderDetails({ close, ...props }: Props) {
     actions={<CopyLink path={orderPath(item.id, policy, capacity)} label="Order link" />}>
     <div className="order-body">
       <OrderSummary {...props} />
-      <ScoreExplanation item={item} day={day} />
+      {policy === 'risk' ? <ScoreExplanation item={item} day={day} /> :
+        <section className="trip-explanation">
+          <h3>Can it get there in time?</h3>
+          <p>At checkout the team had <strong>{item.timeLeft.toFixed(1)} days</strong> to deliver.
+            {' '}The estimated trip took <strong>{(item.transit * item.timeLeft).toFixed(1)} days</strong>.</p>
+          <div className="trip-gauge">
+            <span>Estimated trip</span>
+            <i style={{ width: Math.min(1, item.transit) * 100 + '%' }} />
+            <span>Time available</span>
+            <i style={{ width: Math.min(1, 1 / item.transit) * 100 + '%' }} />
+          </div>
+          <p>{item.transit > 1 ? 'The estimate exceeded the time left.' : 'The estimate fit inside the delivery window.'}
+            {' '}Orders where the trip takes up more of the available time move up the list.</p>
+          <p>The estimate combines recent trips with two forecasts for typical and slower deliveries.</p>
+          <details><summary>Original delay forecast · {percent(item.risk)}</summary>
+            <ScoreExplanation item={item} day={day} />
+          </details>
+        </section>}
     </div>
   </Dialog>
 }

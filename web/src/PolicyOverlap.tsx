@@ -4,27 +4,27 @@ import { Pie, PieChart } from 'recharts'
 import { downloadCsv, format, inPeriod, percent, periods, policies, type LateOrder, type Period } from './domain'
 import './overlap.css'
 
-const rules = ['risk', 'deadline'] as const
-const colors = { risk: 'var(--risk)', deadline: 'var(--deadline)', both: 'var(--mint)', neither: '#564b70' }
+const rules = ['transit', 'deadline'] as const
+const colors = { transit: 'var(--mint)', deadline: 'var(--deadline)', both: 'var(--lavender)', neither: '#564b70' }
 const labels = {
-  risk: 'Delay risk only', both: 'Both queues', deadline: 'Earliest deadline only', neither: 'Neither queue',
+  transit: 'Travel time only', both: 'Both queues', deadline: 'Earliest deadline only', neither: 'Neither queue',
 }
 
-function selection({ riskRank, deadlineRank }: LateOrder, capacity: number) {
-  if (riskRank <= capacity) return deadlineRank <= capacity ? 'both' : 'risk'
+function selection({ transitRank, deadlineRank }: LateOrder, capacity: number) {
+  if (transitRank <= capacity) return deadlineRank <= capacity ? 'both' : 'transit'
   return deadlineRank <= capacity ? 'deadline' : 'neither'
 }
 
 function breakdown(rows: LateOrder[], capacity: number) {
-  const counts = { risk: 0, both: 0, deadline: 0, neither: 0 }
-  const sp = { name: 'São Paulo', late: 0, risk: 0, deadline: 0 }
-  const other = { name: 'Other states', late: 0, risk: 0, deadline: 0 }
+  const counts = { transit: 0, both: 0, deadline: 0, neither: 0 }
+  const sp = { name: 'São Paulo', late: 0, transit: 0, deadline: 0 }
+  const other = { name: 'Other states', late: 0, transit: 0, deadline: 0 }
   for (const row of rows) {
     const group = row.order.to === 'SP' ? sp : other
     const pick = selection(row, capacity)
     counts[pick]++
     group.late++
-    if (pick === 'risk' || pick === 'both') group.risk++
+    if (pick === 'transit' || pick === 'both') group.transit++
     if (pick === 'deadline' || pick === 'both') group.deadline++
   }
   const slices = (Object.keys(labels) as (keyof typeof labels)[]).map(key => ({
@@ -33,18 +33,18 @@ function breakdown(rows: LateOrder[], capacity: number) {
   return { slices, sp, other }
 }
 
-function Lead({ risk, deadline, where }: { risk: number, deadline: number, where: string }) {
-  if (risk === deadline) return <span>Both rules flagged {risk} {where}.</span>
-  const winner = risk > deadline ? policies.risk : policies.deadline
-  return <span>{winner} flagged <strong>{Math.abs(risk - deadline)} more</strong> {where}.</span>
+function Lead({ transit, deadline, where }: { transit: number, deadline: number, where: string }) {
+  if (transit === deadline) return <span>Both rules flagged {transit} {where}.</span>
+  const winner = transit > deadline ? policies.transit : policies.deadline
+  return <span>{winner} flagged <strong>{Math.abs(transit - deadline)} more</strong> {where}.</span>
 }
 
 function exportRanks(rows: LateOrder[], capacity: number, period: Period) {
   downloadCsv(`delaydesk-overlap-${period}-${capacity}.csv`, [
-    ['approved_on', 'order', 'origin', 'destination', 'days_late', 'risk_rank', 'deadline_rank', 'daily_limit', 'flagged_by'],
+    ['approved_on', 'order', 'origin', 'destination', 'days_late', 'transit_rank', 'deadline_rank', 'daily_limit', 'flagged_by'],
     ...rows.map(row => [
       row.date, row.order.id, row.order.from, row.order.to, row.order.delay,
-      row.riskRank, row.deadlineRank, capacity, selection(row, capacity),
+      row.transitRank, row.deadlineRank, capacity, selection(row, capacity),
     ]),
   ])
 }
@@ -53,7 +53,7 @@ export function PolicyOverlap({ lateOrders, capacity }: { lateOrders: LateOrder[
   const [period, setPeriod] = useState<Period>('all')
   const rows = lateOrders.filter(row => inPeriod(row.date, period))
   const { slices, sp, other } = breakdown(rows, capacity)
-  const peak = Math.max(1, sp.risk, sp.deadline, other.risk, other.deadline)
+  const peak = Math.max(1, sp.transit, sp.deadline, other.transit, other.deadline)
 
   useEffect(() => {
     if (location.hash === '#performance/overlap') {

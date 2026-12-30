@@ -34,7 +34,7 @@ function ComparisonSlip({ current, limit, choose }: LimitProps & { current: Comp
   </section>
 }
 
-function Example({ current }: { current: Comparison }) {
+export function Example({ current }: { current: Comparison }) {
   const { example } = report
   const alert = current.model.exampleDay!
   const daysLeft = (Date.parse(example.due) - Date.parse(alert)) / 86_400_000
@@ -62,12 +62,12 @@ function Method({ current }: { current: Comparison }) {
     <p>We replayed {report.days} mornings in July and August 2018. Of {format(report.orders)} real orders,
       {' '}{format(report.late)} arrived late. Each method checked {format(model.checked)} orders, once per parcel and
       always before the promised delivery day.</p>
-    <p>At 9 am, DelayDesk looked at open orders, pickup scans and past delivery times.
+    <p>At 9 am, DelayDesk checked pickup scans and estimated how much travel time each parcel still needed.
       It flagged <b>{model.threeDays} delays at least three days ahead</b>. Checking the nearest deadlines first flagged
       {' '}{deadline.threeDays} that early.</p>
     <h3>How close can a simple rule get?</h3>
     <p>For orders with the same deadline, check those without a pickup scan first. That found <b>{pickup.late}</b> late
-      deliveries, compared with <b>{model.late}</b> for DelayDesk. At 50 daily checks, this simple rule wins.</p>
+      deliveries. DelayDesk still found <b>{model.late - pickup.late} more</b>.</p>
     <details>
       <summary>What are the limits?</summary>
       <p>We can count warnings, but we don’t know whether contacting the seller would have prevented a delay.
@@ -119,7 +119,7 @@ export default function Story({ limit, choose }: LimitProps) {
       <aside className="study-link" aria-labelledby="study-title">
         <ChartNoAxesCombined aria-hidden="true" size={32} />
         <h2 id="study-title">Explore the full analysis</h2>
-        <p>Compare the three methods, see where delays clustered and try the shipping budget simulator.</p>
+        <p>Follow a flagged parcel or try choosing which orders should get faster shipping.</p>
         <ReportLink limit={limit} />
         <a className="planner-shortcut" href="#planner" onClick={() => window.scrollTo(0, 0)}>Open dispatch planner <ArrowRight /></a>
       </aside>

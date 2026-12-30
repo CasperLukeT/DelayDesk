@@ -4,52 +4,109 @@
 .report-actions .slip-controls { padding: 0; border-top: 0; margin: 0; gap: 15px }
 .report-actions .slip-controls > div { box-shadow: 0 0 0 1px var(--border) }
 .report-actions .plain { font-size: 13px; color: var(--lavender) }
+
+.full-report-intro { min-height: 184px; padding-block: 24px }
 .full-report {
-  display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  display: grid; grid-template-columns: minmax(0, 1.16fr) minmax(0, 1fr);
   align-items: start; gap: 22px;
 }
 .full-report .panel { padding: clamp(20px, 2.2vw, 30px) }
-.full-report h2 { font-size: clamp(19px, 1.7vw, 23px); letter-spacing: -.035em; display: block }
-.full-report p { margin: 8px 0 20px; font-size: 15px; line-height: 1.55; color: var(--copy); text-wrap: pretty }
-.timing-key, .timing-key span, .notice-row > div, .full-report a { display: flex; align-items: center }
-.timing-key { gap: 18px; font-size: 13px; color: var(--copy); flex-wrap: wrap }
-.timing-key span { gap: 7px }
-.timing-key span::before { content: ''; width: 10px; height: 10px; border-radius: 3px }
-.timing-key span:first-child::before, .notice-track i:first-child { background: var(--mint) }
-.timing-key span:last-child::before, .notice-track i:last-child { background: var(--lavender) }
-.notice-row { margin-top: 15px; font-size: 15px; font-variant-numeric: tabular-nums }
+.full-report h2 { font-size: clamp(21px, 2vw, 28px); letter-spacing: -.04em; display: block }
+.full-report p { margin: 8px 0 18px; font-size: 15px; line-height: 1.55; color: var(--copy); text-wrap: pretty }
+.report-kicker, .notice-row > div, .full-report a, .report-next { display: flex; align-items: center }
+.report-kicker { gap: 8px; margin-bottom: 11px; color: var(--mint); font-weight: 720; font-size: 12px; text-transform: uppercase; letter-spacing: .09em }
+.morning-comparison { background: linear-gradient(155deg,#302546, var(--panel) 62%); border-color: #67537d }
+.report-finding strong { color: var(--mint) }
+.notice-chart { display: grid; gap: 15px; margin-top: 21px }
+.notice-row { font-size: 15px; font-variant-numeric: tabular-nums }
 .notice-row > div:first-child { justify-content: space-between; gap: 6px; font-weight: 720; letter-spacing: -.015em }
 .notice-row span { white-space: nowrap; font-size: 17px }
 .notice-row small { font-size: 13px; color: var(--muted); font-weight: 450 }
-.notice-track { margin: 5px 0 3px; height: 12px; border-radius: 5px; background: var(--night); overflow: hidden }
-.notice-track i { height: 100% }
-.full-report .report-finding { font-size: 14px; padding: 14px 17px; margin: 18px 0 12px; background: var(--raised); border-radius: 12px }
-.report-finding strong { color: var(--sun) }
-.full-report a { gap: 10px; text-decoration: none; font-weight: 600 }
-.morning-comparison a { color: var(--sun); width: fit-content; min-height: 36px }
-.morning-comparison a:hover { text-decoration: underline }
+.notice-track { margin-top: 5px; height: 11px; border-radius: 6px; background: var(--night); overflow: hidden }
+.notice-track i { height: 100%; background: var(--lavender); border-radius: 6px }
+.notice-model .notice-track i { background: var(--mint) }
+.notice-pickup .notice-track i { background: #8ebdf5 }
+.full-report a { gap: 9px; text-decoration: none; font-weight: 610; font-size: 14px }
+.report-next { gap: 12px 24px; flex-wrap: wrap; margin-top: 25px }
+.morning-comparison a { color: var(--copy); width: fit-content; min-height: 36px }
+.morning-comparison a:hover, .report-tools a:not(.secondary):hover { color: var(--sun) }
+.report-next .primary { padding-inline: 18px; height: 45px }
+.report-details { border-top: 1px solid var(--border); margin-top: 23px; padding-top: 16px; font-size: 14px }
+.report-details summary { color: var(--lavender); font-weight: 600 }
+.report-details p { font-size: 14px; margin: 12px 0 }
+.report-tools .report-kicker { color: var(--lavender) }
+.report-tools strong { color: var(--ink) }
 .report-tools a svg:last-child { margin-left: auto }
-.report-tools a:not(.primary) { padding: 17px 0; color: var(--copy); border-bottom: 1px solid var(--border) }
-.report-tools a:not(.primary) svg { color: var(--lavender) }
-.report-tools a:last-child { padding-bottom: 6px; border: 0 }
-.report-tools a:not(.primary):hover { color: var(--sun) }
-.report-tools .primary { height: 46px; margin-bottom: 10px }
+.report-tools a:not(.secondary) { padding: 14px 0; color: var(--copy); border-bottom: 1px solid var(--border) }
+.report-tools a:not(.secondary) svg { color: var(--lavender) }
+.report-tools a:last-child { padding-bottom: 2px; border: 0 }
+.report-tools .secondary { border: 1px solid var(--lavender); color: var(--ink); border-radius: 11px; padding: 12px 15px; margin-bottom: 9px }
+.report-tools .secondary:hover { background: var(--raised) }
+.parcel-dialog { width: min(755px, 94%) }
+.parcel-dialog .delivery-example { padding-top: 24px }
+.parcel-dialog .story-place { display: flex; align-items: center; gap: 7px }
+.parcel-dialog .delivery-example h2 { font-size: clamp(22px, 3vw, 31px) }
+.parcel-dialog .delivery-example p { font-size: 16px; margin: 11px auto }
+.parcel-dialog .primary { margin: 21px auto 4px; display: flex; width: fit-content; align-items: center; gap: 12px; text-decoration: none }
+@media (max-width: 980px) {
+  .report-next .primary { width: 100% }
+  .report-next { justify-content: center }
+}
 @media (max-width: 860px) {
-  .full-report { grid-template-columns: 1fr; gap: 15px }
+  .full-report { grid-template-columns: 1fr; gap: 18px }
+  .report-header .topbar { padding-bottom: 12px }
   .report-actions { max-width: 70% }
 }
 @media (max-width: 600px) {
-  .full-report .panel { padding: 18px 15px }
+  .full-report-intro { min-height: 0; padding-block: 19px }
+  .full-report-intro > p { margin-bottom: 13px }
+  .full-report .panel { padding: 19px 16px }
   .full-report p, .notice-row { font-size: 14px }
-  .timing-key { gap: 11px }
-  .timing-key, .notice-row small { font-size: 12px }
+  .report-kicker { font-size: 11px; letter-spacing: .065em }
   .notice-row span { font-size: 15px }
-  .report-actions { max-width: 100%; gap: 8px 13px }
+  .notice-chart { gap: 11px; margin-top: 14px }
+  .notice-row small { font-size: 12px }
+  .report-actions { max-width: 100%; gap: 7px 12px }
   .report-actions .slip-controls { gap: 9px }
-  .notice-row small { display: inline-block; line-height: 1.45 }
-  .report-tools .primary { padding-inline: 12px }
+  .report-next { margin-top: 19px; gap: 8px }
+  .report-details { margin-top: 8px; padding-top: 14px }
+  .parcel-dialog article { padding: 17px }
+  .parcel-dialog .panel-header h2 { font-size: 17px }
+  .parcel-dialog .delivery-example { padding-top: 14px }
+  .parcel-dialog .delivery-example p { font-size: 14px }
+  .parcel-dialog .parcel-path { margin-block: 20px; gap: 14px }
+  .parcel-dialog .primary { padding-inline: 10px; font-size: 13px }
 }
 @media (forced-colors: active) {
-  .timing-key span::before, .notice-track { border: 1px solid CanvasText }
-  .timing-key span::before, .notice-track i { forced-color-adjust: none }
+  .notice-track { border: 1px solid CanvasText }
+  .notice-track i { forced-color-adjust: none }
+}
+.full-report .jump-shipping { display: none }
+.report-tools .report-reference { display: flex; gap: 20px; align-items: center }
+.report-tools .report-reference a:not(.secondary) { font-size: 13px; padding: 14px 0 0; border: 0 }
+@media (max-width: 860px) {
+  .full-report .jump-shipping { display: flex; color: var(--mint); margin: 0 auto }
+  .report-details { margin-top: 10px }
+}
+@media (max-height: 700px) and (max-width: 600px) {
+  .full-report-intro .report-actions { max-width: 100%; gap: 3px }
+  .full-report-intro { padding-block: 14px }
+  .full-report .morning-comparison { padding-block: 14px }
+  .report-kicker { margin-bottom: 5px }
+  .report-next { margin-top: 14px }
+}
+@media (max-width: 375px) {
+  .full-report-intro .horizon { display: none }
+  .full-report-intro h1 { max-width: 100% }
+  .morning-comparison h2 { font-size: 19px }
+  .notice-row { font-size: 13px }
+  .notice-row span { font-size: 14px }
+  .full-report .report-finding { font-size: 13px; margin-bottom: 12px }
+}
+@media (max-width: 600px) and (max-height: 705px) {
+  .full-report-intro > p { font-size: 13px; margin-bottom: 9px }
+  .full-report .morning-comparison { padding: 14px }
+  .notice-chart { gap: 9px; margin-top: 8px }
+  .notice-track { height: 9px }
+  .report-next .primary { height: 41px }
 }

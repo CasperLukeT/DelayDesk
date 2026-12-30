@@ -8,5 +8,6 @@ select
     category,
     merchandise_brl,
     distance_km,
-    risk
+    risk,
+    transit
 from {{ source('replay', 'approvals') }}

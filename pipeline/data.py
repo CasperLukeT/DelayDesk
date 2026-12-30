@@ -140,3 +140,16 @@ def make_features(orders: pd.DataFrame) -> pd.DataFrame:
         "weight_g": orders.weight_g,
         "units": orders.units,
     })
+
+
+def candidates(rows: pd.DataFrame) -> pd.DataFrame:
+    """Eligibility at approval must not depend on a future status or receipt."""
+    eligible = (
+        rows.sellers.eq(1) & rows.origin.notna() & rows.destination.notna()
+        & rows.approved.ge(rows.purchased) & rows.promised.ge(rows.day)
+    )
+    if (rows.excluded.isna() & ~eligible).any():
+        raise ValueError("The approval pool lost an order from the original replay")
+    pool = rows.loc[eligible].reset_index(drop=True)
+    pool["days"] = (pool.promised - pool.day).dt.days
+    return pool

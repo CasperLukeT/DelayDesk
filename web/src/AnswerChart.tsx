@@ -18,17 +18,18 @@ function comparison(key: Topic, days: Replay['days']): Chart | null {
 
   if (key === 'august') return {
     title: 'Late deliveries flagged',
-    legend: [policies.risk, policies.deadline],
+    legend: [policies.transit, policies.deadline],
     rows: months.map(({ label, prefix }) => {
-      const { risk, deadline } = compare(month(prefix), slots)
-      return { label, values: [risk, deadline] }
+      const { transit, deadline } = compare(month(prefix), slots)
+      return { label, values: [transit, deadline] }
     }),
   }
   if (key === 'priority' || key === 'baseline') {
-    const { risk, deadline, random } = compare(days, slots)
+    const { transit, risk, deadline, random } = compare(days, slots)
     return {
       title: 'Late deliveries flagged over the full replay',
       rows: [
+        { label: policies.transit, values: [transit] },
         { label: policies.deadline, values: [deadline], tone: 'accent' },
         { label: policies.risk, values: [risk] },
         { label: 'Random, expected', values: [random], tone: 'slate' },

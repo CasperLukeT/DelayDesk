@@ -76,7 +76,7 @@ export default function Queue({
     <div className="panel-header">
       <div>
         <h2>{missed ? 'Missed delays' : showAll ? 'All orders' : 'Priority queue'} <span className="count" aria-live="polite">{matches.length}</span></h2>
-        {!missed && <p className="review-context">Open an order to compare its two ranks.</p>}
+        {!missed && <p className="review-context">Open an order to see why it ranked here.</p>}
         {missed && <p className="review-context">{dateLabel(day)} · {policies[policy]} · Outside the top {selected.length}
           {destination && ' · To ' + destination}</p>}
       </div>
@@ -104,8 +104,9 @@ export default function Queue({
           <th className="amount">Order value</th>
           <th className={'deadline ' + (policy === 'deadline' ? 'sorted' : '')}
             aria-sort={policy === 'deadline' ? 'ascending' : undefined}>Promised by{policy === 'deadline' && ' ↑'}</th>
-          <th className={policy === 'risk' ? 'sorted' : ''}
-            aria-sort={policy === 'risk' ? 'descending' : undefined}>Delay risk{policy === 'risk' && ' ↓'}</th>
+          <th className={policy !== 'deadline' ? 'sorted' : ''}
+            aria-sort={policy !== 'deadline' ? 'descending' : undefined}>
+            {policy === 'transit' ? 'Trip / time left' : 'Delay risk'}{policy !== 'deadline' && ' ↓'}</th>
           {revealed && <th>Outcome</th>}<th className="chevron"><span className="visually-hidden">Details</span></th>
         </tr></thead>
         <tbody className={revealed ? 'revealed' : undefined} onPointerLeave={event => {
@@ -129,9 +130,9 @@ export default function Queue({
               </span></td>
               <td className="amount">{money(item.value, 2)}</td>
               <td className="deadline"><span>Due </span>{dateLabel(day, item.days)}</td>
-              <td className="risk-cell"><div className="risk">
-                <span className="risk-track"><span style={{ width: percent(item.risk) }} /></span>
-                {percent(item.risk)}
+              <td className={policy === 'transit' ? 'risk-cell travel-cell' : 'risk-cell'}><div className="risk">
+                <span className="risk-track"><span style={{ width: percent(policy === 'transit' ? Math.min(1, item.transit / 2) : item.risk) }} /></span>
+                {policy === 'transit' ? item.transit.toFixed(2) + '×' : percent(item.risk)}
               </div></td>
               {revealed && <td className="arrival"><Arrival delay={item.delay} /></td>}
               <td className="chevron"><ChevronRight size={17} /></td>

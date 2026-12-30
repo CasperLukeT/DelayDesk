@@ -28,11 +28,13 @@ ALIASES = {
     "categories": "category", "states": "state", "destinations": "destination", "routes": "route",
     "lanes": "route", "lane": "route", "slots": "slot", "limit": "capacity", "limits": "capacity",
     "features": "feature", "inputs": "feature", "variables": "feature", "approved": "approval",
-    "costs": "cost", "spend": "spending", "breakeven": "break", "profitable": "pay", "upgrades": "upgrade",
+    "costs": "cost", "spend": "spending", "breakeven": "break", "profitable": "pay",
     "prevented": "prevent", "prevention": "prevent", "experiment": "pilot", "experiments": "pilot",
-    "probabilities": "probability", "forecasts": "forecast", "estimates": "estimate",
+    "probabilities": "probability", "forecasts": "forecast",
     "prediction": "forecast", "predictions": "forecast", "forecasted": "forecast",
     "flagged": "catch", "caught": "catch", "flag": "catch", "prioritise": "first", "prioritize": "first",
+    "scores": "score", "upgrades": "upgrade", "rankings": "ranking", "rank": "ranking",
+    "recorded": "observed", "expected": "forecast", "estimates": "estimate",
     "comparison": "compare", "comparing": "compare", "changes": "change", "changed": "change",
 }
 

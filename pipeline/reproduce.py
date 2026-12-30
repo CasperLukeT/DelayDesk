@@ -8,6 +8,7 @@ from tempfile import TemporaryDirectory
 from benchmark import benchmark
 from build import PUBLIC, fit_planner, replay
 from data import completed_orders, read_source
+from transit import dispatch_scores
 from explain import explanations
 from mornings import report as morning_report
 
@@ -18,18 +19,18 @@ def rebuild(archive: Path, download: bool) -> dict:
     print(f"{len(rows):,} source orders, {counts['replay']['included']:,} eligible for replay")
 
     planner = fit_planner(orders)
-    snapshot = replay(planner, counts)
+    snapshot = replay(planner, counts, dispatch_scores(rows))
     months = explanations(planner, snapshot)
     print(f"Explained {sum(len(m['orders']) for m in months.values()):,} scores")
 
     # The audit needs the original approvals, including orders still unresolved at each cutoff.
     audit = benchmark(rows, snapshot)
     print("\nLate orders flagged at 20 slots per day")
-    print("Period      Slots    Late    Deadline    XGBoost    Refit    Logistic")
+    print("Period      Slots    Late    Transit   Deadline    XGBoost    Refit    Logistic")
     for period in ("july", "august", "all"):
         data = audit["periods"][period]
         queue = next(row for row in data["queues"] if row["capacity"] == 20)
-        print(f"{period.title():<10}{queue['slots']:>7,}{data['late']:>8,}{queue['deadline']:>12}"
+        print(f"{period.title():<10}{queue['slots']:>7,}{data['late']:>8,}{queue['transit']:>11}{queue['deadline']:>11}"
               f"{queue['planner']:>11}{queue['refit']:>9}{queue['logistic']:>12}")
 
     checks = morning_report(rows)

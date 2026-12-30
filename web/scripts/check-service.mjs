@@ -7,7 +7,7 @@ try {
   const page = await browser.newPage({ baseURL })
   const report = await (await page.request.get('/api/v1/mornings')).json()
   await page.goto('/#checks')
-  await page.getByText('15 of the 20 flagged orders arrived late.').waitFor()
+  await page.getByText('8 of the 20 flagged orders arrived late.').waitFor()
   assert.equal(await page.locator('.morning-bar.model b').innerText(), report.limits[20].model.late + ' of ' + report.late)
   assert.equal((await page.request.get('/api/v1/mornings/12')).status(), 422)
   const snapshot = page.waitForResponse('**/api/v1/replay')
@@ -26,6 +26,8 @@ try {
 
   const queue = await getResult(link)
   assert.equal(queue.day, day)
+  assert.equal(queue.policy, 'transit')
+  assert.ok(queue.orders.every((o, i) => !i || queue.orders[i - 1].transit >= o.transit))
   assert.equal(queue.eligible, batch.length)
   assert.equal(queue.orders.length, queue.capacity)
   assert.ok(!('outcomes' in queue))
@@ -42,6 +44,8 @@ try {
   const score = record.factors.reduce((total, input) => total + input.logOdds, record.baseLogOdds)
   assert.ok(Math.abs(1 / (1 + Math.exp(-score)) - record.risk) <= 1e-6)
   const dialog = page.getByRole('dialog')
+  await dialog.getByText('Can it get there in time?').waitFor()
+  await dialog.locator('.trip-explanation summary').click()
   await dialog.getByRole('button', { name: 'See the numbers' }).click()
   await dialog.getByRole('button', { name: 'Show all 12 inputs' }).click()
   assert.equal(await dialog.locator('.factor-row').count(), record.factors.length)
@@ -55,7 +59,7 @@ try {
 
   await page.getByLabel('Destination state').selectOption('SP')
   const inbound = queue.orders.flatMap((order, index) => order.to === 'SP' ? [[String(index + 1), order.id]] : [])
-  assert.deepEqual(await page.locator('td.position').allTextContents(), inbound.map(row => row[0]))
+  assert.deepEqual(await page.locator('td.position').allTextContents(), inbound.slice(0, 8).map(row => row[0]))
   const queueDownload = page.waitForEvent('download')
   await page.getByRole('button', { name: 'Export filtered queue to CSV' }).click()
   const queueFile = await queueDownload
@@ -116,6 +120,7 @@ try {
   const audit = await getResult(page.getByRole('link', { name: 'Model audit as JSON' }))
   const results = audit.periods.all.queues[totals.capacity - 1]
   assert.equal(results.slots, totals.slots_used)
+  assert.equal(results.transit, totals.flagged_by_transit)
   assert.equal(results.planner, totals.flagged_by_risk)
   assert.equal(results.deadline, totals.flagged_by_deadline)
   await page.getByText(/What changes if we include orders/).click()

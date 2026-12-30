@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { MapPin, X } from 'lucide-react'
 import states from './brazil.json'
 import { Controls, Outcomes } from './Controls'
-import { late, percent, policies, rank, type Order, type Policy, type StateCode } from './domain'
+import { late, percent, policies, policyKeys, rank, type Order, type Policy, type StateCode } from './domain'
 import type { Plan } from './plannerLink'
 import Queue from './Queue'
 import { RouteMap } from './RouteMap'
@@ -27,7 +27,7 @@ function DestinationComparison({ code, plan, orders, revealed, update, queues }:
       <p>{local.length} {local.length === 1 ? 'order' : 'orders'}{revealed && ' · ' + late(local) + ' arrived late'}</p>
     </div>
     <div className="slot-chart" role="group" aria-label="Share of nationwide slots going to this destination">
-      {(['risk', 'deadline'] as const).map(rule => {
+      {policyKeys.map(rule => {
         const picks = queues[rule].filter(o => o.to === code)
         const total = queues[rule].length
         return <div key={rule} aria-current={plan.policy === rule} className={'slots-' + rule}>
@@ -49,9 +49,11 @@ export default function Planner({ plan, update, orders, revealed, inspect, openR
   const [route, setRoute] = useState<Order | null>(null)
   const [reviewing, setReviewing] = useState(false)
   const { capacity, policy, day, destination } = plan
-  const ranked = useMemo(() => ({ risk: rank(orders, 'risk'), deadline: rank(orders, 'deadline') }), [orders])
+  const ranked = useMemo(() => ({
+    transit: rank(orders, 'transit'), risk: rank(orders, 'risk'), deadline: rank(orders, 'deadline'),
+  }), [orders])
   const queues = useMemo(() => ({
-    risk: ranked.risk.slice(0, capacity), deadline: ranked.deadline.slice(0, capacity),
+    transit: ranked.transit.slice(0, capacity), risk: ranked.risk.slice(0, capacity), deadline: ranked.deadline.slice(0, capacity),
   }), [ranked, capacity])
   const selected = queues[policy]
   const missed = revealed ? ranked[policy].slice(selected.length)

@@ -286,3 +286,7 @@
 @media (max-width: 345px) {
   .page-actions .primary svg { display: none }
 }
+.settings .segments .pick-transit[aria-pressed=true] { background: var(--mint); box-shadow: 0 2px #237965 }
+.settings .segments button { font-size: 13px; white-space: normal; line-height: 1.15; height: 44px; padding: 4px }
+.slots-transit .slot-marks .flagged, .slots-transit .slot-track i { background: var(--mint) }
+.dispatch-queue .travel-cell .risk-track span { background: var(--mint) }

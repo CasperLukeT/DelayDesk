@@ -38,21 +38,21 @@ Exit with `\q`. When no other service needs the database, run `docker compose --
 
 Run [policy_overlap.sql](policy_overlap.sql) to match the [Performance view](https://casperluket.github.io/DelayDesk/#performance). Each rule ranks a whole day across Brazil. The query then keeps late deliveries and splits them by destination. Change `values (20)` to try another daily limit.
 
-| Destination | Risk only | Both | Deadline only | Neither | All late |
+| Destination | Travel time only | Both | Deadline only | Neither | All late |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| São Paulo state | 16 | 6 | 95 | 266 | 383 |
-| Other states | 51 | 3 | 9 | 153 | 216 |
-| Brazil | 67 | 9 | 104 | 419 | 599 |
+| São Paulo state | 23 | 59 | 42 | 259 | 383 |
+| Other states | 64 | 9 | 3 | 140 | 216 |
+| Brazil | 87 | 68 | 45 | 399 | 599 |
 
-Read across a row to account for every late order once. Add **Both** to either exclusive count to recover that queue's total. The two rules share just nine late orders. Combining their picks would exceed the daily limit.
+Read across a row to account for every late order once. Add **Both** to either exclusive count to recover that queue's total. The two rules share 68 late orders. Combining their picks would exceed the daily limit.
 
-In July the deadline rule led by 13 in São Paulo while risk led by 35 elsewhere. In August those margins were 66 and 7. The national lead changed hands even though the same rule stayed ahead in each region. Splitting capacity by destination would be a different policy and would need a separate evaluation.
+In July the deadline rule led by three in São Paulo while travel time led by 33 elsewhere. In August those margins were 16 and 28. Splitting capacity by destination would be a different policy and would need a separate evaluation.
 
 ## What one row represents
 
 | Table in `delaydesk` | Grain | What to use it for |
 | --- | --- | --- |
-| [fct_dispatch](models/marts/fct_dispatch.sql) | One order | Recreate both queues using only approval fields. Ties use the order code. |
+| [fct_dispatch](models/marts/fct_dispatch.sql) | One order | Recreate all three rankings using only approval fields. Ties use the order code. |
 | [mart_daily_policy](models/marts/mart_daily_policy.sql) | Approval date and daily capacity | Compare queues at any limit from 1 to 50. Select one capacity before summing. |
 | [mart_segment_daily](models/marts/mart_segment_daily.sql) | Approval date, dimension and segment | Choose one of seller, category or destination. Each order appears once per dimension. |
 | [mart_forecast_monitor](models/marts/mart_forecast_monitor.sql) | Morning and destination | [Replay the forecast alert](monitor.md) using only earlier delivery records. BR is the national total. |

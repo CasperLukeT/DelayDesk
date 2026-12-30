@@ -1,14 +1,14 @@
 import { downloadCsv, type Period } from './domain'
 
 export { periods, type Period } from './domain'
-export const models = { planner: 'Planner', refit: 'Refit', logistic: 'Logistic' }
+export const models = { planner: 'Original', refit: 'Refit', logistic: 'Logistic' }
 export const rules = {
-  deadline: 'Earliest deadline', planner: 'Planner · XGBoost', refit: 'Refit · XGBoost',
+  transit: 'Travel time', deadline: 'Earliest deadline', planner: 'Original risk', refit: 'Refit · XGBoost',
   logistic: 'Logistic regression', random: 'Random, expected',
 }
 export type Model = keyof typeof models
 export type Rule = keyof typeof rules
-export const widerRules = ['deadline', 'refit', 'logistic'] as const
+export const widerRules = ['transit', 'deadline', 'refit', 'logistic'] as const
 type WiderRule = typeof widerRules[number]
 export type Queue = Record<Rule | `${WiderRule}Known` | `${WiderRule}Unknown`, number> & {
   capacity: number, slots: number, widerSlots: number, ties: number, low: number, high: number, mean: number

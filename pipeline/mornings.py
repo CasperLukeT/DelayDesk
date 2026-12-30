@@ -5,27 +5,14 @@ import pandas as pd
 from sklearn.metrics import average_precision_score, roc_auc_score
 from xgboost import XGBClassifier, XGBRegressor
 
-from benchmark import candidates
 from build import alias
-from data import REPLAY_END, REPLAY_START, make_features, past_transit
+from data import REPLAY_END, REPLAY_START, candidates
+from transit import TREES, dispatch_features, priority, travel_features
 
 LIMITS = (5, 10, 20, 30, 50)
 EXAMPLE = "7AE102BF"
 START = pd.Timestamp(REPLAY_START)
 STOP = pd.Timestamp(REPLAY_END) + pd.Timedelta(days=1)
-TREES = dict(learning_rate=.07, max_depth=5, min_child_weight=25, n_jobs=4,
-             random_state=27, subsample=.9)
-
-
-def travel_features(pool: pd.DataFrame) -> pd.DataFrame:
-    features = make_features(pool).drop(columns=["window_days", "route_slack"])
-    areas = pool.assign(region=pool.buyer_zip // 100)
-    features["region_trip"] = past_transit(areas, "region", 10)
-    features["origin_trip"] = past_transit(pool, "origin", 12)
-    features["hour"] = pool.approved.dt.hour
-    features["unit_cost"] = pool.freight / pool.units
-    features["same_area"] = (pool.seller_zip // 100 == areas.region).astype(int)
-    return features
 
 
 def approval_comparison(pool, features, train, test):
@@ -82,9 +69,19 @@ def score_mornings(pool, at, features, train, test, stop):
     model = XGBClassifier(n_estimators=140, **TREES)
     model.fit(features[fit], late.loc[features.index[fit]].astype(int))
 
+    # Estimate the remaining journey without giving this regressor the deadline.
+    travel = features.drop(columns=["time_ratio", "window", "due"])
+    remaining = (pool.delivered.loc[features.index[fit]] - at[fit]).dt.total_seconds() / 86_400
+    duration = XGBRegressor(n_estimators=120, **TREES)
+    duration.fit(travel[fit], np.log(remaining + .5))
+
     today = features[evaluate]
     batch = pool.loc[today.index, ["code", "destination", "approved", "promised", "delivered", "excluded"]].copy()
-    batch["score"] = model.predict_proba(today)[:, 1]
+    batch["risk"] = model.predict_proba(today)[:, 1]
+    # At 9 am there are 15 hours left today, plus the days through the deadline.
+    estimated = np.exp(duration.predict(travel[evaluate]))
+    pressure = estimated / (today.due + 15 / 24 + .5)
+    batch["score"] = batch.risk * pressure / (1 + today.due) ** 2
     batch["due"] = today.due
     batch["waiting"] = today.waiting
     batch["at"] = at[evaluate]
@@ -92,13 +89,15 @@ def score_mornings(pool, at, features, train, test, stop):
     return batch.reset_index(drop=True), int(fit.sum())
 
 
-def queues(batch: pd.DataFrame, limits=LIMITS):
+def queues(batch: pd.DataFrame, limits=LIMITS, *, include_original=False):
     """Each limit and rule has its own history. Never check the same parcel twice."""
     rules = {
         "deadline": (["due", "code"], [True, True]),
         "pickup": (["due", "waiting", "code"], [True, False, True]),
         "model": (["score", "code"], [False, True]),
     }
+    if include_original:
+        rules["original"] = (["risk", "code"], [False, True])
     for rule, (columns, ascending) in rules.items():
         ordered = batch.sort_values(columns, ascending=ascending)
         seen = {n: set() for n in limits}
@@ -126,17 +125,26 @@ def summary(picks):
     }
 
 
-def earlier_periods(pool, at, features):
+def earlier_periods(pool, at, features, dispatch):
     results = {}
-    for month in (1, 3, 5):
-        start = pd.Timestamp(2018, month, 1)
+    for start in pd.date_range("2017-07-01", "2018-05-01", freq="2MS"):
         stop = start + pd.DateOffset(months=2)
         train = ((pool.day < start - pd.DateOffset(months=1)) & (pool.promised < start)
                  & pool.delivered.ge(pool.approved) & (pool.delivered < start))
         test = (pool.day >= start) & (pool.day < stop)
         past, _ = score_mornings(pool, at, features, train, test, stop)
         closed = past[past.delay.notna()]
-        results[str(start.date())] = {rule: summary(picks) for _, rule, picks in queues(closed, (20,))}
+        window = {rule: summary(picks) for _, rule, picks in queues(closed, (20,), include_original=True)}
+        scored = priority(pool, dispatch, start, stop)
+        completed = pool[test & pool.excluded.isna()].join(scored)
+        window["approval"] = {}
+        for rule, col in [("deadline", "days"), ("transit", "transit")]:
+            ordered = completed.sort_values([col, "code"], ascending=[rule == "deadline", True])
+            selected = ordered.groupby("day").head(20)
+            window["approval"][rule] = {
+                "checked": len(selected), "late": int(selected.delivered.dt.normalize().gt(selected.promised).sum()),
+            }
+        results[str(start.date())] = window
     return results
 
 
@@ -152,6 +160,7 @@ def report(rows: pd.DataFrame) -> dict:
     travel = travel_features(pool)
     approval = approval_comparison(pool, travel, train, test)
     at, features = snapshots(pool, travel)
+    features = features.astype("float32")
     batch, training_size = score_mornings(pool, at, features, train & (pool.promised < START), test, STOP)
     completed = batch[batch.delay.notna()]
     labels = completed.delay.gt(0)
@@ -162,17 +171,20 @@ def report(rows: pd.DataFrame) -> dict:
         "days": completed["at"].nunique(), "trainingRows": training_size, "snapshots": len(completed),
         "auc": round(float(roc_auc_score(labels, completed.score)), 4),
         "ap": round(float(average_precision_score(labels, completed.score)), 4),
-        "approval": approval, "earlier": earlier_periods(pool, at, features),
+        "approval": approval, "earlier": earlier_periods(pool, at, features, dispatch_features(pool, travel)),
         "limits": {str(n): {} for n in LIMITS},
     }
     files = {"mornings.json": details}
     for size, name, picks in queues(batch):
         details["limits"][str(size)].setdefault("wider", {})[name] = summary(picks)
 
-    for size, name, picks in queues(completed):
+    for size, name, picks in queues(completed, include_original=True):
         if not picks.code.is_unique or picks.groupby("at").size().max() > size:
             raise ValueError(f"{name} exceeded its review budget")
         stats = summary(picks)
+        if name == "original":
+            details["limits"][str(size)][name] = stats
+            continue
         example = picks[picks.code == EXAMPLE]
         if len(example):
             row = example.iloc[0]
@@ -192,6 +204,6 @@ def report(rows: pd.DataFrame) -> dict:
                 for r in group.itertuples()
             ]
     for n, result in details["limits"].items():
-        if len({result[rule]["checked"] for rule in ("deadline", "model", "pickup")}) != 1:
+        if len({result[rule]["checked"] for rule in ("deadline", "model", "pickup", "original")}) != 1:
             raise ValueError(f"Different workloads at {n} reviews per day")
     return files

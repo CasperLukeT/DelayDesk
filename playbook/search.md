@@ -1,6 +1,6 @@
 # Finding the right dispatch note
 
-A dispatcher asking “Did the model stay ahead in the second month?” needs [the August comparison](https://casperluket.github.io/DelayDesk/#playbook/DD-02). A search for the phrase “second month” alone gives no indication that the relevant note is about August.
+A dispatcher asking “How did things change the following month?” needs [the August comparison](https://casperluket.github.io/DelayDesk/#playbook/DD-02). A search for the phrase “following month” alone gives no indication that the relevant note is about August.
 
 Try that question in the [playbook](https://casperluket.github.io/DelayDesk/#playbook), then switch on **Search by meaning**. The first use loads MiniLM, its tokenizer and the WebAssembly runtime, about 36 MB in total. The public demo runs queries on the device. Once loaded, the open tab can search offline. If the download fails, keyword search stays available.
 
@@ -19,7 +19,7 @@ Open the [local playbook](http://127.0.0.1:8001/#playbook) and enable **Search b
 ```sh
 curl -X POST http://127.0.0.1:8001/api/v1/retrieve \
   -H 'Content-Type: application/json' \
-  -d '{"question":"Did the model stay ahead in the second month?","limit":3}'
+  -d '{"question":"How did things change the following month?","limit":3}'
 ```
 
 Look for `backend` set to `pgvector` and `DD-02` at the top. Each match includes the note, source path, cosine similarity and keyword rank when available. The default planner on port 8000 also accepts this request and returns keyword matches only.
@@ -40,8 +40,8 @@ Each of the 13 notes has two [example questions](questions.json) with a single t
 
 | Retrieval | Target first | Target in first three | Unrelated questions with no match |
 | --- | ---: | ---: | ---: |
-| Keywords | 17 / 26 | 21 / 26 | 6 / 6 |
-| Keywords and MiniLM | 20 / 26 | 23 / 26 | 6 / 6 |
+| Keywords | 22 / 26 | 24 / 26 | 6 / 6 |
+| Keywords and MiniLM | 24 / 26 | 25 / 26 | 6 / 6 |
 
 With the search service running, compare the two rankings and inspect the misses.
 

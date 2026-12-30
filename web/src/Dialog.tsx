@@ -32,7 +32,7 @@ export function Method({ data, close }: { data: Replay, close: () => void }) {
   return <Dialog title="How the replay works" close={close} className="guide">
     <ol>
       <li><h3>Choose who goes first</h3>
-        <p>Set the number of express spots. Pick orders due soonest or those most likely to arrive late.</p></li>
+        <p>Set the number of express spots. Start with travel time, then compare the earliest deadline and original delay risk.</p></li>
       <li><h3>Follow a delivery</h3>
         <p>Pick a state on the map. Open an order to see how each rule ranked it and why.</p></li>
       <li><h3>Reveal outcomes</h3>
@@ -45,7 +45,7 @@ export function Method({ data, close }: { data: Replay, close: () => void }) {
     </section>
     <details>
       <summary>How the scores and ranks work</summary>
-      <p>XGBoost uses the promised window, approval timing, product and shipping details, and transit
+      <p>Travel time divides estimated trip length by the time left. The original risk model uses the promised window, approval timing, product and shipping details, and transit
         times from orders already delivered at approval. The map connects states. The model uses
         approximate straight-line distances between postal areas.</p>
       <p>Ranks cover the whole country. Ties use a stable order code. Search for a route like SP → PA

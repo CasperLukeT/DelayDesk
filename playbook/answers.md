@@ -1,8 +1,8 @@
 # Answers a dispatcher can check
 
-**[Did the model stay ahead in the second month?](https://casperluket.github.io/DelayDesk/#assistant/august)**
+**[How did travel time compare with earliest deadline in July and August?](https://casperluket.github.io/DelayDesk/#assistant/august)**
 
-> In August, the model caught 27 late deliveries, while the deadline rule caught 86, so the model did not stay ahead.
+> In July, travel time flagged 57 late deliveries and earliest deadline flagged 27. In August, travel time flagged 98 and earliest deadline flagged 86.
 
 [Read the cited passage in DD-02](https://casperluket.github.io/DelayDesk/#playbook/DD-02) or [reproduce the comparison in SQL](../warehouse/policy_report.sql). Both policies had up to 20 slots per day.
 

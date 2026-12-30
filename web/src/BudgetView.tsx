@@ -15,7 +15,7 @@ import { budgetPath, requestedBudget } from './budgetLink'
 import ValueQueue from './ValueQueue'
 import './budget.css'
 
-const colors = { deadline: 'var(--deadline)', risk: 'var(--risk)', value: 'var(--mint)' }
+const colors = { transit: '#86c9ff', deadline: 'var(--deadline)', risk: 'var(--risk)', value: 'var(--mint)' }
 const compact = new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 })
 const netLabel = (cents: number) => (cents < 0 ? '−' : cents > 0 ? '+' : '') + money(Math.abs(cents) / 100, 2)
 
@@ -89,7 +89,7 @@ function Breakdown({ report, scenario, capacity, dates }: {
   const { results, added, skipped } = report
   const path = budgetPath(scenario, capacity)
   const { basis } = scenario
-  const [, risk, value] = results
+  const [, , risk, value] = results
   const saved = (risk.spend - value.spend) / 100
   return <section className="panel queue budget-report" aria-label="Cost breakdown">
     <div className="panel-header">

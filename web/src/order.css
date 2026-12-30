@@ -242,3 +242,11 @@
   .breakdown-title h3 { font-size: 15px }
   .highlights .factor-row { grid-template-columns: 40% 1fr 65px }
 }
+.order-position [data-rule=transit] :is(dt,dd) { color: var(--mint) }
+.trip-explanation { min-width: 0; align-self: center }
+.trip-explanation h3 { font: 800 24px/1.2 Manrope, sans-serif; letter-spacing: -.04em }
+.trip-explanation > p { line-height: 1.55; color: var(--copy); margin: 15px 0 }
+.trip-explanation summary { padding: 14px 0; color: var(--sun); border-top: 1px solid var(--border) }
+.trip-gauge { padding: 16px 21px; border-radius: 14px; background: var(--raised); font-size: 13px; font-weight: 650 }
+.trip-gauge i { height: 11px; display: block; border-radius: 4px; background: var(--mint); margin: 7px 0 15px }
+.trip-gauge i:last-child { background: var(--sun); margin-bottom: 0 }

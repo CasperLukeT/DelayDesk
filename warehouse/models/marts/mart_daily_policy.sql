@@ -1,6 +1,7 @@
 with ranked as (
     select
         q.approved_on,
+        q.transit_rank,
         q.risk_rank,
         q.deadline_rank,
         q.risk,
@@ -15,6 +16,8 @@ select
     count(*) as eligible,
     least(capacity, count(*)) as slots_used,
     count(*) filter (where is_late) as late_orders,
+    count(*) filter (where transit_rank <= capacity and is_late) as flagged_by_transit,
+    sum(risk) filter (where transit_rank <= capacity) as forecast_transit_queue,
     count(*) filter (where risk_rank <= capacity and is_late) as flagged_by_risk,
     count(*) filter (where deadline_rank <= capacity and is_late) as flagged_by_deadline,
     sum(risk) filter (where risk_rank <= capacity) as forecast_risk_queue,

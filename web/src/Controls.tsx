@@ -1,7 +1,7 @@
-import { ArrowDown, CalendarDays, ChevronDown, ChevronLeft, ChevronRight, Clock3, Gauge, RotateCcw, SlidersHorizontal } from 'lucide-react'
+import { ArrowDown, CalendarDays, ChevronDown, ChevronLeft, ChevronRight, RotateCcw, SlidersHorizontal } from 'lucide-react'
 import type { CSSProperties } from 'react'
 import CopyLink from './CopyLink'
-import { dateLabel, type Order, type Policy, policies, type StateCode } from './domain'
+import { dateLabel, type Order, type Policy, policies, policyKeys, type StateCode } from './domain'
 import { plannerPath, type Plan } from './plannerLink'
 
 export function DayPicker({ dates, day, select, label = 'Approval date' }: {
@@ -52,7 +52,7 @@ export function Controls({ plan, available, update }: {
       <h2><SlidersHorizontal size={18} />Your picks</h2>
       <div className="plan-tools">
         <CopyLink key={path} path={path} label="Dispatch plan link" />
-        <button className="plain" onClick={() => update({ capacity: 20, policy: 'risk', destination: null })}>
+        <button className="plain" onClick={() => update({ capacity: 20, policy: 'transit', destination: null })}>
           <RotateCcw size={14} />Reset
         </button>
       </div>
@@ -61,13 +61,14 @@ export function Controls({ plan, available, update }: {
     <div>
       <div className="field-name">Who gets a spot?</div>
       <div className="segments" role="group" aria-label="Priority strategy">
-        {(['risk', 'deadline'] as const).map(rule =>
+        {policyKeys.map(rule =>
           <button key={rule} className={'pick-' + rule} aria-pressed={policy === rule} onClick={() => update({ policy: rule })}>
-            {rule === 'risk' ? <Gauge size={17} /> : <Clock3 size={16} />}{policies[rule]}
+            {policies[rule]}
           </button>)}
       </div>
       <p className="explain">{capacity > available ? `Only ${available} orders were ready that day.` :
-        policy === 'risk' ? 'Orders most likely to arrive late go first.' :
+        policy === 'transit' ? 'Long trips with little time left go first. Above 1×, the trip may take longer than the time available.' :
+        policy === 'risk' ? 'The original model ranks orders by their chance of arriving late.' :
           'Orders due soonest go first.'}</p>
     </div>
   </section>
@@ -88,7 +89,7 @@ export function Outcomes({ queues, policy, destination, missed, review, openRepo
       <p>Each bar is one pick. The tall ones arrived late{destination && ' in ' + destination}.</p>
     </div>
     <div className="rank-comparison">
-      {(['risk', 'deadline'] as const).map(rule => {
+      {policyKeys.map(rule => {
         const slots = queues[rule].map(flagged)
         const ranks = slots.flatMap((hit, i) => hit ? [i + 1] : [])
         return <div key={rule} className={'slots-' + rule} aria-current={policy === rule}>

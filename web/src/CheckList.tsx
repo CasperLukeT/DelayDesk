@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { ChevronDown, Download } from 'lucide-react'
 import states from './brazil.json'
+import { reportPath } from './MorningLimit'
 import { dateLabel, downloadCsv, type StateCode } from './domain'
 
 const rules = { model: 'DelayDesk', deadline: 'Earliest deadline', pickup: 'Deadline + pickup' }
@@ -20,6 +21,7 @@ function DailyList({ days, limit, initialDay }: { days: Mornings, limit: number,
     ])
   }
   return <section className="daily-list" aria-label="Daily checks">
+    <a className="daily-back" href={reportPath(limit)}>← Full report &amp; analysis</a>
     <div className="check-options">
       <select aria-label="Morning" value={day} onChange={event => select(event.target.value)}>
         {Object.keys(days).map(key => <option key={key} value={key}>{dateLabel(key, 0, true)}</option>)}

@@ -11,6 +11,7 @@ import pandas as pd
 from sklearn.metrics import average_precision_score, brier_score_loss, roc_auc_score
 
 from data import REPLAY_END, REPLAY_START, completed_orders, make_features, read_source
+from transit import dispatch_scores
 from model import CalibratedTree, fit_tree, split_masks
 
 PUBLIC = Path(__file__).resolve().parents[1] / "web/public"
@@ -58,8 +59,11 @@ def fit_planner(orders: pd.DataFrame) -> PlannerFit:
     return PlannerFit(model, orders, features[holdout], int(train.sum()), int(calibrate.sum()))
 
 
-def replay(fit: PlannerFit, counts: dict) -> dict:
+def replay(fit: PlannerFit, counts: dict, scores: pd.DataFrame) -> dict:
     sample = fit.orders.loc[fit.holdout.index].copy()
+    sample = sample.join(scores, on="order_id", validate="one_to_one")
+    if sample.transit.isna().any():
+        raise ValueError("An approval is missing its transit ranking")
     sample["risk"] = fit.model.risk(fit.holdout)
     sample["code"] = sample.order_id.map(lambda x: alias(x, 8))
     sample["seller"] = sample.seller_id.map(lambda x: alias("seller:" + x, 8))
@@ -83,7 +87,7 @@ def replay(fit: PlannerFit, counts: dict) -> dict:
                 "category": CATEGORIES.get(r.category, r.category.replace("_", " ").capitalize()),
                 "value": round(r.merchandise, 2), "days": r.days,
                 "km": None if np.isnan(r.km) else round(r.km),
-                "risk": r.risk, "delay": r.delay,
+                "transit": r.transit, "timeLeft": r.time_left, "risk": r.risk, "delay": r.delay,
             }
             for r in batch.sort_values(["risk", "code"], ascending=[False, True]).itertuples()
         ]
@@ -99,11 +103,12 @@ if __name__ == "__main__":
     parser.add_argument("--audit-only", action="store_true", help="Report order coverage without fitting the model")
     parser.add_argument("--out", type=Path, default=PUBLIC / "replay.json")
     args = parser.parse_args()
-    orders, counts = completed_orders(read_source(args.archive, args.download))
+    rows = read_source(args.archive, args.download)
+    orders, counts = completed_orders(rows)
     print(json.dumps(counts, indent=2))
     if args.audit_only:
         raise SystemExit(0)
-    result = replay(fit_planner(orders), counts)
+    result = replay(fit_planner(orders), counts, dispatch_scores(rows))
     print(json.dumps(result["metrics"], indent=2))
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(result, allow_nan=False, separators=(",", ":")) + "\n",

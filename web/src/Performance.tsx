@@ -14,6 +14,7 @@ const Monitor = lazy(() => import('./Monitor'))
 const Audit = lazy(() => import('./Audit'))
 
 const series = [
+  { key: 'transit', name: 'Travel time', color: 'var(--mint)' },
   { key: 'deadline', name: 'Earliest deadline', color: 'var(--deadline)' },
   { key: 'risk', name: 'Delay risk', color: 'var(--risk)' },
   { key: 'random', name: 'Random, expected', color: '#a298b9' },
@@ -35,7 +36,7 @@ export default function Performance({ view, navigate, ...props }: PolicyProps & 
       view === 'monitor' ? 'Step through each morning to see when delays first climbed above the forecast.'
         : view === 'audit' ? 'Which approach spotted the most delays with the same daily limit?'
         : view === 'segments' ? 'Compare delays in July and August by place, product or seller.'
-        : <>Which rule spotted more delays? Compare <strong>{format(metrics.orders)} orders</strong> over {Object.keys(days).length} days.</>
+        : <>Compare express shipping choices for <strong>{format(metrics.orders)} orders</strong> over {Object.keys(days).length} days.</>
     }>
       <div className="segments report-tabs" role="group" aria-label="Performance view">
         <button aria-pressed={view === 'performance'} onClick={() => navigate('performance')}>
@@ -65,7 +66,7 @@ function PolicyTrend({ report, capacity, policy }: Pick<PolicyProps, 'capacity' 
   const [index, setIndex] = useState<number | null>(null)
   const points = daily ? report.daily : report.chart
   const dates = points.map(point => point.date)
-  const gaps = report.daily.map(point => Math.abs(point.deadline - point.risk))
+  const gaps = report.daily.map(point => Math.abs(point.deadline - point.transit))
   const largest = gaps.indexOf(Math.max(...gaps))
   const cursor = index ?? (daily ? largest : points.length - 1)
   const point = points[cursor]
@@ -116,7 +117,7 @@ function PolicyTrend({ report, capacity, policy }: Pick<PolicyProps, 'capacity' 
     </div>
     <div className="trend-actions">
       <DayPicker day={point.date} dates={dates} select={date => setIndex(dates.indexOf(date))} />
-      <button onClick={() => showDay(true)} title="Day with the largest difference between the two queues">
+      <button onClick={() => showDay(true)} title="Day with the largest difference between travel time and deadline">
         Largest gap
       </button>
       <a href={dayLink} onClick={() => window.scrollTo(0, 0)}>Open day <ArrowRight size={15} /></a>
@@ -127,7 +128,7 @@ function PolicyTrend({ report, capacity, policy }: Pick<PolicyProps, 'capacity' 
 function PolicyReport({ data, capacity, policy, setCapacity }: PolicyProps) {
   const { metrics: m, days } = data
   const report = useMemo(() => compare(days, capacity), [days, capacity])
-  const diff = report.deadline - report.risk
+  const diff = report.deadline - report.transit
   return <>
     <div className="report-layout">
       <PolicyTrend report={report} capacity={capacity} policy={policy} />
@@ -138,15 +139,15 @@ function PolicyReport({ data, capacity, policy, setCapacity }: PolicyProps) {
           <span><i style={{ background: color }} />{name}</span>
           <strong>{key === 'random' ? report.chart.at(-1)!.random.toFixed(1) : report[key]}</strong>
         </div>)}
-        <p role="status">{diff === 0 ? 'Both rules tied.' :
-          `${diff > 0 ? 'Earliest deadline' : 'Delay risk'} caught ${Math.abs(diff)} more late orders.`}
+        <p role="status">{diff === 0 ? 'Travel time and deadline tied.' :
+          `${diff > 0 ? 'Earliest deadline' : 'Travel time'} caught ${Math.abs(diff)} more late orders than ${diff > 0 ? 'travel time' : 'earliest deadline'}.`}
           {' '}Each rule picked {format(report.slots)} orders. In total, {format(m.late)} of the {format(m.orders)} deliveries arrived late.</p>
       </section>
     </div>
     <PolicyOverlap lateOrders={report.lateOrders} capacity={capacity} />
     {data.coverage && <Coverage counts={data.coverage} />}
     <details className="panel diagnostics">
-      <summary>How reliable were the predictions?</summary>
+      <summary>How reliable was the original risk forecast?</summary>
       <div className="metric-list">
         <div>Actual late rate<strong>{percent(m.late / m.orders)}</strong></div>
         <div>Mean predicted risk<strong>{percent(m.predictedRate)}</strong></div>
@@ -154,7 +155,7 @@ function PolicyReport({ data, capacity, policy, setCapacity }: PolicyProps) {
         <div>Average precision<strong>{percent(m.ap)}</strong></div>
         <div>Brier score<strong>{m.brier.toFixed(4)}</strong></div>
       </div>
-      <p>The planner uses {format(m.train)} earlier orders for training and {format(m.calibration)} May
+      <p>The original classifier used {format(m.train)} earlier orders for training and {format(m.calibration)} May
         orders for calibration. It scores orders at approval, but the original study chose completed
         deliveries in hindsight. Some had yet to arrive when the model would have been trained.</p>
       <p>Open the <a href="#audit" onClick={() => window.scrollTo(0, 0)}>model audit</a> to see what changes

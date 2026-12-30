@@ -13,6 +13,9 @@ create table if not exists delaydesk_raw.approvals (
     risk numeric(7, 6) not null check (risk between 0 and 1)
 );
 
+alter table delaydesk_raw.approvals
+    add column if not exists transit numeric(16, 8) check (transit > 0);
+
 create table if not exists delaydesk_raw.outcomes (
     order_id text collate "C" primary key references delaydesk_raw.approvals,
     days_from_promise integer not null

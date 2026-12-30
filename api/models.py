@@ -4,7 +4,7 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, ConfigDict, Field, NonNegativeInt, model_validator
 from pydantic.alias_generators import to_camel
 
-Policy = Literal["risk", "deadline"]
+Policy = Literal["transit", "risk", "deadline"]
 Probability = Annotated[float, Field(ge=0, le=1)]
 RetrievalBackend = Literal["keyword", "memory", "pgvector"]
 
@@ -80,6 +80,8 @@ class Order(SnapshotRow):
     value: float = Field(ge=0, description="Merchandise in BRL, excluding freight")
     days: NonNegativeInt = Field(description="Calendar days from approval to the promised date")
     km: NonNegativeInt | None
+    transit: float = Field(gt=0, description="Estimated travel time divided by time available, not a probability")
+    time_left: float = Field(gt=0, description="Days from approval through the end of the promised day")
     risk: Probability
 
 
@@ -181,6 +183,7 @@ class Comparison(BaseModel):
     slots_used: int
     eligible: int
     late: int
+    flagged_by_transit: int
     flagged_by_risk: int
     flagged_by_deadline: int
     expected_at_random: float

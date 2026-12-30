@@ -48,12 +48,12 @@ const riskScale = 1_000_000n
 const lossScale = 100n
 const netScale = riskScale * lossScale * 100n
 
-type Approval = Pick<Order, 'id' | 'days' | 'from' | 'to' | 'risk' | 'value'>
+type Approval = Pick<Order, 'id' | 'days' | 'from' | 'to' | 'risk' | 'transit' | 'value'>
 
-function price({ id, days, from, to, risk, value }: Approval, fixed: number, share: number) {
+function price({ id, days, from, to, risk, transit, value }: Approval, fixed: number, share: number) {
   const riskUnits = BigInt(Math.round(risk * Number(riskScale)))
   const lossUnits = BigInt(fixed) * lossScale + BigInt(Math.round(value * 100)) * BigInt(share)
-  return { id, days, from, to, risk, value, riskUnits, lossUnits, weightedLoss: riskUnits * lossUnits }
+  return { id, days, from, to, risk, transit, value, riskUnits, lossUnits, weightedLoss: riskUnits * lossUnits }
 }
 export type PricedOrder = ReturnType<typeof price>
 
@@ -61,7 +61,7 @@ export function priceDays(days: Record<string, Approval[]>, fixed: number, share
   return Object.fromEntries(Object.entries(days).map(([date, batch]) => {
     const orders = batch.map(item => price(item, fixed, share))
     const value = [...orders].sort((a, b) => Number(b.weightedLoss - a.weightedLoss) || a.id.localeCompare(b.id))
-    return [date, { deadline: rank(orders, 'deadline'), risk: rank(orders, 'risk'), value }]
+    return [date, { transit: rank(orders, 'transit'), deadline: rank(orders, 'deadline'), risk: rank(orders, 'risk'), value }]
   }))
 }
 
@@ -111,12 +111,14 @@ export function compareBudget(
 ) {
   const limit = dailyLimit(terms.capacity, terms.daily, terms.cost)
   const batches = Object.values(days)
+  const transit = batches.flatMap(day => day.transit.slice(0, limit))
   const deadline = batches.flatMap(day => day.deadline.slice(0, limit))
   const risk = batches.flatMap(day => day.risk.slice(0, limit))
   const value = batches.flatMap(day => valuePicks(day.value, terms))
   const previous = new Set(risk.map(o => o.id))
   const added = value.filter(o => !previous.has(o.id)).length
   const results = [
+    estimate('transit', transit, terms, basis, late),
     estimate('deadline', deadline, terms, basis, late),
     estimate('risk', risk, terms, basis, late),
     estimate('value', value, terms, basis, late),
@@ -127,7 +129,7 @@ export function compareBudget(
 export function baselineQueues(days: Replay['days'], capacity: number) {
   const inputs = terms(defaults, capacity)!
   const priced = priceDays(days, inputs.loss, defaults.share)
-  return compareBudget(priced, inputs, defaults.basis, lateIds(days)).results.slice(0, 2)
+  return compareBudget(priced, inputs, defaults.basis, lateIds(days)).results.filter(row => row.policy !== 'value')
 }
 
 export function exportBudget(results: Estimate[], scenario: Scenario, capacity: number, dates: string[]) {

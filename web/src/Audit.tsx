@@ -33,12 +33,13 @@ function Scorecard({ queue, results, period }: { queue: Queue, results: Results,
         <td>{percent(queue[key] / results.late)}</td>
       </tr>)}</tbody>
     </table>
-    <p>Precision is the share of selected orders that arrived late. Recall is the share of all delays caught.</p>
+    <p>Travel time compares estimated trip length with the time left. Precision tells you how often a pick was late.
+      Recall tells you how many of all late deliveries it caught.</p>
   </section>
 }
 
 function TieRange({ queue }: { queue: Queue }) {
-  const best = Math.max(queue.planner, queue.refit, queue.logistic)
+  const best = Math.max(queue.transit, queue.planner, queue.refit, queue.logistic)
   const verdict = queue.low > best ? 'Even the lowest count beats the best model'
     : queue.high < best ? 'Even the highest count trails the best model'
     : 'This range includes the best model’s result'
@@ -124,15 +125,15 @@ function EarlierMonths({ rows, capacity }: { rows: AuditReport['earlier'], capac
     </summary>
     <div>
       <div>
-        <p>We fitted a separate pair of models for each month from January through June 2018.
-          Each used only deliveries recorded before its training and calibration dates.</p>
-        <p>At up to {capacity} {capacity === 1 ? 'slot' : 'slots'} per day, logistic regression flagged
-          {' '}<strong>{format(total('logistic'))}</strong> late deliveries, the XGBoost refit flagged
+        <p>We retrained the travel time and risk models before each month using only deliveries already recorded.</p>
+        <p>At up to {capacity} {capacity === 1 ? 'slot' : 'slots'} per day, travel time flagged
+          {' '}<strong>{format(total('transit'))}</strong> late deliveries, logistic regression flagged
+          {' '}<strong>{format(total('logistic'))}</strong>, the XGBoost refit flagged
           {' '}<strong>{format(total('refit'))}</strong> and earliest deadline flagged
           {' '}<strong>{format(total('deadline'))}</strong>. The table highlights each month’s highest count.</p>
       </div>
       <table aria-label="Late deliveries flagged in earlier months">
-        <thead><tr><th>Month</th><th>Slots</th><th>Deadline</th><th>Refit</th><th>Logistic</th></tr></thead>
+        <thead><tr><th>Month</th><th>Slots</th><th>Travel</th><th>Deadline</th><th>Refit</th><th>Logistic</th></tr></thead>
         <tbody>{rows.map(row => {
           const best = Math.max(...widerRules.map(key => row[key][i]))
           const date = new Date(row.month + '-01T00:00:00Z')
@@ -219,7 +220,7 @@ export default function Audit({ data, capacity, setCapacity }: Props) {
     const all = report.periods.all
     const queue = all.queues[19]
     if (all.orders !== data.metrics.orders || all.late !== data.metrics.late || queue.slots !== check.slots
-        || queue.planner !== check.risk || queue.deadline !== check.deadline) {
+        || queue.transit !== check.transit || queue.planner !== check.risk || queue.deadline !== check.deadline) {
       return <p role="alert">This audit and the planner use different records. Refresh to load the latest version.</p>
     }
     return <AuditView report={report} capacity={capacity} setCapacity={setCapacity} />

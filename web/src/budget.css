@@ -12,8 +12,8 @@
 .budget-period button[aria-pressed=true]:not(:disabled) { color: white; background: var(--soft) }
 .net-chart h2 svg { color: #77f6d2 }
 .net-chart p { text-align: center; margin: -11px 0 0 48px }
-.net-values { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px }
-.net-values > div + div { border-left: 1px solid #ffffff2b; padding-left: 21px }
+.net-values { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px }
+.net-values > div:nth-child(even) { border-left: 1px solid #ffffff2b; padding-left: 21px }
 .net-values span { display: flex; align-items: center; font-size: 13px; font-weight: 580; gap: 7px }
 .net-values i, .policy-key { height: 9px; width: 9px; border-radius: 50%; background: currentColor }
 .net-values strong {
@@ -48,6 +48,7 @@
 .budget-tools .copy-address { width: 120px; padding: 7px; background: var(--surface); border-radius: 6px }
 .policy-key { display: inline-block; margin-right: 9px }
 .key-deadline { background: var(--deadline) }
+.key-transit { background: #86c9ff }
 .key-risk { background: var(--risk) }
 .key-value { background: var(--mint) }
 .budget-report :is(th, td) { text-align: right }
@@ -90,7 +91,7 @@
 @media (max-width: 1140px) {
   .net-chart, .assumptions { padding: 22px 20px 19px }
   .net-values { gap: 10px }
-  .net-values > div + div { padding-left: 14px }
+  .net-values > div:nth-child(even) { padding-left: 14px }
   .net-values strong { letter-spacing: -.55px; font-size: 20px }
   .net-values small { font-size: 11px }
 }
@@ -130,7 +131,7 @@
   .budget-basis { margin: 0 }
   .net-chart { padding: 18px 16px; gap: 16px }
   .net-values { gap: 8px }
-  .net-values > div + div { padding-left: 10px }
+  .net-values > div:nth-child(even) { padding-left: 10px }
   .net-values span { font-size: 12px; gap: 5px }
   .net-values strong { font-size: 18px; letter-spacing: -.5px }
   .curve { flex-basis: 167px; margin-left: -19px; margin-right: -6px }
@@ -157,7 +158,7 @@
   .net-values > div {
     display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 6px;
   }
-  .net-values > div + div { border: 0; padding: 0 }
+  .net-values > div:nth-child(even) { border: 0; padding: 0 }
   .net-values strong { grid-column: 2; grid-row: 1 / 3; margin: 0; font-size: 20px }
   .net-values small { margin-left: 14px }
   .assumptions p { font-size: 12px }

@@ -58,5 +58,5 @@ if __name__ == "__main__":
         return [match["note"]["id"] for match in result["matches"]]
 
     scores = compare(remote, args.misses)
-    if args.check and scores != (20, 23, 6):
+    if args.check and scores != (24, 25, 6):
         raise SystemExit(f"Review the published retrieval comparison. Hybrid scores changed to {scores}")

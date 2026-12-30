@@ -6,10 +6,11 @@ A dispatcher can pay for up to 20 upgrades per day. Should the team always use e
 
 ## What happens over 55 dispatch days?
 
-All three rules face the same daily limits. The deadline and risk queues fill as many slots as possible. The value queue can stop early. The amounts below are estimates relative to standard delivery.
+All four rules face the same daily limits. The travel time, deadline and risk queues fill as many slots as possible. The value queue can stop early. The amounts below are estimates relative to standard delivery.
 
 | Priority | Upgrades | Spend | Late deliveries in queue | Net using recorded delays | Net using forecasts |
 | --- | ---: | ---: | ---: | ---: | ---: |
+| Travel time | 1,069 | R$ 4,276 | 155 | +R$ 1,924.00 | +R$ 977.51 |
 | Earliest deadline | 1,069 | R$ 4,276 | 113 | +R$ 244.00 | −R$ 1,902.06 |
 | Delay risk | 1,069 | R$ 4,276 | 76 | −R$ 1,236.00 | +R$ 2,742.93 |
 | Expected value | 919 | R$ 3,676 | 71 | −R$ 836.00 | +R$ 2,858.38 |
@@ -21,7 +22,7 @@ The model expected 163.4 delays among those 919 orders. Only 71 arrived late. Th
 <details>
 <summary>Compare the break-even points in the simulator</summary>
 
-[![Estimated net benefit for three queues as the share of delays prevented changes](https://casperluket.github.io/DelayDesk/budget.png?v=4)](https://casperluket.github.io/DelayDesk/#budget)
+[![Estimated net benefit for four queues as the share of delays prevented changes](https://casperluket.github.io/DelayDesk/budget.png?v=7)](https://casperluket.github.io/DelayDesk/#budget)
 
 </details>
 
@@ -29,7 +30,7 @@ The model expected 163.4 delays among those 919 orders. Only 71 arrived late. Th
 
 Consider a different compensation policy. Alongside the R$ 80 fixed loss, each delay now costs an extra 20% of merchandise value. [Try this scenario](https://casperluket.github.io/DelayDesk/#budget?share=20) and open **#FB719725** in the expected value queue for 1 August.
 
-[![Expected value calculation and risk breakdown for the first order on 1 August](https://casperluket.github.io/DelayDesk/value.png?v=4)](https://casperluket.github.io/DelayDesk/#budget?share=20)
+[![Expected value calculation and risk breakdown for the first order on 1 August](https://casperluket.github.io/DelayDesk/value.png?v=7)](https://casperluket.github.io/DelayDesk/#budget?share=20)
 
 The order was worth R$ 2,338.08. Its 14.2157% delay risk ranked 17th, but the larger potential loss put it first by expected value.
 

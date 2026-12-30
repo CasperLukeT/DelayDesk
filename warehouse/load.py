@@ -32,23 +32,23 @@ def load(path: Path) -> None:
             copy_rows(cursor, """
                 copy delaydesk_raw.approvals (
                     order_id, seller_id, approved_on, origin, destination, category,
-                    merchandise_brl, promise_days, distance_km, risk
+                    merchandise_brl, promise_days, distance_km, risk, transit
                 ) from stdin with (format csv)
             """, (
                 (row["id"], row["seller"], day, row["from"], row["to"], row["category"],
-                 row["value"], row["days"], row["km"], row["risk"]) for day, row in rows
+                 row["value"], row["days"], row["km"], row["risk"], row["transit"]) for day, row in rows
             ))
             copy_rows(cursor, """
                 copy delaydesk_raw.outcomes (order_id, days_from_promise) from stdin with (format csv)
             """, ((row["id"], row["delay"]) for _, row in rows))
             cursor.execute("""
                 select count(*), count(*) filter (where days_from_promise > 0),
-                       sum(merchandise_brl), sum(risk)
+                       sum(merchandise_brl), sum(risk), sum(transit)
                 from delaydesk_raw.approvals
                 join delaydesk_raw.outcomes using (order_id)
             """)
             expected = (len(rows), metrics["late"], sum(row["value"] for _, row in rows),
-                        sum(row["risk"] for _, row in rows))
+                        sum(row["risk"] for _, row in rows), sum(row["transit"] for _, row in rows))
             if cursor.fetchone() != expected:
                 raise ValueError("Order counts, amounts or scores changed during the load")
     finally:

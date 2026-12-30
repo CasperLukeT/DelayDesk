@@ -1,6 +1,6 @@
 type Counts = { checked: number, late: number, threeDays: number, unknown: number, exampleDay?: string }
 type Results = { deadline: Counts, pickup: Counts, model: Counts }
-export type Comparison = Results & { wider: Results }
+export type Comparison = Results & { wider: Results, original: Counts }
 export type LimitProps = { limit: number, choose: (value: number) => void }
 
 declare const __MORNING_REPORT__: {
