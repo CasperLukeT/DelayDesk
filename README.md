@@ -1,23 +1,41 @@
 # <img src="web/src/mark.svg" width="28" height="28" alt=""> DelayDesk
 
-**326 orders are ready. Only 20 fit on the express truck. Which do you send first?**
+**Which deliveries need a call before it’s too late?**
 
-[**Try one day**](https://casperluket.github.io/DelayDesk/) · [Full planner](https://casperluket.github.io/DelayDesk/#planner) · [Case study (PDF)](https://casperluket.github.io/DelayDesk/dispatch-brief.pdf) · [How it works](docs/) · [Run locally](#run-locally)
+With 20 checks a day, DelayDesk flagged **378 of 599 late deliveries** before the promised day. Checking the nearest deadlines first flagged **296**. That’s **82 more warnings** for the same amount of work.
 
-Choose the orders due soonest or the ones most likely to arrive late. See what actually happened that day, then try the same decision across 12,171 real orders from Olist, a Brazilian marketplace.
+[**See the results**](https://casperluket.github.io/DelayDesk/) · [Follow one parcel](https://casperluket.github.io/DelayDesk/#example) · [Check the numbers](pipeline/mornings.md) · [Run locally](#run-locally)
 
 <a href="https://casperluket.github.io/DelayDesk/">
   <picture>
-    <source media="(max-width: 600px)" srcset="https://casperluket.github.io/DelayDesk/start-mobile.png">
-    <img src="https://casperluket.github.io/DelayDesk/start.png" alt="Try the first delivery day. Choose the 20 orders due soonest or the 20 most likely to be late.">
+    <source media="(max-width: 600px)" srcset="https://casperluket.github.io/DelayDesk/start-mobile.png?v=5">
+    <img src="https://casperluket.github.io/DelayDesk/start.png?v=5" alt="DelayDesk spotted 378 late orders, compared with 296 by due date. Change the daily limit to see when the result reverses.">
   </picture>
 </a>
 
-[Follow one order that arrived five days late](https://casperluket.github.io/DelayDesk/#order/98A99076/deadline/20) · [Ask why the result changed](https://casperluket.github.io/DelayDesk/#assistant/august)
+## What did the team know?
+
+A parcel in São Paulo was due on 8 August. On the morning of the 7th, the courier still hadn’t recorded a pickup. DelayDesk flagged the order. The deadline list missed it. It arrived on the 13th, five days late.
+
+We replayed 57 mornings using 12,171 real orders from Olist, a Brazilian marketplace. Each method checked 1,130 different parcels. A team could use the warning to contact the seller. The records don’t tell us whether that would have prevented the delay.
+
+| How the team chooses | Late deliveries spotted | Spotted at least three days early |
+| --- | ---: | ---: |
+| Earliest deadline first | 296 | 92 |
+| Same deadline? Check missing pickups first | 360 | 107 |
+| DelayDesk | **378** | **204** |
+
+**The daily limit matters.** At 50 checks a day the pickup rule found 588 delays and the model found 532. [Explore the daily lists](https://casperluket.github.io/DelayDesk/#checks) or [compare the earlier months and incomplete records](pipeline/mornings.md).
+
+## Why check again after checkout?
+
+The original question was which orders should get express shipping at approval. At that point there are no courier updates. The original model missed short deadlines, so we tested travel time and then built a separate morning list for support staff. These decisions use different information and have separate results.
+
+[Dispatch planner](https://casperluket.github.io/DelayDesk/#planner) · [One order explained](https://casperluket.github.io/DelayDesk/#order/98A99076/deadline/20) · [Dispatch study (PDF)](https://casperluket.github.io/DelayDesk/dispatch-brief.pdf)
 
 ## What changed in August?
 
-The deadline rule flagged **113 of the 599 late orders**. XGBoost flagged **76**. Only **nine** late orders made both queues.
+At order approval, the deadline rule flagged **113 of the 599 late orders**. XGBoost flagged **76**. Only **nine** late orders made both queues.
 
 Each rule used 1,069 spots over 55 days from 1 July to 26 August 2018. The last two rows count the late orders each rule spotted.
 
@@ -41,7 +59,7 @@ In São Paulo, the deadline rule’s lead grew from 13 delays to 66. In the rest
 
 [Switch months and export the ranks](https://casperluket.github.io/DelayDesk/#performance/overlap) · [Monthly totals in SQL](warehouse/policy_report.sql) · [Overlap by destination](warehouse/policy_overlap.sql)
 
-**Try the deadline rule in a controlled pilot.** A different model did better in [all six earlier months](pipeline/benchmark.md#would-the-same-choice-have-worked-earlier). [Check how the comparison changes](https://casperluket.github.io/DelayDesk/#audit) when the team has incomplete delivery records.
+A different model did better than the deadline rule in [all six earlier months](pipeline/benchmark.md#would-the-same-choice-have-worked-earlier). [Check how the comparison changes](https://casperluket.github.io/DelayDesk/#audit) when the team has incomplete delivery records.
 
 ## Where would you investigate first?
 
@@ -58,6 +76,7 @@ These are [scenario estimates](warehouse/budget.md). Measuring actual savings re
 ## How it works
 
 - [SQL](pipeline/orders.sql) combines item lines. [Python, pandas and NumPy](pipeline/data.py) build route and seller histories using deliveries recorded before approval.
+- [The morning model](pipeline/mornings.py) reconstructs the orders still open at 9 am and ranks them using courier activity and transit history.
 - [XGBoost and scikit-learn](pipeline/model.py) estimate risk. [SHAP](pipeline/explanations.md) explains why one order ranked third by deadline and 112th by risk.
 - [PostgreSQL and dbt](warehouse/) reconstruct both queues. [React and TypeScript](web/src) run the replay in the browser. [FastAPI](api/main.py) serves the same history locally.
 - The [RAG assistant](playbook/answers.md) retrieves playbook notes with [BM25 and MiniLM](playbook/search.md). Compare [a cited answer](https://casperluket.github.io/DelayDesk/#assistant/august) with [a question the evidence cannot answer](https://casperluket.github.io/DelayDesk/#assistant/savings). The demo includes nine saved Qwen3 answers. Ask your own questions locally with pgvector and Ollama.
@@ -72,7 +91,7 @@ From the repository root, start the planner and API with Docker Compose. The rep
 docker compose up --build --wait
 ```
 
-Open [the first delivery day](http://127.0.0.1:8000/), [the planner](http://127.0.0.1:8000/#planner) or [the API docs](http://127.0.0.1:8000/docs). Stop with `docker compose down`.
+Open [morning checks](http://127.0.0.1:8000/), [the planner](http://127.0.0.1:8000/#planner) or [the API docs](http://127.0.0.1:8000/docs). Stop with `docker compose down`.
 
 [Run the warehouse, semantic search or local LLM](docs/running.md#optional-services) · [Try the API](docs/running.md#explore-the-api) · [Develop without Docker](docs/running.md#run-the-web-app-or-api-separately)
 
@@ -84,7 +103,7 @@ With [Python 3.12 and the pipeline dependencies](docs/running.md#rebuild-the-dat
 python pipeline/reproduce.py data/raw/olist.zip --download
 ```
 
-It verifies [seven input files](pipeline/source.lock.json), refits the models and prints the monthly comparison. It then checks the scores, explanations and model audit against the four files in the demo.
+It verifies [seven input files](pipeline/source.lock.json), refits the models and prints the monthly comparison. It compares the morning lists, approval scores, explanations and model audit with all ten published files.
 
 ## Data credits
 

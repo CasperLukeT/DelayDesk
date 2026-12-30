@@ -12,7 +12,7 @@ cd DelayDesk
 docker compose up --build --wait
 ```
 
-Start with [one day](http://127.0.0.1:8000/) or go straight to the [planner](http://127.0.0.1:8000/#planner). The planner footer links to the [interactive API docs](http://127.0.0.1:8000/docs) and the nationwide queue for the current date, capacity and rule. [Check the service](http://127.0.0.1:8000/healthz) for the loaded order count of 12,171. Run `docker compose down` when you finish.
+Start with [morning checks](http://127.0.0.1:8000/) or go straight to the [planner](http://127.0.0.1:8000/#planner). The planner footer links to the [interactive API docs](http://127.0.0.1:8000/docs) and the nationwide queue for the current date, capacity and rule. [Check the service](http://127.0.0.1:8000/healthz) for the loaded order count of 12,171. Run `docker compose down` when you finish.
 
 ## Optional services
 
@@ -29,6 +29,8 @@ The assistant downloads about 2.5 GB of model weights on first use. All three co
 Run `docker compose --profile "*" down` to stop all services and keep the database and model for next time.
 
 ## Explore the API
+
+[Morning results](http://127.0.0.1:8000/api/v1/mornings) include all five daily limits. [Daily lists at 20 checks](http://127.0.0.1:8000/api/v1/mornings/20) include each selected order and its outcome. Replace `20` with `5`, `10`, `30` or `50` to change the limit. The dispatch endpoints below cover the separate decision at approval.
 
 Start with [five orders](http://127.0.0.1:8000/api/v1/queue/2018-08-01?capacity=5&policy=risk), then [compare the two rules over July](http://127.0.0.1:8000/api/v1/compare?start=2018-07-01&end=2018-07-31&capacity=20). The comparison should return 569 slots, 49 late deliveries flagged by risk and 27 by deadline. In a shell with curl, run
 
@@ -79,7 +81,7 @@ The first run downloads about 45 MB from Kaggle. If you already have the ZIP, pa
 
 [The build](../pipeline/reproduce.py) reconciles 99,441 orders, 112,650 item rows, merchandise and freight before filtering. The planner and its [explanations](../pipeline/explanations.md) share one fitted model. The [audit](../pipeline/benchmark.md) starts from all approvals so it can also rank unresolved orders.
 
-Look for **113** late orders flagged by deadline and **76** by XGBoost at 20 slots per day. The command compares `replay.json`, both monthly explanation files and `benchmark.json` byte for byte with `web/public`. It exits with a list of any missing or changed files.
+At 20 checks per morning, expect **378** late orders for DelayDesk, **360** for deadlines with a pickup tie-break and **296** for deadlines alone. The separate approval study gives **113** by deadline and **76** for the original model. The command compares all ten files, including `mornings.json` and the five daily lists under `mornings/`, byte for byte with `web/public`. It exits with a list of any missing or changed files.
 
 To keep a separate copy for review, run
 

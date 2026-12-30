@@ -5,6 +5,11 @@ const baseURL = 'http://127.0.0.1:8000'
 const browser = await chromium.launch({ channel: 'chrome' })
 try {
   const page = await browser.newPage({ baseURL })
+  const report = await (await page.request.get('/api/v1/mornings')).json()
+  await page.goto('/#checks')
+  await page.getByText('15 of the 20 flagged orders arrived late.').waitFor()
+  assert.equal(await page.locator('.morning-bar.model b').innerText(), report.limits[20].model.late + ' of ' + report.late)
+  assert.equal((await page.request.get('/api/v1/mornings/12')).status(), 422)
   const snapshot = page.waitForResponse('**/api/v1/replay')
   await page.goto('/#planner')
   const data = await (await snapshot).json()

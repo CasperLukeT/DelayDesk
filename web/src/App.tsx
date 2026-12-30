@@ -15,7 +15,6 @@ import { plannerPath, requestedPlan, type Plan } from './plannerLink'
 import { defaults } from './budget'
 import { requestedBudget } from './budgetLink'
 import mark from './mark.svg'
-import Story from './Story'
 
 const Performance = lazy(() => import('./Performance'))
 const Budget = lazy(() => import('./BudgetView'))
@@ -24,7 +23,6 @@ const Assistant = lazy(() => import('./Assistant'))
 const repo = 'https://github.com/CasperLukeT/DelayDesk'
 
 const titles = {
-  start: 'Which orders ship first?', round: 'Your first delivery day', summary: 'All 55 days',
   planner: 'Dispatch planner', performance: 'Delivery results', segments: 'Delay patterns',
   monitor: 'Forecast monitor', audit: 'Model audit', budget: 'Budget simulator',
   playbook: 'Dispatch playbook', assistant: 'Dispatch assistant',
@@ -32,9 +30,6 @@ const titles = {
 type Page = keyof typeof titles
 
 function currentPage(): Page {
-  if (!location.hash || location.hash === '#start') return 'start'
-  if (location.hash === '#round/deadline' || location.hash === '#round/risk') return 'round'
-  if (location.hash === '#summary') return 'summary'
   if (location.hash === '#performance' || location.hash === '#performance/overlap') return 'performance'
   if (location.hash.split('/')[0] === '#segments') return 'segments'
   if (location.hash.split('/')[0] === '#monitor') return 'monitor'
@@ -138,15 +133,11 @@ export default function App({ data }: { data: Replay }) {
     window.scrollTo(0, 0)
   }
 
-  if (page === 'start' || page === 'round' || page === 'summary') {
-    return <Story stage={page} data={data} repo={repo} />
-  }
-
   return <>
     <button className="skip" onClick={() => document.getElementById('workspace')?.focus()}>Skip to workspace</button>
     <header className="workspace-header">
       <div className="shell topbar">
-        <button className="brand" onClick={() => navigate('start')} title="Back to the story">
+        <button className="brand" onClick={() => { location.hash = 'start' }} title="Back to morning checks">
           <img src={mark} width="36" height="36" alt="" />DelayDesk
         </button>
         <nav aria-label="Workspace">
@@ -179,6 +170,10 @@ export default function App({ data }: { data: Replay }) {
     </header>
     <main id="workspace" className="shell" tabIndex={-1}>
       <span className="visually-hidden" role="status">Viewing {title}</span>
+      <div className="study-caption">
+        <a href="#start">← Morning checks</a>
+        <span>Original study · At order approval, before courier updates</span>
+      </div>
       {page === 'planner' ? <>
         <PageIntro title="Dispatch planner" lead={<>
           <strong>{slots} express {slots === 1 ? 'spot' : 'spots'}</strong> for {orders.length} {orders.length === 1 ? 'order' : 'orders'}.
@@ -213,7 +208,7 @@ export default function App({ data }: { data: Replay }) {
       </LoadBoundary>}
     </main>
     <footer className="shell">
-      <a className="restart" href="#start"><RotateCcw size={15} />Replay the first day</a>
+      <a className="restart" href="#start"><RotateCcw size={15} />Back to morning checks</a>
       {import.meta.env.MODE === 'service' && <span>
         <a href="/docs" target="_blank" rel="noreferrer">API docs</a>
         {' · '}<a href={apiLinks[page].url} target="_blank" rel="noreferrer">{apiLinks[page].label}</a>

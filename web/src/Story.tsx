@@ -1,117 +1,139 @@
-import { useEffect, useRef } from 'react'
-import { ArrowRight, ArrowUpRight, Clock3, Github, MapPin, RotateCcw, TrendingUp } from 'lucide-react'
-import { compare, format, late, rank, type Order, type Replay } from './domain'
-import { plannerPath } from './plannerLink'
+import { useEffect, useState } from 'react'
+import { ArrowDown, ArrowRight, ArrowUpRight, Clock3, Github, MapPin, PackageCheck, PackageSearch, Truck } from 'lucide-react'
+import { dateLabel, format } from './domain'
+import CheckList from './CheckList'
 import mark from './mark.svg'
 import sunset from './sunset.svg'
 import './story.css'
 
-const day = '2018-08-01'
-const capacity = 20
-const choices = [
-  { rule: 'deadline', label: 'Due soonest', icon: Clock3 },
-  { rule: 'risk', label: 'Most likely to be late', icon: TrendingUp },
-] as const
+type Counts = { checked: number, late: number, threeDays: number, unknown: number, exampleDay?: string }
+type Results = { deadline: Counts, pickup: Counts, model: Counts }
+type Comparison = Results & { wider: Results }
 
-function FirstDay({ orders }: { orders: Order[] }) {
-  return <>
-    <h1 id="story-title">Which orders <span>ship first?</span></h1>
-    <p className="story-lead">You have <b>{orders.length} orders</b> and just <b>{capacity} spots</b> on the express truck.
-      <span>Pick a group to see how many actually arrived late.</span></p>
-    <div className="story-choices">
-      {choices.map(({ rule, label, icon: Icon }) =>
-        <a key={rule} className={'story-button pick-' + rule} href={'#round/' + rule}><Icon />{label}</a>)}
+declare const __MORNING_REPORT__: {
+  orders: number, eligible: number, late: number, days: number, limits: Record<string, Comparison>
+  example: { id: string, approved: string, due: string, arrived: string, delay: number }
+}
+const report = __MORNING_REPORT__
+const repo = 'https://github.com/CasperLukeT/DelayDesk'
+
+function ComparisonSlip({ current, limit, choose }: { current: Comparison, limit: number, choose: (n: number) => void }) {
+  const gap = current.model.late - current.deadline.late
+  return <section className="slip" aria-label="Morning results">
+    <div aria-live="polite" aria-atomic="true">
+      <h2 className={gap < 0 ? 'behind' : ''}>
+        <strong>{Math.abs(gap)} {gap < 0 ? 'fewer' : 'more'}</strong> delays flagged
+      </h2>
+      <p>{report.late} of {format(report.orders)} real orders arrived late.</p>
+      <div className="comparison-bars">
+        {(['model', 'deadline'] as const).map(rule =>
+          <div className={'morning-bar ' + rule} key={rule}>
+            <span>{rule === 'model' ? 'DelayDesk' : 'Earliest deadline first'}</span>
+            <b>{current[rule].late} <small>of {report.late}</small></b>
+            <div aria-hidden="true"><i style={{ width: 100 * current[rule].late / report.late + '%' }} /></div>
+          </div>)}
+      </div>
     </div>
-  </>
+    <div className="slip-controls">
+      <span>Checks per day</span>
+      <div role="group" aria-label="Daily check limit">
+        {Object.keys(report.limits).map(key =>
+          <button key={key} aria-pressed={limit === +key} onClick={() => choose(+key)}>{key}</button>)}
+      </div>
+    </div>
+  </section>
 }
 
-function DayResult({ orders }: { orders: Order[] }) {
-  const groups = choices.map(option => ({ ...option, picks: rank(orders, option.rule).slice(0, capacity) }))
-  const chosen = location.hash === '#round/deadline' ? groups[0] : groups[1]
-  return <>
-    <h1 id="story-title">You spotted <span>{late(chosen.picks)} late orders.</span></h1>
-    <p className="story-lead">{late(orders)} orders arrived late that day. Each row shows 20 picks.
-      The bright dots are the ones that arrived late.</p>
-    <div className="story-scores">
-      {groups.map(({ rule, label, picks }) => <div key={rule} className={'story-score pick-' + rule}>
-        <div>{label}{chosen.rule === rule && <small>Your pick</small>}</div>
-        <div className="story-dots" aria-hidden="true">
-          {picks.map(o => <i key={o.id} className={o.delay > 0 ? 'lit' : ''} />)}
-        </div>
-        <strong>{late(picks)} <span>of {picks.length}</span></strong>
-      </div>)}
-    </div>
-    <div className="story-choices">
-      <a className="story-button" href="#summary">See all 55 days <ArrowRight /></a>
-      <a className="story-back" href="#start"><RotateCcw />Try again</a>
-    </div>
-  </>
+function Example({ current }: { current: Comparison }) {
+  const { example } = report
+  const alert = current.model.exampleDay!
+  const daysLeft = (Date.parse(example.due) - Date.parse(alert)) / 86_400_000
+  return <section className="delivery-example" id="example" aria-labelledby="sample-title">
+    <div className="story-place"><PackageSearch /> Order #{example.id} <span>·</span> São Paulo</div>
+    <h2 id="sample-title">Due {daysLeft === 1 ? 'tomorrow' : 'in ' + daysLeft + ' days'}. <span>No pickup scan.</span></h2>
+    <p>On {dateLabel(alert)}, the courier still hadn’t recorded a pickup.
+      DelayDesk flagged the order so the team could check with the seller.</p>
+    <ol className="parcel-path">
+      <li><span><Truck /></span><time>{dateLabel(example.approved)}</time>Order approved</li>
+      <li className="flag"><span><PackageSearch /></span><time>{dateLabel(alert)}</time>DelayDesk alert</li>
+      <li><span><Clock3 /></span><time>{dateLabel(example.due)}</time>Promised date</li>
+      <li className="delayed"><span><PackageCheck /></span><time>{dateLabel(example.arrived)}</time>{example.delay} days late</li>
+    </ol>
+    <p className="case-note">{current.deadline.exampleDay
+      ? 'Sorting by deadline picked this order on ' + dateLabel(current.deadline.exampleDay) + '.'
+      : 'Sorting by deadline alone missed this order.'}</p>
+  </section>
 }
 
-function WholeStory({ data }: { data: Replay }) {
-  const results = compare(data.days, capacity)
-  const gap = results.deadline - results.risk
-  return <>
-    <h1 id="story-title">Deadlines <span>won overall.</span></h1>
-    <p className="story-lead">Of {format(data.metrics.orders)} orders, {data.metrics.late} arrived late.
-      Picking by due date caught <b>{gap} more delays</b> than following the predictions.</p>
-    <div className="story-scores">
-      {choices.map(({ rule, label }) => <div key={rule} className={'story-score pick-' + rule}>
-        <div>{label}</div>
-        <div className="story-bar" aria-hidden="true">
-          <i className="lit" style={{ width: results[rule] / Math.max(results.risk, results.deadline) * 100 + '%' }} />
-        </div>
-        <strong>{results[rule]} <span>late</span></strong>
-      </div>)}
-    </div>
-    <div className="story-choices">
-      <a className="story-button" href="#planner?day=2018-08-07&policy=deadline">Try 7 August <ArrowRight /></a>
-      <a className="story-back" href="#assistant/august">Why did deadlines win? <ArrowRight /></a>
-    </div>
-  </>
+function Method({ current }: { current: Comparison }) {
+  const { model, pickup, deadline, wider } = current
+  return <section id="method" className="story-method" aria-labelledby="method-title">
+    <h2 id="method-title">How did we check?</h2>
+    <p>We replayed {report.days} mornings in July and August 2018. Of {format(report.orders)} real orders,
+      {' '}{format(report.late)} arrived late. Each method checked {format(model.checked)} orders, once per parcel and
+      always before the promised delivery day.</p>
+    <p>At 9 am, DelayDesk looked at open orders, pickup scans and past delivery times.
+      It flagged <b>{model.threeDays} delays at least three days ahead</b>. Checking the nearest deadlines first flagged
+      {' '}{deadline.threeDays} that early.</p>
+    <h3>How close can a simple rule get?</h3>
+    <p>For orders with the same deadline, check those without a pickup scan first. That found <b>{pickup.late}</b> late
+      deliveries, compared with <b>{model.late}</b> for DelayDesk. At 50 daily checks, this simple rule wins.</p>
+    <details>
+      <summary>What are the limits?</summary>
+      <p>We can count warnings, but we don’t know whether contacting the seller would have prevented a delay.
+        The main comparison uses completed deliveries. Some orders arrived before their first morning check.</p>
+      <p>Including orders without reliable outcomes, DelayDesk flagged {wider.model.late} known delays and
+        {' '}{wider.model.unknown} unknowns. The deadline rule flagged {wider.deadline.late} known delays and
+        {' '}{wider.deadline.unknown} unknowns.</p>
+    </details>
+    <a className="method-link" href={repo + '/blob/main/pipeline/mornings.md'}>Data and model <ArrowUpRight /></a>
+  </section>
 }
 
-type Props = { stage: 'start' | 'round' | 'summary', data: Replay, repo: string }
-
-export default function Story({ stage, data, repo }: Props) {
-  const main = useRef<HTMLElement>(null)
-  const plan = plannerPath({ day, capacity, policy: location.hash === '#round/deadline' ? 'deadline' : 'risk', destination: null })
+export default function Story() {
+  const [limit, setLimit] = useState(20)
+  const current = report.limits[limit]
   useEffect(() => {
-    window.scrollTo(0, 0)
-    if (location.hash) main.current?.focus({ preventScroll: true })
-  }, [stage])
-  return <div className="story">
-    <div className={'story-screen story-' + stage}>
+    document.title = 'DelayDesk · Spot delivery delays early'
+    const target = document.getElementById(location.hash.slice(1))
+    if (target) target.scrollIntoView()
+    else if (location.hash) window.scrollTo(0, 0)
+  }, [])
+
+  return <div className="story" id="start">
+    <div className="story-screen">
       <header className="story-header">
         <a href="#start" className="story-logo"><img src={mark} width="38" height="38" alt="" />DelayDesk</a>
+        <a href="#method">How it works</a>
         <a href={repo} target="_blank" rel="noreferrer" className="story-source" aria-label="Source code on GitHub">
-          <Github /><span>GitHub</span>
-        </a>
-        <a href={plan} className="story-skip">Open planner <ArrowRight /></a>
+          <Github /><span>GitHub</span><ArrowUpRight /></a>
       </header>
-      <main className="story-main" key={stage} tabIndex={-1} ref={main} aria-labelledby="story-title">
-        <div className="story-place"><MapPin />Brazil <span>·</span>
-          {stage === 'summary' ? 'July & August 2018' : '1 August 2018'}</div>
-        {stage === 'start' ? <FirstDay orders={data.days[day]} />
-          : stage === 'round' ? <DayResult orders={data.days[day]} /> : <WholeStory data={data} />}
+      <main className="story-main" aria-labelledby="story-title">
+        <div className="story-intro">
+          <div className="story-place"><MapPin />Brazil <span>·</span> July &amp; August 2018</div>
+          <h1 id="story-title">Spot delivery <span>delays early.</span></h1>
+          <p>A support team can check <b>{limit} orders a day</b>. DelayDesk uses courier updates to find the ones
+            most likely to arrive late.</p>
+          <a className="story-action" href="#example">See one real order <ArrowDown /></a>
+        </div>
+        <ComparisonSlip current={current} limit={limit} choose={setLimit} />
       </main>
       <img className="story-sunset" src={sunset} alt="" fetchPriority="high" />
     </div>
-
-    <section className="story-detail" aria-label="About the deliveries">
-      <h2>One order. <span>Two different calls.</span></h2>
-      <p>A customer in São Paulo was promised delivery the next day. That put the order
-        <b> third</b> in line by deadline. A prediction based on past deliveries put it <b>112th</b>.
-        It arrived <b>five days late</b>.</p>
-      <a className="story-more" href="#order/98A99076/deadline/20" onClick={() => window.scrollTo(0, 0)}>Follow this order <ArrowRight /></a>
-      <h2>Could faster shipping <span>have helped?</span></h2>
-      <p>These are real orders from a Brazilian marketplace. We know which deliveries ran late.
-        We can only estimate what faster shipping might have changed.</p>
-      <a className="story-more" href="#budget" onClick={() => window.scrollTo(0, 0)}>See what it would cost <ArrowRight /></a>
-    </section>
+    <div className="story-detail">
+      <Example current={current} />
+      <CheckList key={limit} limit={limit} initialDay={current.model.exampleDay!} />
+      <Method current={current} />
+      <aside className="study-link">
+        <h2>What if you only know the order details?</h2>
+        <p>Our first study chose orders for express shipping at checkout, before any courier updates.</p>
+        <a href="#planner" onClick={() => window.scrollTo(0, 0)}>Explore the original study <ArrowRight /></a>
+      </aside>
+    </div>
     <footer className="story-footer">
-      <a href="./dispatch-brief.pdf" target="_blank" rel="noreferrer">One-page case study <ArrowUpRight /></a>
-      <span>Data adapted from <a href="https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce" target="_blank" rel="noreferrer">Olist</a> · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noreferrer">CC BY-NC-SA 4.0</a></span>
+      <a href={repo}>View the code <ArrowUpRight /></a>
+      <span>Data adapted from <a href="https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce">Olist</a>
+        {' '}· <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a></span>
     </footer>
   </div>
 }

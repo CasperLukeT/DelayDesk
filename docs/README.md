@@ -1,6 +1,8 @@
 # How DelayDesk works
 
-[Try one day](https://casperluket.github.io/DelayDesk/) · [Open the planner](https://casperluket.github.io/DelayDesk/#planner) · [Run locally](running.md) · [Read the findings](../README.md#what-changed-in-august)
+[Morning checks](https://casperluket.github.io/DelayDesk/) · [Dispatch planner](https://casperluket.github.io/DelayDesk/#planner) · [Run locally](running.md) · [Read the findings](../README.md#what-changed-in-august)
+
+The [morning list](../pipeline/mornings.md) helps support staff find parcels that need a follow-up. It uses courier scans available before 9 am. The original dispatch study below asks a different question at order approval, before those scans exist.
 
 The unit of work is an order. One order can contain several items, but a dispatch team only needs one slot to fast-track it. The same order code follows the shipment through the planner, the API, the warehouse and the CSV exports.
 
@@ -8,6 +10,10 @@ The unit of work is an order. One order can contain several items, but a dispatc
 flowchart TD
     source["Olist · 7 CSV files"] --> orders["SQLite · one row per order"]
     orders --> history["pandas and NumPy · history at approval"]
+    history --> checks["Open orders and courier scans at 9 am"]
+    checks --> support["XGBoost · daily support list"]
+    support --> planner
+    support --> api
     history --> model["XGBoost · calibrated delay risk"]
     model --> snapshot["Scored order snapshot"]
     snapshot --> warehouse["PostgreSQL and dbt"]

@@ -1,21 +1,11 @@
+import { readFileSync } from 'node:fs'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
-export default defineConfig(({ mode }) => ({
+export default defineConfig({
   base: './',
-  plugins: [
-    react(),
-    {
-      name: 'preload-replay',
-      transformIndexHtml() {
-        return [{
-          tag: 'link',
-          attrs: {
-            id: 'replay-source', rel: 'preload', as: 'fetch', crossorigin: 'anonymous',
-            href: mode === 'service' ? '/api/v1/replay' : './replay.json',
-          },
-        }]
-      },
-    },
-  ],
-}))
+  plugins: [react()],
+  define: {
+    __MORNING_REPORT__: readFileSync('public/mornings.json', 'utf8'),
+  },
+})

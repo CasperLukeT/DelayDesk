@@ -1,20 +1,35 @@
-import { StrictMode } from 'react'
+import { lazy, StrictMode, Suspense, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import App from './App'
 import LoadBoundary from './LoadBoundary'
 import './styles.css'
+import Story from './Story'
 
-const root = createRoot(document.getElementById('root')!)
-const source = document.querySelector<HTMLLinkElement>('#replay-source')!.href
+const Workspace = lazy(async () => {
+  const url = import.meta.env.MODE === 'service' ? '/api/v1/replay' : './replay.json'
+  const [{ default: App }, data] = await Promise.all([
+    import('./App'),
+    fetch(url).then(response => {
+      if (!response.ok) throw new Error('Replay unavailable')
+      return response.json()
+    }),
+  ])
+  return { default: () => <App data={data} /> }
+})
 
-fetch(source)
-  .then(response => {
-    if (!response.ok) throw new Error('Replay unavailable')
-    return response.json()
-  })
-  .then(data => root.render(<StrictMode><LoadBoundary><App data={data} /></LoadBoundary></StrictMode>))
-  .catch(() => root.render(<main className="loading">
-    <h1>DelayDesk</h1>
-    <p role="alert">Dispatch history couldn’t load. Check your connection and try again.</p>
-    <button className="primary" onClick={() => location.reload()}>Retry</button>
-  </main>))
+const atHome = () => ['', '#start', '#summary', '#round/risk', '#round/deadline', '#example', '#method', '#checks']
+  .includes(location.hash)
+
+function Site() {
+  const [home, setHome] = useState(atHome)
+  useEffect(() => {
+    const sync = () => setHome(atHome())
+    window.addEventListener('hashchange', sync)
+    return () => window.removeEventListener('hashchange', sync)
+  }, [])
+  return home ? <Story /> :
+    <Suspense fallback={<main className="loading" role="status">Opening the dispatch study…</main>}>
+      <Workspace />
+    </Suspense>
+}
+
+createRoot(document.getElementById('root')!).render(<StrictMode><LoadBoundary><Site /></LoadBoundary></StrictMode>)
