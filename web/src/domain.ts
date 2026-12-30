@@ -85,10 +85,14 @@ export function exportQueue(orders: Order[], day: string, revealed: boolean) {
       ...(revealed ? [Math.max(0, order.delay)] : []),
     ]),
   ]
+  downloadCsv('delaydesk-' + day + '.csv', rows)
+}
+
+export function downloadCsv(filename: string, rows: (string | number)[][]) {
   const csv = rows.map(row => row.map(cell => '"' + String(cell).replaceAll('"', '""') + '"').join(',')).join('\r\n')
   const link = document.createElement('a')
   link.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }))
-  link.download = 'delaydesk-' + day + '.csv'
+  link.download = filename
   link.click()
   setTimeout(() => URL.revokeObjectURL(link.href), 1000)
 }

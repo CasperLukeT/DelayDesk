@@ -23,14 +23,21 @@ export function DayPicker({ dates, day, select }: {
 
 type CapacityProps = { capacity: number, setCapacity: (value: number) => void }
 
-export function Capacity({ capacity, setCapacity }: CapacityProps) {
+export function Slider({ label, min, max, value, display, change }: {
+  label: string, min: number, max: number, value: number, display: string, change: (value: number) => void
+}) {
   return <label className="capacity">
-    <span>Daily capacity <strong>{capacity} {capacity === 1 ? 'order' : 'orders'}</strong></span>
-    <input type="range" min="1" max="50" value={capacity}
-      style={{ '--fill': ((capacity - 1) / 49) * 100 + '%' } as CSSProperties}
-      onChange={event => setCapacity(Number(event.target.value))} aria-label="Daily capacity" />
-    <span className="limits"><span>1</span><span>50</span></span>
+    <span>{label} <strong>{display}</strong></span>
+    <input type="range" min={min} max={max} value={value}
+      style={{ '--fill': ((value - min) / (max - min)) * 100 + '%' } as CSSProperties}
+      onChange={event => change(Number(event.target.value))} aria-label={label} aria-valuetext={display} />
+    <span className="limits"><span>{min}</span><span>{max}</span></span>
   </label>
+}
+
+export function Capacity({ capacity, setCapacity }: CapacityProps) {
+  return <Slider label="Daily capacity" min={1} max={50} value={capacity} change={setCapacity}
+    display={capacity + (capacity === 1 ? ' order' : ' orders')} />
 }
 
 export function Controls({ capacity, setCapacity, policy, setPolicy, available }: CapacityProps & {

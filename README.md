@@ -2,7 +2,7 @@
 
 **326 orders came in. You can fast-track 20. Which ones do you pick?**
 
-[**Open the live planner ↗**](https://casperluket.github.io/DelayDesk/) · [Results](#what-changed-in-august) · [Run locally](#run-locally)
+[**Open the live planner ↗**](https://casperluket.github.io/DelayDesk/) · [Results](#what-changed-in-august) · [Budget simulator](https://casperluket.github.io/DelayDesk/#budget) · [Run locally](#run-locally)
 
 Choose a dispatch rule, move the capacity slider and reveal which deliveries arrived late. Then see how your choice holds up over 55 active days in a Brazilian marketplace.
 
@@ -21,6 +21,21 @@ In July, the model flagged almost twice as many late deliveries as the earliest-
 Both queues had up to 20 slots per day. They used 1,069 each. Random selection at the same daily limit would flag about 47 late orders on average.
 
 **Dispatch recommendation.** Keep earliest deadline as the default operating rule while monitoring the model alongside it. Before paying to expedite orders, run an experiment to measure how often faster shipping actually prevents a late delivery. Historical records only tell us what arrived late.
+
+## Would faster shipping pay for itself?
+
+Suppose each fast-track costs R$ 4 and each late delivery costs R$ 80. The earliest-deadline queue would cost R$ 4,276 over the replay. To cover that spend, faster shipping would need to prevent about **47% of its 113 delays**. The model's queue would need to prevent **70% of its 76 delays**.
+
+Try [the same budget with the model forecast](https://casperluket.github.io/DelayDesk/#budget) by switching from **Recorded delays** to **Model forecast**. The ranking flips. The model expected 175.5 delays in its own queue and just 59.3 in the deadline queue. The gap matters when deciding whether to pay for a faster service.
+
+<details>
+<summary>Explore the assumptions and break-even points</summary>
+
+[![Budget simulator comparing the two dispatch rules as the share of delays prevented changes](https://casperluket.github.io/DelayDesk/budget.png)](https://casperluket.github.io/DelayDesk/#budget)
+
+The simulator fills each queue up to the daily capacity, spend limit and number of orders available. Every selected order incurs the extra shipping cost. Only prevented delays contribute to avoided loss. All costs and intervention effects are editable assumptions. Export a CSV to keep the inputs alongside both results.
+
+</details>
 
 ## How it works
 

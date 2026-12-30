@@ -1,18 +1,24 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import {
-  ArrowUpRight, ChartNoAxesCombined, CircleHelp, Eye, EyeOff, Github, History, LayoutDashboard,
+  ArrowUpRight, ChartNoAxesCombined, CircleHelp, Eye, EyeOff, Github, History, LayoutDashboard, Wallet,
 } from 'lucide-react'
 import { DayPicker, Controls, Outcomes } from './Controls'
 import { Method } from './Dialog'
 import { RouteMap } from './RouteMap'
 import Queue from './Queue'
 import { rank, type Policy, type Replay } from './domain'
+import { defaults } from './budget'
 
 const Performance = lazy(() => import('./Performance'))
+const Budget = lazy(() => import('./BudgetView'))
 const repo = 'https://github.com/CasperLukeT/DelayDesk'
 
-function currentPage() {
-  return location.hash === '#performance' ? 'report' : 'planner'
+type Page = 'planner' | 'performance' | 'budget'
+
+function currentPage(): Page {
+  if (location.hash === '#performance') return 'performance'
+  if (location.hash === '#budget') return 'budget'
+  return 'planner'
 }
 
 export default function App({ data }: { data: Replay }) {
@@ -20,16 +26,19 @@ export default function App({ data }: { data: Replay }) {
   const [revealed, setRevealed] = useState(false)
   const [capacity, setCapacity] = useState(20)
   const [policy, setPolicy] = useState<Policy>('risk')
-  const [page, setPage] = useState(currentPage)
+  const [scenario, setScenario] = useState(defaults)
+  const [page, setPage] = useState<Page>(currentPage)
   const [guide, setGuide] = useState(false)
   const dates = Object.keys(data.days)
   const orders = data.days[day]
   const ranked = rank(orders, policy)
   const selected = ranked.slice(0, capacity)
   const other = policy === 'risk' ? 'deadline' : 'risk'
-  const apiResult = page === 'planner'
-    ? `/api/v1/queue/${day}?policy=${policy}&capacity=${capacity}&reveal=${revealed}`
-    : `/api/v1/compare?capacity=${capacity}`
+  const apiLinks = {
+    planner: { label: 'Queue as JSON', url: `/api/v1/queue/${day}?policy=${policy}&capacity=${capacity}&reveal=${revealed}` },
+    performance: { label: 'Comparison as JSON', url: `/api/v1/compare?capacity=${capacity}` },
+    budget: { label: 'Source data as JSON', url: '/api/v1/replay' },
+  }
 
   useEffect(() => {
     const sync = () => setPage(currentPage())
@@ -37,8 +46,8 @@ export default function App({ data }: { data: Replay }) {
     return () => window.removeEventListener('hashchange', sync)
   }, [])
 
-  function navigate(target: 'report' | 'planner') {
-    location.hash = target === 'report' ? 'performance' : 'planner'
+  function navigate(target: Page) {
+    location.hash = target
     window.scrollTo(0, 0)
   }
 
@@ -52,8 +61,11 @@ export default function App({ data }: { data: Replay }) {
           <button aria-current={page === 'planner' ? 'page' : undefined} onClick={() => navigate('planner')}>
             <LayoutDashboard size={17} />Planner
           </button>
-          <button aria-current={page === 'report' ? 'page' : undefined} onClick={() => navigate('report')}>
+          <button aria-current={page === 'performance' ? 'page' : undefined} onClick={() => navigate('performance')}>
             <ChartNoAxesCombined size={18} />Performance
+          </button>
+          <button aria-current={page === 'budget' ? 'page' : undefined} onClick={() => navigate('budget')}>
+            <Wallet size={17} />Budget
           </button>
         </nav>
         <div className="links">
@@ -89,19 +101,20 @@ export default function App({ data }: { data: Replay }) {
             available={orders.length} />
         </div>
         {revealed && <Outcomes orders={orders} selected={selected} other={other}
-          alternate={rank(orders, other).slice(0, capacity)} openReport={() => navigate('report')} />}
+          alternate={rank(orders, other).slice(0, capacity)} openReport={() => navigate('performance')} />}
         <Queue key={day} day={day} ranked={ranked} selected={selected} policy={policy} revealed={revealed} />
       </> : <Suspense fallback={<div className="loading">Comparing dispatch policies…</div>}>
-        <Performance data={data} capacity={capacity} setCapacity={setCapacity} goBack={() => navigate('planner')} />
+        {page === 'budget'
+          ? <Budget days={data.days} capacity={capacity} setCapacity={setCapacity}
+              scenario={scenario} setScenario={setScenario} />
+          : <Performance data={data} capacity={capacity} setCapacity={setCapacity} goBack={() => navigate('planner')} />}
       </Suspense>}
     </main>
     <footer className="shell">
       <span>DelayDesk · Brazil, 2018</span>
       {import.meta.env.MODE === 'service' && <span>
         <a href="/docs" target="_blank" rel="noreferrer">API docs</a>
-        {' · '}<a href={apiResult} target="_blank" rel="noreferrer">
-          {page === 'planner' ? 'Queue as JSON' : 'Comparison as JSON'}
-        </a>
+        {' · '}<a href={apiLinks[page].url} target="_blank" rel="noreferrer">{apiLinks[page].label}</a>
       </span>}
       <span>Data adapted from <a target="_blank" rel="noreferrer" href="https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce">Olist</a>
         {' '}· <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noreferrer">CC BY-NC-SA 4.0</a></span>

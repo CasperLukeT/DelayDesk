@@ -1,0 +1,74 @@
+.budget-basis { width: min(358px, 100%); background: #e9ebf4; margin: 0 }
+.net-chart {
+  display: flex; flex-direction: column; min-width: 0; gap: 20px; padding: 26px 30px 20px;
+  background: radial-gradient(ellipse at 86% 32%, #383770 0, transparent 64%), #1a1d3c;
+}
+.net-chart::before { mask-image: linear-gradient(14deg, transparent 59%, black) }
+.net-chart > * { position: relative }
+.net-chart .panel-header > span, .net-chart p, .net-values small { color: #c1c5e1; font-size: 12px }
+.net-chart h2 svg { color: #77f6d2 }
+.net-chart p { text-align: center; margin: -11px 0 0 60px }
+.net-values { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px }
+.net-values > div + div { border-left: 1px solid #ffffff2b; padding-left: 26px }
+.net-values span { display: flex; align-items: center; font-size: 13px; font-weight: 580; gap: 8px }
+.net-values i { height: 9px; width: 9px; border-radius: 50%; background: currentColor }
+.net-values strong {
+  display: block; color: white; font: 760 clamp(25px, 2.4vw, 33px)/1.25 Manrope, sans-serif;
+  letter-spacing: -.9px; margin: 5px 0 2px; overflow-wrap: anywhere;
+}
+.curve { flex: 1 0 197px; font-size: 11px; margin-left: -13px }
+.no-curve, .invalid-budget {
+  display: grid; place-items: center; flex: 1; text-align: center; padding: 24px; text-wrap: balance;
+}
+.no-curve { border-top: 1px solid #ffffff26; color: #dddff6 }
+.assumptions { display: flex; flex-direction: column; gap: 18px; padding: 26px 26px 20px }
+.assumptions h2 svg { color: var(--primary) }
+.assumptions .capacity input { margin-top: 15px; margin-bottom: 10px }
+.budget-amounts { display: grid; gap: 12px; padding-block: 18px; border-block: 1px solid var(--line) }
+.budget-field, .budget-field span { display: flex; align-items: center; justify-content: space-between; gap: 8px }
+.budget-field span {
+  border-radius: 8px; border: 1px solid #dfe1ea; padding: 7px 10px;
+  font-size: 12px; font-weight: 500; color: var(--muted);
+}
+.budget-field span:focus-within { border-color: var(--primary); box-shadow: 0 0 0 2px var(--soft) }
+.budget-field input {
+  min-width: 0; width: 79px; text-align: right; font-size: 14px; font-weight: 610; color: var(--ink);
+  outline: none; font-variant-numeric: tabular-nums;
+}
+.budget-field span:has([aria-invalid=true]) { border-color: #b43e30; background: #fff6f5 }
+.assumptions p { font-size: 13px; text-align: center; background: var(--surface); padding: 10px; border-radius: 9px }
+.assumptions p strong { color: var(--ink) }
+.breakdown .panel-header { padding-block: 15px }
+.breakdown th, .breakdown td { text-align: right }
+.breakdown :is(th, td):first-child { text-align: left; font-weight: 600 }
+.breakdown td:last-child { font-weight: 660 }
+.breakdown .active { background: #f5f3ff; color: #5238c9; font-weight: 610 }
+.breakdown tbody tr { cursor: auto }
+.breakdown td { height: 48px }
+.breakdown p { font-size: 13px; padding: 15px 24px; line-height: 1.65 }
+@media (max-width: 1140px) {
+  .net-chart, .assumptions { padding: 22px 20px 19px }
+  .net-values > div + div { padding-left: 18px }
+}
+@media (max-width: 940px) {
+  .assumptions { display: grid; gap: 14px 28px; grid-template-columns: 1fr 1fr; align-items: center }
+  .assumptions .panel-header, .assumptions p { grid-column: 1 / -1 }
+  .budget-amounts { grid-column: 2; grid-row: 2 / span 2; border: 0; padding-block: 0 }
+}
+@media (max-width: 720px) {
+  .net-chart { padding: 18px 16px; gap: 16px }
+  .net-chart .panel-header { align-items: start; flex-direction: column; gap: 4px }
+  .net-values { gap: 10px }
+  .net-values > div + div { padding-left: 12px }
+  .net-values span { font-size: 12px; gap: 5px }
+  .net-values small { font-size: 11px }
+  .net-values strong { font-size: clamp(17px, 4.65vw, 25px); letter-spacing: -.5px }
+  .curve { flex-basis: 167px; margin-left: -19px; margin-right: -6px }
+  .net-chart p { font-size: 11px; margin: -7px 0 0 44px }
+  .assumptions { display: flex; align-items: stretch; padding: 18px }
+  .budget-amounts { gap: 10px; padding-block: 12px; border-block: 1px solid var(--line) }
+  .budget-field input { font-size: 16px }
+  .breakdown > .panel-header { flex-direction: row; align-items: center }
+  .breakdown td, .breakdown th { padding-inline: 12px }
+  .breakdown p { padding: 14px 16px }
+}

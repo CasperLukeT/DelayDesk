@@ -267,6 +267,7 @@ dialog p, .diagnostics p { font-size: 14px; margin-top: 9px; line-height: 1.65 }
 @media (max-width: 940px) {
   .topbar { gap: 30px }
   nav, .links { gap: 16px }
+  .links button span { display: none }
   .page-title { align-items: flex-start; flex-direction: column; margin: 24px 0 18px }
   .page-actions { width: 100%; justify-content: space-between }
   .planner-grid, .report-layout { grid-template-columns: 1fr }
@@ -289,7 +290,6 @@ dialog p, .diagnostics p { font-size: 14px; margin-top: 9px; line-height: 1.65 }
   .brand { justify-content: start; font-size: 22px; gap: 7px }
   .brand img { width: 32px; height: 32px }
   .links { gap: 15px; grid-row: 1; grid-column: 2 }
-  .links button span { display: none }
   .links button svg { width: 20px; height: 20px }
   .links a { height: 32px; padding: 0 9px; font-size: 12px }
   nav { height: 47px; grid-column: 1 / -1; justify-content: flex-start; gap: 24px }
@@ -368,6 +368,10 @@ dialog p, .diagnostics p { font-size: 14px; margin-top: 9px; line-height: 1.65 }
   .queue-tools, .check { gap: 5px }
   .check { font-size: 11px }
   .risk { font-size: 11px }
+}
+@media (max-width: 400px) {
+  nav { gap: 16px }
+  nav button svg { display: none }
 }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important }
