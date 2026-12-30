@@ -27,6 +27,9 @@ export default function App({ data }: { data: Replay }) {
   const ranked = rank(orders, policy)
   const selected = ranked.slice(0, capacity)
   const other = policy === 'risk' ? 'deadline' : 'risk'
+  const apiResult = page === 'planner'
+    ? `/api/v1/queue/${day}?policy=${policy}&capacity=${capacity}&reveal=${revealed}`
+    : `/api/v1/compare?capacity=${capacity}`
 
   useEffect(() => {
     const sync = () => setPage(currentPage())
@@ -94,6 +97,12 @@ export default function App({ data }: { data: Replay }) {
     </main>
     <footer className="shell">
       <span>DelayDesk · Brazil, 2018</span>
+      {import.meta.env.MODE === 'service' && <span>
+        <a href="/docs" target="_blank" rel="noreferrer">API docs</a>
+        {' · '}<a href={apiResult} target="_blank" rel="noreferrer">
+          {page === 'planner' ? 'Queue as JSON' : 'Comparison as JSON'}
+        </a>
+      </span>}
       <span>Data adapted from <a target="_blank" rel="noreferrer" href="https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce">Olist</a>
         {' '}· <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noreferrer">CC BY-NC-SA 4.0</a></span>
     </footer>

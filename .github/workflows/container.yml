@@ -1,0 +1,39 @@
+name: Check the dispatch service
+
+on:
+  push:
+    branches: [main, 'api/**']
+    paths:
+      - 'api/**'
+      - 'web/**'
+      - Dockerfile
+      - .dockerignore
+      - compose.yaml
+      - .github/workflows/container.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Start the planner and API
+        run: docker compose up --build --wait --wait-timeout 90
+      - name: Compare the dashboard with the API
+        working-directory: web
+        run: |
+          npm ci --ignore-scripts --no-fund --no-audit
+          node scripts/check-service.mjs
+      - if: failure()
+        run: docker compose logs app
+      - if: always()
+        run: docker compose down

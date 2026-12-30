@@ -6,7 +6,9 @@ import './styles.css'
 const root = createRoot(document.getElementById('root')!)
 root.render(<div className="loading">Loading dispatch history…</div>)
 
-fetch(import.meta.env.BASE_URL + 'replay.json')
+const source = import.meta.env.MODE === 'service' ? '/api/v1/replay' : import.meta.env.BASE_URL + 'replay.json'
+
+fetch(source)
   .then(response => {
     if (!response.ok) throw new Error('Replay unavailable')
     return response.json()

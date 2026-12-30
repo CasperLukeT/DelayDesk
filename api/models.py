@@ -1,0 +1,110 @@
+from datetime import date
+from typing import Annotated, Literal
+
+from pydantic import BaseModel, ConfigDict, Field, NonNegativeInt, model_validator
+from pydantic.alias_generators import to_camel
+
+Policy = Literal["risk", "deadline"]
+Probability = Annotated[float, Field(ge=0, le=1)]
+
+
+class SnapshotRow(BaseModel):
+    model_config = ConfigDict(alias_generator=to_camel, extra="forbid")
+
+
+class Order(SnapshotRow):
+    id: str
+    origin: str = Field(alias="from")
+    to: str
+    category: str
+    value: float = Field(ge=0, description="Merchandise in BRL, excluding freight")
+    days: NonNegativeInt = Field(description="Calendar days from approval to the promised date")
+    km: NonNegativeInt | None
+    risk: Probability
+
+
+class Delivery(Order):
+    delay: int = Field(description="Days after the promise. Negative values mean early arrival.")
+
+
+class Counts(SnapshotRow):
+    orders: NonNegativeInt
+    items: NonNegativeInt
+    included: NonNegativeInt
+    included_items: NonNegativeInt
+    excluded: dict[str, NonNegativeInt]
+
+    @model_validator(mode="after")
+    def check_totals(self):
+        if self.included + sum(self.excluded.values()) != self.orders:
+            raise ValueError("Included and excluded orders must account for the full cohort")
+        return self
+
+
+class Coverage(SnapshotRow):
+    source: Counts
+    replay: Counts
+
+
+class Metrics(SnapshotRow):
+    train: NonNegativeInt
+    calibration: NonNegativeInt
+    orders: NonNegativeInt
+    late: NonNegativeInt
+    auc: Probability
+    ap: Probability
+    brier: Probability
+    predicted_rate: Probability
+
+
+class Replay(SnapshotRow):
+    metrics: Metrics
+    coverage: Coverage
+    days: dict[date, list[Delivery]]
+
+    @model_validator(mode="after")
+    def check_replay(self):
+        if not self.days or not all(self.days.values()):
+            raise ValueError("Each active date needs at least one order")
+        ids = [row.id for batch in self.days.values() for row in batch]
+        if len(set(ids)) != len(ids) or len(ids) != self.metrics.orders:
+            raise ValueError("Order IDs must be unique and match the reported volume")
+        if self.coverage.replay.included != len(ids):
+            raise ValueError("Coverage does not match replay volume")
+        if sum(o.delay > 0 for batch in self.days.values() for o in batch) != self.metrics.late:
+            raise ValueError("Late deliveries do not match the reported count")
+        return self
+
+
+class Day(BaseModel):
+    date: date
+    eligible: int
+
+
+class Outcomes(BaseModel):
+    late: int = Field(description="Late deliveries among all eligible orders")
+    flagged: int = Field(description="Late deliveries among the selected orders")
+    delays: dict[str, int] = Field(description="Signed days late, keyed by selected order ID")
+
+
+class Queue(BaseModel):
+    day: date
+    policy: Policy
+    capacity: int
+    eligible: int
+    value_brl: float
+    orders: list[Order]
+    outcomes: Outcomes | None = None
+
+
+class Comparison(BaseModel):
+    start: date
+    end: date
+    active_days: int
+    capacity: int
+    slots_used: int
+    eligible: int
+    late: int
+    flagged_by_risk: int
+    flagged_by_deadline: int
+    expected_at_random: float

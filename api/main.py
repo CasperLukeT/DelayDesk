@@ -1,0 +1,84 @@
+"""Serve the same historical orders as the public planner."""
+
+from datetime import date
+from pathlib import Path
+from typing import Annotated
+
+from fastapi import APIRouter, FastAPI, HTTPException, Query
+from fastapi.middleware.gzip import GZipMiddleware
+from fastapi.staticfiles import StaticFiles
+
+from . import dispatch
+from .models import Comparison, Day, Policy, Queue, Replay
+
+WEB = Path(__file__).resolve().parents[1] / "web"
+history = Replay.model_validate_json((WEB / "public/replay.json").read_bytes())
+
+app = FastAPI(
+    title="DelayDesk",
+    version="1.0.0",
+    description=(
+        "Replay historical dispatch decisions in Brazil. Risk scores are computed offline at "
+        "order approval. Flagging a late order does not establish that it could have been saved."
+    ),
+    license_info={
+        "name": "Olist data · CC BY-NC-SA 4.0",
+        "url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    },
+)
+app.add_middleware(GZipMiddleware, minimum_size=1024)
+router = APIRouter(prefix="/api/v1")
+Capacity = Annotated[int, Query(ge=1, le=50, description="Maximum orders to fast-track each day")]
+
+
+@app.get("/healthz", tags=["Service"])
+def health():
+    return {"status": "ok", "orders": history.metrics.orders}
+
+
+@router.get("/days", tags=["Dispatch"])
+def list_days() -> list[Day]:
+    """List the available approval dates and their eligible volumes."""
+    return [Day(date=day, eligible=len(history.days[day])) for day in sorted(history.days)]
+
+
+@router.get("/queue/{day}", tags=["Dispatch"], response_model_exclude_defaults=True)
+def get_queue(
+    day: date,
+    policy: Policy = "risk",
+    capacity: Capacity = 20,
+    reveal: bool = False,
+) -> Queue:
+    """Rank one day's orders. Set reveal=true to include the recorded outcomes."""
+    if day not in history.days:
+        raise HTTPException(404, "No orders on this date. Check /api/v1/days for available dates.")
+    return dispatch.queue(day, history.days[day], policy, capacity, reveal)
+
+
+@router.get("/compare", tags=["Evaluation"])
+def compare_policies(
+    capacity: Capacity = 20,
+    start: date | None = None,
+    end: date | None = None,
+) -> Comparison:
+    """Count flagged delays at equal capacity over an inclusive approval date range."""
+    if start and end and start > end:
+        raise HTTPException(422, "Start must be on or before end.")
+    days = {
+        day: batch for day, batch in history.days.items()
+        if (start is None or day >= start) and (end is None or day <= end)
+    }
+    if not days:
+        raise HTTPException(404, "No eligible orders in this date range.")
+    return dispatch.compare(days, capacity)
+
+
+@router.get("/replay", tags=["Evaluation"])
+def get_replay() -> Replay:
+    """Return the full dashboard snapshot, including historical outcomes."""
+    return history
+
+
+app.include_router(router)
+if (WEB / "dist/index.html").is_file():
+    app.mount("/", StaticFiles(directory=WEB / "dist", html=True), name="planner")

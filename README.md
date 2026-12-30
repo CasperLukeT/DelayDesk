@@ -27,7 +27,8 @@ Both queues had up to 20 slots per day. They used 1,069 each. Random selection a
 1. [SQL](pipeline/orders.sql) rolls item lines up to one row per order. The analysis covers delivered orders with a single seller and consistent timestamps. A delivery is late if it arrives after the promised calendar date.
 2. [Python, pandas and NumPy](pipeline/data.py) estimate shipping distance and typical transit time. For each approval, the route and seller histories only include orders already delivered.
 3. [XGBoost and scikit-learn](pipeline/build.py) learn from 63,352 earlier orders and calibrate probabilities on 6,327 May orders. The replay starts in July. No outcome from the order being scored enters its features.
-4. [React and TypeScript](web/src) rank each day's orders and compare both strategies at equal capacity. Recharts plots the cumulative results. The browser reads a compact, anonymised snapshot, so the demo needs no login or server.
+4. [React and TypeScript](web/src) rank each day's orders and compare both strategies at equal capacity. Recharts plots the cumulative results. The public demo reads a compact, anonymised snapshot on GitHub Pages.
+5. [FastAPI](api/main.py) makes the same decisions available to other applications. The Docker build serves the dashboard and API together. It loads the scores once and checks them against the published order counts.
 
 ## Which orders counted?
 
@@ -44,13 +45,44 @@ Open [Performance](https://casperluket.github.io/DelayDesk/#performance) and swi
 
 ## Run locally
 
-With Node.js 22.14 or newer, start from the repository root.
+From the repository root, start the planner and API with Docker Compose.
+
+```sh
+docker compose up --build
+```
+
+Open the [planner](http://127.0.0.1:8000/) or [interactive API docs](http://127.0.0.1:8000/docs). The planner footer links to a JSON response for the current date, capacity and policy. The public GitHub Pages demo runs independently of this service.
+
+Try a queue of five orders, then compare the two rules over July.
+
+```sh
+curl "http://127.0.0.1:8000/api/v1/queue/2018-08-01?capacity=5&policy=risk"
+curl "http://127.0.0.1:8000/api/v1/compare?start=2018-07-01&end=2018-07-31&capacity=20"
+```
+
+The queue omits outcomes by default. Append `&reveal=true` to see how many deliveries arrived late. Use `GET /api/v1/days` for available dates. The full historical snapshot at `GET /api/v1/replay` includes recorded outcomes.
+
+<details>
+<summary>Run the web app or API separately</summary>
+
+For frontend work, use Node.js 22.14 or newer.
 
 ```sh
 cd web
 npm ci
 npm run dev
 ```
+
+For the API, use a Python 3.12 environment from the repository root.
+
+```sh
+python -m pip install -r api/requirements.txt
+python -m uvicorn api.main:app --port 8000
+```
+
+</details>
+
+## Rebuild the dataset
 
 The demo includes all the data it needs. To reproduce the results from [Olist's original files](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce), use Python 3.12 from the repository root.
 
