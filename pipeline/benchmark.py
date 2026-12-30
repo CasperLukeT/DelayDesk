@@ -190,8 +190,8 @@ def earlier_months(pool: pd.DataFrame, features: pd.DataFrame) -> list[dict]:
     return results
 
 
-def benchmark(archive: Path, replay: dict) -> dict:
-    pool = candidates(read_source(archive))
+def benchmark(rows: pd.DataFrame, replay: dict) -> dict:
+    pool = candidates(rows)
     features = make_features(pool)
     sample, formula = score_window(pool, features, REPLAY_START, REPLAY_END)
     scored = attach_planner(sample, replay)
@@ -212,7 +212,7 @@ if __name__ == "__main__":
     parser.add_argument("--out", type=Path, default=PUBLIC / "benchmark.json")
     parser.add_argument("--check", action="store_true", help="Compare with the published report without replacing it")
     args = parser.parse_args()
-    report = benchmark(args.archive, json.loads((PUBLIC / "replay.json").read_text(encoding="utf-8")))
+    report = benchmark(read_source(args.archive), json.loads((PUBLIC / "replay.json").read_bytes()))
     print("Receipt cutoffs", report["windows"])
     for name, period in report["periods"].items():
         print(name, period["orders"], "orders at up to 20 slots per day", period["queues"][19])

@@ -34,9 +34,9 @@ function breakdown(rows: LateOrder[], capacity: number) {
 }
 
 function Lead({ risk, deadline, where }: { risk: number, deadline: number, where: string }) {
-  if (risk === deadline) return <>Both rules flagged {risk} {where}.</>
+  if (risk === deadline) return <span>Both rules flagged {risk} {where}.</span>
   const winner = risk > deadline ? policies.risk : policies.deadline
-  return <>{winner} flagged <strong>{Math.abs(risk - deadline)} more</strong> {where}.</>
+  return <span>{winner} flagged <strong>{Math.abs(risk - deadline)} more</strong> {where}.</span>
 }
 
 function exportRanks(rows: LateOrder[], capacity: number, period: Period) {

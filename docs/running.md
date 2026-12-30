@@ -68,15 +68,25 @@ Open [FastAPI’s interactive docs](http://127.0.0.1:8000/docs) to call the endp
 
 ## Rebuild the dataset
 
-To reproduce the results from [Olist's original files](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce), run these commands from the repository root in a Python 3.12 virtual environment. They replace the generated files in `web/public`.
+Start in the repository root with a Python 3.12 virtual environment. These commands rebuild the results from [Olist’s original files](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce) and leave the dashboard files untouched.
 
 ```sh
 python -m pip install -r pipeline/requirements.txt
-python pipeline/build.py data/raw/olist.zip --download
-python pipeline/explain.py data/raw/olist.zip
-python pipeline/benchmark.py data/raw/olist.zip
+python pipeline/reproduce.py data/raw/olist.zip --download
 ```
 
-The build reuses an existing ZIP. It checks the [seven input files](../pipeline/source.lock.json), then reconciles order counts, item counts, merchandise and freight against the source before applying exclusions. To see the counts alone, run the build with `--audit-only`. The next two commands rebuild the order explanations and the model audit.
+The first run downloads about 45 MB from Kaggle. If you already have the ZIP, pass its path and omit `--download`. The [source checks](../pipeline/source.py) verify the size and checksum of each of the [seven CSVs](../pipeline/source.lock.json) inside the archive. They never replace an existing ZIP.
 
-[Check the model comparison](../pipeline/benchmark.md) with `python pipeline/benchmark.py data/raw/olist.zip --check`. To rebuild the [SQL reports](../warehouse/) against the new snapshot, run `python delaydesk.py warehouse`. Add `--write` only if you intend to replace the segment and forecast files. Rebuild any running planner image to serve updated data.
+[The build](../pipeline/reproduce.py) reconciles 99,441 orders, 112,650 item rows, merchandise and freight before filtering. The planner and its [explanations](../pipeline/explanations.md) share one fitted model. The [audit](../pipeline/benchmark.md) starts from all approvals so it can also rank unresolved orders.
+
+Look for **113** late orders flagged by deadline and **76** by XGBoost at 20 slots per day. The command compares `replay.json`, both monthly explanation files and `benchmark.json` byte for byte with `web/public`. It exits with a list of any missing or changed files.
+
+To keep a separate copy for review, run
+
+```sh
+python pipeline/reproduce.py data/raw/olist.zip --out artifacts/replay
+```
+
+Use `--out web/public` only when you want to update the dashboard. Then run `python delaydesk.py warehouse` to check the [SQL reports](../warehouse/) against the snapshot. Add `--write` to the warehouse command to replace the segment and forecast files. Rebuild any running planner image to serve updated data.
+
+To inspect exclusions alone, run `python pipeline/build.py data/raw/olist.zip --audit-only`. This skips model training.

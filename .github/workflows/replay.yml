@@ -1,0 +1,39 @@
+name: Reproduce the dispatch results
+
+on:
+  push:
+    branches: [main, 'data/**', 'feature/**']
+    paths:
+      - pipeline/requirements.txt
+      - pipeline/source.py
+      - pipeline/source.lock.json
+      - pipeline/orders.sql
+      - pipeline/data.py
+      - pipeline/model.py
+      - pipeline/build.py
+      - pipeline/explain.py
+      - pipeline/benchmark.py
+      - pipeline/reproduce.py
+      - web/public/replay.json
+      - web/public/explanations/**
+      - web/public/benchmark.json
+      - .github/workflows/replay.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  rebuild:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: pipeline/requirements.txt
+      - run: 'python -m pip install --only-binary=:all: -r pipeline/requirements.txt'
+      - name: Compare the replay, explanations and audit with the published files
+        run: python pipeline/reproduce.py "$env:RUNNER_TEMP/olist.zip" --download

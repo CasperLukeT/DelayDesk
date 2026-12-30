@@ -1,12 +1,17 @@
-# <img src="web/src/mark.svg" width="32" height="32" align="middle" alt=""> DelayDesk
+# <img src="web/src/mark.svg" width="28" height="28" alt=""> DelayDesk
 
 **326 orders came in. You can fast-track 20. Which ones do you pick?**
 
-[**Open the live planner ↗**](https://casperluket.github.io/DelayDesk/) · [Follow one order](https://casperluket.github.io/DelayDesk/#order/98A99076/deadline/20) · [Dispatch assistant](https://casperluket.github.io/DelayDesk/#assistant/august) · [Architecture](docs/) · [Run locally](#run-locally)
+[**Open the live planner**](https://casperluket.github.io/DelayDesk/) · [Follow one order](https://casperluket.github.io/DelayDesk/#order/98A99076/deadline/20) · [Dispatch assistant](https://casperluket.github.io/DelayDesk/#assistant/august) · [Architecture](docs/) · [Run locally](#run-locally)
 
 DelayDesk replays 12,171 orders from Olist, a Brazilian marketplace. At 20 slots a day, the earliest-deadline rule flagged **113 late deliveries**. XGBoost flagged **76**. Only **nine** late orders made both queues.
 
-[![DelayDesk on 1 August 2018 showing the priority routes across Brazil, dispatch rules and ranked orders](https://casperluket.github.io/DelayDesk/planner.png?v=2)](https://casperluket.github.io/DelayDesk/)
+<a href="https://casperluket.github.io/DelayDesk/">
+  <picture>
+    <source media="(max-width: 600px)" srcset="https://casperluket.github.io/DelayDesk/planner-mobile.png">
+    <img src="https://casperluket.github.io/DelayDesk/planner.png?v=2" alt="Open the planner for 1 August 2018 with 20 slots, priority routes across Brazil and a choice of two dispatch rules">
+  </picture>
+</a>
 
 **Try the day the lead changed.** Open [7 August in São Paulo](https://casperluket.github.io/DelayDesk/#planner?to=SP&day=2018-08-07&policy=deadline), select **Reveal outcomes**, then **Review 48 missed**. Switch to **Delay risk** and see how many slots the model gave the state.
 
@@ -22,7 +27,12 @@ Each rule used 1,069 slots over 55 active days. The last two columns count selec
 
 In both months, earliest deadline caught more delays in São Paulo state and XGBoost caught more in the rest of Brazil. **The margins changed.** The deadline rule’s lead in São Paulo grew from 13 to 66 while the model’s lead elsewhere shrank from 35 to 7.
 
-[![Of 599 late deliveries, both rules flagged 9, risk alone flagged 67, deadline alone flagged 104 and both missed 419. The queues rank orders nationwide.](https://casperluket.github.io/DelayDesk/overlap.png)](https://casperluket.github.io/DelayDesk/#performance/overlap)
+<a href="https://casperluket.github.io/DelayDesk/#performance/overlap">
+  <picture>
+    <source media="(max-width: 600px)" srcset="https://casperluket.github.io/DelayDesk/overlap-mobile.png">
+    <img src="https://casperluket.github.io/DelayDesk/overlap.png" alt="Explore 599 late deliveries. Both rules flagged 9, risk alone flagged 67, deadline alone flagged 104 and both missed 419.">
+  </picture>
+</a>
 
 [Switch months and export the ranks](https://casperluket.github.io/DelayDesk/#performance/overlap) · [Monthly totals in SQL](warehouse/policy_report.sql) · [Overlap by destination](warehouse/policy_overlap.sql)
 
@@ -63,7 +73,13 @@ Open the [planner](http://127.0.0.1:8000/) or [API docs](http://127.0.0.1:8000/d
 
 ## Rebuild the dataset
 
-[Reproduce the scores, explanations and model audit](docs/running.md#rebuild-the-dataset) from the original Olist archive with Python 3.12. The build verifies [seven source files](pipeline/source.lock.json) and checks totals before filtering.
+With [Python 3.12 and the pipeline dependencies](docs/running.md#rebuild-the-dataset), run the [reproduction script](pipeline/reproduce.py) to check the published results without changing them.
+
+```sh
+python pipeline/reproduce.py data/raw/olist.zip --download
+```
+
+It verifies [seven input files](pipeline/source.lock.json), refits the models and prints the monthly comparison. It then checks the scores, explanations and model audit against the four files in the demo.
 
 ## Data credits
 

@@ -37,7 +37,8 @@
 .overlap-pair b { width: 28px; color: var(--ink); text-align: right; font-weight: 650 }
 .overlap-result { padding-top: 16px; border-top: 1px solid var(--line) }
 .overlap-result p { color: #535a71; line-height: 1.65; text-wrap: pretty }
-.overlap-result strong { color: var(--ink); font-weight: 660 }
+.overlap-result p span { display: inline-block; text-wrap: balance }
+.overlap-result strong { color: var(--ink); font-weight: 660; white-space: nowrap }
 .overlap-result button { flex-shrink: 0 }
 
 @media (max-width: 1140px) {

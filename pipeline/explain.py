@@ -8,9 +8,9 @@ import numpy as np
 import pandas as pd
 from xgboost import DMatrix
 
-from build import PUBLIC, alias
-from data import REPLAY_END, REPLAY_START, load_orders, make_features, route_history
-from model import CalibratedTree, fit_tree, split_masks
+from build import PUBLIC, PlannerFit, alias, fit_planner
+from data import completed_orders, read_source, route_history
+from model import CalibratedTree
 
 INPUTS = {
     "window_days": ("Promised window", "days"),
@@ -49,23 +49,18 @@ def display_value(value: float) -> float | int | None:
     return int(rounded) if rounded.is_integer() else rounded
 
 
-def build(archive: Path, replay: dict) -> dict:
-    orders, _ = load_orders(archive)
-    features = make_features(orders)
-    if list(features.columns) != list(INPUTS):
+def explanations(fit: PlannerFit, replay: dict) -> dict:
+    x = fit.holdout
+    if list(x.columns) != list(INPUTS):
         raise ValueError("Feature definitions differ from the planner")
-    train, calibration = split_masks(orders)
-    model = fit_tree(features, orders.late, train, calibration)
-    holdout = orders.day.between(REPLAY_START, REPLAY_END)
-    x = features[holdout]
-    base, terms = decompose(model, x)
-    _, fallback = route_history(orders)
+    base, terms = decompose(fit.model, x)
+    _, fallback = route_history(fit.orders)
     expected = {(date, r["id"]): r["risk"] for date, batch in replay["days"].items() for r in batch}
     fields = [{"key": key, "label": label, "unit": unit} for key, (label, unit) in INPUTS.items()]
     months = {}
-    for i, risk, values, impact in zip(x.index, model.risk(x), x.to_numpy(), terms, strict=True):
-        day = orders.day.at[i].date().isoformat()
-        code = alias(orders.order_id.at[i], 8)
+    for i, risk, values, impact in zip(x.index, fit.model.risk(x), x.to_numpy(), terms, strict=True):
+        day = fit.orders.day.at[i].date().isoformat()
+        code = alias(fit.orders.order_id.at[i], 8)
         if expected.pop((day, code), None) != risk:
             raise ValueError(f"{day} order {code} does not match the planner")
         month = months.setdefault(day[:7], {"baseLogOdds": base, "fields": fields, "orders": {}})
@@ -85,7 +80,8 @@ if __name__ == "__main__":
     parser.add_argument("--out", type=Path, default=PUBLIC / "explanations")
     parser.add_argument("--check", action="store_true", help="Verify existing explanations without replacing them")
     args = parser.parse_args()
-    reports = build(args.archive, json.loads((PUBLIC / "replay.json").read_bytes()))
+    orders, _ = completed_orders(read_source(args.archive))
+    reports = explanations(fit_planner(orders), json.loads((PUBLIC / "replay.json").read_bytes()))
     for key, report in reports.items():
         path = args.out / f"{key}.json"
         text = json.dumps(report, allow_nan=False, separators=(",", ":")) + "\n"

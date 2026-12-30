@@ -3,14 +3,15 @@
 import argparse
 import hashlib
 import json
+from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 from sklearn.metrics import average_precision_score, brier_score_loss, roc_auc_score
 
-from data import REPLAY_END, REPLAY_START, load_orders, make_features
-from model import fit_tree, split_masks
+from data import REPLAY_END, REPLAY_START, completed_orders, make_features, read_source
+from model import CalibratedTree, fit_tree, split_masks
 
 PUBLIC = Path(__file__).resolve().parents[1] / "web/public"
 CATEGORIES = {
@@ -40,13 +41,26 @@ def alias(value: str, length: int) -> str:
     return hashlib.sha256(value.encode()).hexdigest()[:length].upper()
 
 
-def replay(orders: pd.DataFrame) -> dict:
+@dataclass
+class PlannerFit:
+    model: CalibratedTree
+    orders: pd.DataFrame
+    holdout: pd.DataFrame
+    train_size: int
+    calibration_size: int
+
+
+def fit_planner(orders: pd.DataFrame) -> PlannerFit:
     features = make_features(orders)
     train, calibrate = split_masks(orders)
     holdout = orders.day.between(REPLAY_START, REPLAY_END)
     model = fit_tree(features, orders.late, train, calibrate)
-    sample = orders.loc[holdout].copy()
-    sample["risk"] = model.risk(features[holdout])
+    return PlannerFit(model, orders, features[holdout], int(train.sum()), int(calibrate.sum()))
+
+
+def replay(fit: PlannerFit, counts: dict) -> dict:
+    sample = fit.orders.loc[fit.holdout.index].copy()
+    sample["risk"] = fit.model.risk(fit.holdout)
     sample["code"] = sample.order_id.map(lambda x: alias(x, 8))
     sample["seller"] = sample.seller_id.map(lambda x: alias("seller:" + x, 8))
     if not sample.code.is_unique:
@@ -54,14 +68,13 @@ def replay(orders: pd.DataFrame) -> dict:
     if sample.seller.nunique() != sample.seller_id.nunique():
         raise ValueError("Two sellers share a display code")
     metrics = {
-        "train": int(train.sum()), "calibration": int(calibrate.sum()), "orders": len(sample),
+        "train": fit.train_size, "calibration": fit.calibration_size, "orders": len(sample),
         "late": int(sample.late.sum()),
         "auc": round(float(roc_auc_score(sample.late, sample.risk)), 4),
         "ap": round(float(average_precision_score(sample.late, sample.risk)), 4),
         "brier": round(float(brier_score_loss(sample.late, sample.risk)), 5),
         "predictedRate": round(float(sample.risk.mean()), 5),
     }
-    print(json.dumps(metrics, indent=2))
     days = {}
     for day, batch in sample.groupby("day"):
         days[day.date().isoformat()] = [
@@ -74,7 +87,9 @@ def replay(orders: pd.DataFrame) -> dict:
             }
             for r in batch.sort_values(["risk", "code"], ascending=[False, True]).itertuples()
         ]
-    return {"metrics": metrics, "days": days}
+    if sum(map(len, days.values())) != counts["replay"]["included"]:
+        raise ValueError("Replay size differs from the eligible order count")
+    return {"metrics": metrics, "days": days, "coverage": counts}
 
 
 if __name__ == "__main__":
@@ -84,14 +99,12 @@ if __name__ == "__main__":
     parser.add_argument("--audit-only", action="store_true", help="Report order coverage without fitting the model")
     parser.add_argument("--out", type=Path, default=PUBLIC / "replay.json")
     args = parser.parse_args()
-    orders, counts = load_orders(args.archive, args.download)
+    orders, counts = completed_orders(read_source(args.archive, args.download))
     print(json.dumps(counts, indent=2))
     if args.audit_only:
         raise SystemExit(0)
-    result = replay(orders)
-    if sum(map(len, result["days"].values())) != counts["replay"]["included"]:
-        raise ValueError("Replay size differs from the eligible order count")
-    result["coverage"] = counts
+    result = replay(fit_planner(orders), counts)
+    print(json.dumps(result["metrics"], indent=2))
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(result, allow_nan=False, separators=(",", ":")) + "\n",
                         encoding="utf-8", newline="\n")

@@ -90,8 +90,7 @@ def read_source(path: Path, download: bool = False) -> pd.DataFrame:
     return rows
 
 
-def load_orders(path: Path, download: bool = False) -> tuple[pd.DataFrame, dict]:
-    rows = read_source(path, download)
+def completed_orders(rows: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
     window = rows.day.between(REPLAY_START, REPLAY_END)
     counts = {"source": coverage(rows), "replay": coverage(rows[window])}
     orders = rows.loc[rows.excluded.isna()].drop(columns="excluded").reset_index(drop=True)

@@ -2,10 +2,28 @@ import assert from 'node:assert/strict'
 import { chromium } from 'playwright-core'
 import { preview } from 'vite'
 
+async function mobilePreviews(browser) {
+  const phone = await browser.newPage({ viewport: { width: 428, height: 900 }, deviceScaleFactor: 2 })
+  await phone.goto('http://127.0.0.1:4173/')
+  await phone.getByRole('button', { name: 'Reveal outcomes' }).waitFor()
+  await phone.evaluate(() => document.fonts.ready)
+  const bottom = await phone.locator('.settings').evaluate(el => el.getBoundingClientRect().bottom)
+  await phone.screenshot({ path: 'dist/planner-mobile.png', animations: 'disabled',
+    clip: { x: 0, y: 0, width: 428, height: Math.ceil(bottom) + 8 } })
+
+  await phone.setViewportSize({ width: 500, height: 900 })
+  await phone.goto('http://127.0.0.1:4173/#performance/overlap')
+  const panel = phone.getByRole('region', { name: 'Did the queues flag the same delays?' })
+  await panel.locator('.recharts-pie-sector').first().waitFor()
+  await panel.screenshot({ path: 'dist/overlap-mobile.png', animations: 'disabled' })
+  await phone.close()
+}
+
 const server = await preview({ preview: { host: '127.0.0.1', port: 4173, strictPort: true } })
 try {
   const browser = await chromium.launch({ channel: 'chrome' })
   try {
+    await mobilePreviews(browser)
     const page = await browser.newPage({ viewport: { width: 1320, height: 824 }, deviceScaleFactor: 1.5 })
     await page.goto('http://127.0.0.1:4173/')
     await page.getByRole('table').getByRole('button').first().waitFor()
