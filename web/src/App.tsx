@@ -5,6 +5,7 @@ import {
 } from 'lucide-react'
 import { DayPicker } from './Controls'
 import { Dialog, Method } from './Dialog'
+import LoadBoundary from './LoadBoundary'
 import Planner from './Planner'
 import OrderDetails from './OrderDetails'
 import { orderPath, requestedOrder } from './orderLink'
@@ -20,7 +21,12 @@ const Playbook = lazy(() => import('./Playbook'))
 const Assistant = lazy(() => import('./Assistant'))
 const repo = 'https://github.com/CasperLukeT/DelayDesk'
 
-type Page = 'planner' | 'performance' | 'segments' | 'monitor' | 'audit' | 'budget' | 'playbook' | 'assistant'
+const titles = {
+  planner: 'Dispatch planner', performance: 'Policy performance', segments: 'Delay patterns',
+  monitor: 'Forecast monitor', audit: 'Model audit', budget: 'Budget simulator',
+  playbook: 'Dispatch playbook', assistant: 'Dispatch assistant',
+}
+type Page = keyof typeof titles
 
 function currentPage(): Page {
   if (location.hash === '#performance') return 'performance'
@@ -47,7 +53,11 @@ export default function App({ data }: { data: Replay }) {
   const [guide, setGuide] = useState(false)
   const dates = Object.keys(data.days)
   const orders = data.days[day]
+  const slots = Math.min(capacity, orders.length)
   const item = detail && orders.find(order => order.id === detail.id)
+  const title = item ? 'Order #' + item.id : titles[page]
+  useEffect(() => { document.title = 'DelayDesk · ' + title }, [title])
+
   const apiLinks = {
     planner: {
       label: plan.destination ? 'Nationwide queue as JSON' : 'Queue as JSON',
@@ -125,6 +135,7 @@ export default function App({ data }: { data: Replay }) {
   }
 
   return <>
+    <button className="skip" onClick={() => document.getElementById('workspace')?.focus()}>Skip to workspace</button>
     <header>
       <div className="shell topbar">
         <button className="brand" onClick={() => navigate('planner')}>
@@ -158,7 +169,8 @@ export default function App({ data }: { data: Replay }) {
         </div>
       </div>
     </header>
-    <main className="shell">
+    <main id="workspace" className="shell" tabIndex={-1}>
+      <span className="visually-hidden" role="status">Viewing {title}</span>
       {page === 'planner' ? <>
         <div className="page-title">
           <div>
@@ -166,11 +178,12 @@ export default function App({ data }: { data: Replay }) {
               <h1>Dispatch planner</h1>
               <span className="badge"><History size={13} />Historical replay</span>
             </div>
-            <p>Choose which orders to fast-track, then see which ones arrived late.</p>
+            <p>You can fast-track {slots} {slots === 1 ? 'order' : 'orders'}. Which rule flags more delays?</p>
           </div>
           <div className="page-actions">
             <DayPicker day={day} dates={dates} select={value => updatePlan({ day: value, destination: null })} />
-            <button className="primary" aria-pressed={revealed} onClick={() => setRevealed(!revealed)}>
+            <button className="primary" aria-expanded={revealed} aria-controls="dispatch-results"
+              onClick={() => setRevealed(!revealed)}>
               {revealed ? <EyeOff size={17} /> : <Eye size={17} />}{revealed ? 'Hide outcomes' : 'Reveal outcomes'}
             </button>
           </div>
@@ -185,13 +198,15 @@ export default function App({ data }: { data: Replay }) {
         {detail === null && <Dialog title="Order unavailable" close={closeOrder}>
           <p>This link doesn’t match an order in the replay. Close this message to explore the queue.</p>
         </Dialog>}
-      </> : <Suspense fallback={<div className="loading">Opening workspace…</div>}>
-        {page === 'assistant' ? <Assistant days={data.days} repo={repo} />
-          : page === 'playbook' ? <Playbook repo={repo} /> : page === 'budget'
-          ? <Budget days={data.days} capacity={capacity} setCapacity={setCapacity}
-              scenario={scenario} setScenario={setScenario} />
-          : <Performance data={data} capacity={capacity} policy={policy} setCapacity={setCapacity} view={page} navigate={navigate} />}
-      </Suspense>}
+      </> : <LoadBoundary key={page}>
+        <Suspense fallback={<div className="loading" role="status">Opening {titles[page].toLowerCase()}…</div>}>
+          {page === 'assistant' ? <Assistant days={data.days} repo={repo} />
+            : page === 'playbook' ? <Playbook repo={repo} /> : page === 'budget'
+            ? <Budget days={data.days} capacity={capacity} setCapacity={setCapacity}
+                scenario={scenario} setScenario={setScenario} />
+            : <Performance data={data} capacity={capacity} policy={policy} setCapacity={setCapacity} view={page} navigate={navigate} />}
+        </Suspense>
+      </LoadBoundary>}
     </main>
     <footer className="shell">
       <span>DelayDesk · Brazil, 2018</span>
@@ -202,6 +217,6 @@ export default function App({ data }: { data: Replay }) {
       <span>Data adapted from <a target="_blank" rel="noreferrer" href="https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce">Olist</a>
         {' '}· <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noreferrer">CC BY-NC-SA 4.0</a></span>
     </footer>
-    {guide && <Method metrics={data.metrics} close={() => setGuide(false)} />}
+    {guide && <Method data={data} close={() => setGuide(false)} />}
   </>
 }

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { MapPin, X } from 'lucide-react'
 import states from './brazil.json'
 import { Controls, Outcomes } from './Controls'
@@ -52,17 +52,32 @@ function DestinationComparison({ code, plan, orders, revealed, update, queues }:
 export default function Planner({ plan, update, orders, revealed, inspect, openReport }: Props) {
   const [preview, setPreview] = useState<StateCode | null>(null)
   const [route, setRoute] = useState<Order | null>(null)
+  const [reviewing, setReviewing] = useState(false)
   const { capacity, policy, day, destination } = plan
   const ranked = useMemo(() => ({ risk: rank(orders, 'risk'), deadline: rank(orders, 'deadline') }), [orders])
   const queues = useMemo(() => ({
     risk: ranked.risk.slice(0, capacity), deadline: ranked.deadline.slice(0, capacity),
   }), [ranked, capacity])
   const selected = queues[policy]
-  const other = policy === 'risk' ? 'deadline' : 'risk'
+  const missed = revealed ? ranked[policy].slice(selected.length)
+    .filter(order => order.delay > 0 && (!destination || order.to === destination)) : []
+  const inReview = reviewing && revealed && missed.length > 0
+
+  useEffect(() => { if (!revealed) setReviewing(false) }, [revealed])
+
+  function showReview(open: boolean) {
+    setReviewing(open)
+    requestAnimationFrame(() => {
+      const queue = document.getElementById('dispatch-queue')
+      queue?.focus({ preventScroll: true })
+      queue?.scrollIntoView({ block: 'start' })
+    })
+  }
 
   function change(changes: Partial<Plan>) {
     setRoute(null)
     setPreview(null)
+    setReviewing(false)
     update(changes)
   }
 
@@ -72,6 +87,10 @@ export default function Planner({ plan, update, orders, revealed, inspect, openR
   }
 
   return <>
+    <div id="dispatch-results" aria-live="polite">
+      {revealed && <Outcomes queues={queues} policy={policy} destination={destination} missed={missed.length}
+        review={() => showReview(true)} openReport={openReport} />}
+    </div>
     <div className="planner-grid">
       <RouteMap selected={selected} orders={orders} destination={destination} revealed={revealed}
         select={code => change({ destination: code })} route={route} preview={preview} highlight={previewState} />
@@ -79,11 +98,10 @@ export default function Planner({ plan, update, orders, revealed, inspect, openR
         setPolicy={rule => change({ policy: rule })} available={orders.length}
         reset={() => change({ capacity: 20, policy: 'risk', destination: null })} />
     </div>
-    {revealed && <Outcomes orders={orders} selected={selected} other={other} filtered={!!destination}
-      alternate={queues[other]} openReport={openReport} />}
     {destination && <DestinationComparison code={destination} plan={plan} orders={orders} revealed={revealed}
       update={change} queues={queues} />}
-    <Queue day={day} ranked={ranked[policy]} selected={selected} policy={policy} revealed={revealed}
+    <Queue key={inReview ? 'missed' : 'priority'} day={day} ranked={ranked[policy]} selected={selected}
+      missed={inReview ? missed : undefined} closeReview={() => showReview(false)} policy={policy} revealed={revealed}
       destination={destination} preview={preview} highlight={setRoute} inspect={inspect} />
   </>
 }

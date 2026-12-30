@@ -161,7 +161,7 @@ export function RouteMap({ orders, selected, revealed, destination, preview, rou
             return <g key={key} opacity={lit ? 1 : .12}>
               <path d={path} stroke={!chosen && focus === key ? '#ffcd8a' : 'url(#arc-' + key + ')'}
                 strokeWidth={focus === key ? 3.5 : 1.8 + Math.log2(Math.max(1, count)) * .7} />
-              {lit && active && <path d={path} className="route-flow" pathLength={100} />}
+              {lit && <path d={path} className={active ? 'route-flow' : 'route-trace'} pathLength={100} />}
             </g>
           })}
           {[...markers].map(code => {

@@ -10,9 +10,17 @@
     <meta property="og:description" content="Replay 12,171 real orders and see how a simple shipping rule compares with XGBoost." />
     <meta property="og:image" content="https://casperluket.github.io/DelayDesk/planner.png" />
     <link rel="icon" href="./src/mark.svg?inline" type="image/svg+xml" />
+    <link rel="preload" href="./node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="./node_modules/@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <main class="launch">
+        <h1 class="launch-brand"><img src="./src/mark.svg" alt="" width="42" height="42" />DelayDesk</h1>
+        <div class="launch-progress" role="status">Loading dispatch history…</div>
+        <noscript><style>.launch-progress { display: none }</style>Enable JavaScript to explore the dispatch planner.</noscript>
+      </main>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

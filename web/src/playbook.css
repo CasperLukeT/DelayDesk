@@ -17,7 +17,7 @@
 }
 .playbook-search form:focus-within { outline: 3px solid #8a81fc; outline-offset: 3px }
 .playbook-search input { width: 100%; min-width: 0; height: 48px; color: var(--ink); outline: none }
-.playbook-search input::placeholder { color: #70768d }
+.playbook-search input::placeholder { color: var(--muted) }
 .playbook-search form button { padding: 7px }
 .suggested-searches { position: relative; display: flex; flex-wrap: wrap; gap: 8px; width: 66% }
 .suggested-searches button {
@@ -50,7 +50,7 @@
   border-radius: 0; padding: 14px 14px 14px 20px; min-height: 58px; white-space: normal;
   gap: 11px; font-weight: 570; line-height: 1.45; color: #33364d; border-bottom: 1px solid var(--line);
 }
-.note-list button span { font-size: 11px; color: #737991; font-weight: 600 }
+.note-list button span { font-size: 11px; color: var(--muted); font-weight: 600 }
 .note-list button svg { color: #8a90a8 }
 .note-list button:hover { background: #fafaff }
 .note-list button:focus-visible { outline-offset: -3px }

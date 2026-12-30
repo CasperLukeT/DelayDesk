@@ -69,6 +69,12 @@ try {
   assert.equal(await first.innerText(), '#' + alternative.orders[0].id)
   const { late, flagged } = alternative.outcomes
   await page.getByText(`Your queue caught ${flagged} of ${late} late deliveries.`).waitFor()
+  const outcomes = page.getByRole('region', { name: 'Dispatch outcomes' })
+  assert.equal(await outcomes.locator('.slots-deadline .flagged').count(), flagged)
+  await outcomes.getByRole('button', { name: `Review ${late - flagged} missed` }).click()
+  const missed = page.getByRole('region', { name: 'Missed delays' })
+  await missed.getByRole('heading', { name: `Missed delays ${late - flagged}` }).waitFor()
+  await missed.getByRole('button', { name: 'Back to queue' }).click()
 
   await page.getByRole('button', { name: 'Compare all dates' }).click()
   const totals = await getResult(page.getByRole('link', { name: 'Comparison as JSON' }))

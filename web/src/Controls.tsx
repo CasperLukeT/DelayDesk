@@ -1,6 +1,6 @@
-import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight, Clock3, Gauge, RotateCcw, SlidersHorizontal } from 'lucide-react'
+import { ArrowDown, CalendarDays, ChevronDown, ChevronLeft, ChevronRight, Clock3, Gauge, RotateCcw, SlidersHorizontal } from 'lucide-react'
 import type { CSSProperties } from 'react'
-import { dateLabel, late, type Order, type Policy, policies } from './domain'
+import { dateLabel, type Order, type Policy, policies, type StateCode } from './domain'
 
 export function DayPicker({ dates, day, select, label = 'Approval date' }: {
   dates: string[], day: string, select: (day: string) => void, label?: string
@@ -66,18 +66,39 @@ export function Controls({ capacity, setCapacity, policy, setPolicy, available, 
   </section>
 }
 
-export function Outcomes({ orders, selected, alternate, other, openReport, filtered }: {
-  orders: Order[], selected: Order[], alternate: Order[], other: Policy, openReport: () => void, filtered: boolean
+export function Outcomes({ queues, policy, destination, missed, review, openReport }: {
+  queues: Record<Policy, Order[]>, policy: Policy, destination: StateCode | null,
+  missed: number, review: () => void, openReport: () => void
 }) {
-  const captured = late(selected)
-  const actual = late(orders)
-  const diff = captured - late(alternate)
-  return <section className="outcomes" role="status">
-    <div><h2>{filtered && 'Brazil · '}{actual === 0 ? 'All deliveries arrived on time.' :
-      `Your queue caught ${captured} of ${actual} late deliveries.`}</h2>
-      <p>{policies[other]} would have caught {late(alternate)} with the same capacity.
-        {diff !== 0 && ` Your queue found ${Math.abs(diff)} ${diff > 0 ? 'more' : 'fewer'}.`}</p>
+  const flagged = (o: Order) => o.delay > 0 && (!destination || o.to === destination)
+  const captured = queues[policy].filter(flagged).length
+  const actual = captured + missed
+  return <section className="outcomes" aria-label="Dispatch outcomes">
+    <div>
+      <h2>{destination && destination + ' · '}{actual === 0 ? 'All deliveries arrived on time.'
+        : actual === 1 ? `Your queue ${captured ? 'caught' : 'missed'} the only late delivery.`
+        : `Your queue caught ${captured} of ${actual} late deliveries.`}</h2>
+      <p>Slots run from first pick to last. Tall bars show late arrivals{destination && ' in ' + destination}.</p>
     </div>
-    <button onClick={openReport}>Compare all dates <ChevronRight size={16} /></button>
+    <div className="rank-comparison">
+      {(['risk', 'deadline'] as const).map(rule => {
+        const slots = queues[rule].map(flagged)
+        const ranks = slots.flatMap((hit, i) => hit ? [i + 1] : [])
+        return <div key={rule} className={'slots-' + rule} aria-current={policy === rule}>
+          <span>{policies[rule]}</span>
+          <div className="slot-marks" role="img" aria-label={ranks.length
+            ? 'Late deliveries at ranks ' + ranks.join(', ') : 'No late deliveries flagged'}>
+            {slots.map((hit, i) => <i key={i} className={hit ? 'flagged' : undefined} />)}
+          </div>
+          <strong>{ranks.length}</strong>
+        </div>
+      })}
+    </div>
+    <div className="outcome-actions">
+      {missed > 0 && <button className="secondary" onClick={review} aria-controls="dispatch-queue">
+        Review {missed} missed <ArrowDown size={15} />
+      </button>}
+      <button onClick={openReport}>Compare all dates <ChevronRight size={15} /></button>
+    </div>
   </section>
 }

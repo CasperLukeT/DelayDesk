@@ -45,6 +45,14 @@ try {
     await page.evaluate(() => window.scrollTo(0, 0))
     await page.screenshot({ path: 'dist/routes.png', animations: 'disabled', fullPage: true })
 
+    await page.getByRole('button', { name: 'Review 24 missed' }).click()
+    const missed = page.getByRole('region', { name: 'Missed delays' })
+    await missed.getByRole('heading', { name: 'Missed delays 24' }).waitFor()
+    assert.ok((await missed.locator('td.position').allTextContents()).every(rank => Number(rank) > 20))
+    assert.equal(await missed.locator('.status.late').count(), 8)
+    await missed.getByRole('button', { name: 'Back to queue' }).click()
+    assert.deepEqual(await page.locator('td.position').allTextContents(), ['14', '16'])
+
     await page.getByRole('button', { name: 'Compare all dates' }).click()
     const trend = page.getByRole('region', { name: 'Late orders flagged' })
     await trend.getByRole('button', { name: 'Daily', exact: true }).click()

@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
-import { ArrowRight, Check, ChevronLeft, ChevronRight, Download, Search, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Check, ChevronLeft, ChevronRight, Download, Search, X } from 'lucide-react'
 import states from './brazil.json'
-import { dateLabel, exportQueue, money, percent, type Order, type Policy, type StateCode } from './domain'
+import { dateLabel, exportQueue, money, percent, policies, type Order, type Policy, type StateCode } from './domain'
 
 type QueueProps = {
   day: string
   ranked: Order[]
   selected: Order[]
+  missed?: Order[]
+  closeReview: () => void
   revealed: boolean
   policy: Policy
   inspect: (id: string) => void
@@ -32,13 +34,16 @@ function matchesQuery(o: Order, term: string) {
   return [o.id, o.seller, o.category, states[o.from].name, states[o.to].name].some(field => fold(field).includes(term))
 }
 
-export default function Queue({ ranked, selected, day, revealed, policy, inspect, destination, preview, highlight }: QueueProps) {
+export default function Queue({
+  ranked, selected, day, revealed, policy, inspect, destination, preview, highlight, missed, closeReview,
+}: QueueProps) {
   const [query, setQuery] = useState('')
   const [showAll, setShowAll] = useState(false)
   const [page, setPage] = useState(0)
   const table = useRef<HTMLTableElement>(null)
+  const search = useRef<HTMLInputElement>(null)
   const filter = fold(query.trim().replace(/^#/, ''))
-  const rows = showAll ? ranked : selected
+  const rows = missed ?? (showAll ? ranked : selected)
   const matches = rows.filter(o => (!destination || o.to === destination) && matchesQuery(o, filter))
   const pages = Math.ceil(matches.length / PAGE_SIZE)
   const current = Math.min(page, Math.max(pages - 1, 0))
@@ -60,18 +65,30 @@ export default function Queue({ ranked, selected, day, revealed, policy, inspect
     requestAnimationFrame(() => table.current?.querySelectorAll('button')[next % PAGE_SIZE]?.focus())
   }
 
-  return <section className="panel queue dispatch-queue" aria-label="Dispatch queue">
+  function clearSearch() {
+    setQuery('')
+    setPage(0)
+    search.current?.focus()
+  }
+
+  return <section id="dispatch-queue" tabIndex={-1} className="panel queue dispatch-queue"
+    aria-label={missed ? 'Missed delays' : 'Dispatch queue'}>
     <div className="panel-header">
-      <h2>{showAll ? 'All orders' : 'Priority queue'} <span className="count" aria-live="polite">{matches.length}</span></h2>
+      <div>
+        <h2>{missed ? 'Missed delays' : showAll ? 'All orders' : 'Priority queue'} <span className="count" aria-live="polite">{matches.length}</span></h2>
+        {missed && <p className="review-context">{dateLabel(day)} · {policies[policy]} · Outside the top {selected.length}
+          {destination && ' · To ' + destination}</p>}
+      </div>
       <div className="queue-tools">
-        <label className="check"><input type="checkbox" checked={!showAll}
-          onChange={event => { setShowAll(!event.target.checked); setPage(0) }} />
-          <span><Check size={12} /></span>Selected only</label>
-        <label className="search"><Search size={16} />
-          <input type="search" placeholder="Search…" aria-label="Search orders, sellers, states or categories"
+        {missed ? <button className="back-to-queue" onClick={closeReview}><ArrowLeft size={15} />Back to queue</button>
+          : <label className="check"><input type="checkbox" checked={!showAll}
+            onChange={event => { setShowAll(!event.target.checked); setPage(0) }} />
+            <span><Check size={12} /></span>Selected only</label>}
+        <div className="search"><Search size={16} />
+          <input ref={search} type="search" placeholder="Search…" aria-label="Search orders, sellers, states or categories"
             value={query} onChange={event => { setQuery(event.target.value); setPage(0) }} />
-          {query && <button aria-label="Clear search" onClick={() => { setQuery(''); setPage(0) }}><X size={14} /></button>}
-        </label>
+          {query && <button aria-label="Clear search" onClick={clearSearch}><X size={14} /></button>}
+        </div>
         <button className="secondary export" aria-label="Export filtered queue to CSV" disabled={!matches.length}
           title="Download matching orders" onClick={() => exportQueue(matches, day, revealed, positions, policy, selected.length)}>
           <Download size={16} /><span>Export</span>
@@ -88,7 +105,7 @@ export default function Queue({ ranked, selected, day, revealed, policy, inspect
             aria-sort={policy === 'deadline' ? 'ascending' : undefined}>Promised by{policy === 'deadline' && ' ↑'}</th>
           <th className={policy === 'risk' ? 'sorted' : ''}
             aria-sort={policy === 'risk' ? 'descending' : undefined}>Delay risk{policy === 'risk' && ' ↓'}</th>
-          {revealed && <th>Outcome</th>}<th aria-label="Details" />
+          {revealed && <th>Outcome</th>}<th className="chevron"><span className="visually-hidden">Details</span></th>
         </tr></thead>
         <tbody className={revealed ? 'revealed' : undefined} onPointerLeave={event => {
           const row = event.currentTarget.querySelector<HTMLTableRowElement>('tr:focus-within')
@@ -99,7 +116,8 @@ export default function Queue({ ranked, selected, day, revealed, policy, inspect
             return <tr key={item.id} onClick={() => inspect(item.id)} className={preview === item.to ? 'inbound' : undefined}
               onPointerMove={event => { if (event.pointerType !== 'touch') highlight(item) }}>
               <td className="position">{position}</td>
-              <td className="order-cell"><button className="order-link" aria-label={'Order details ' + item.id}
+              <td className="order-cell"><button className="order-link" title="Open the order and see how it ranked"
+                aria-label={'Order details ' + item.id}
                 onFocus={() => highlight(item)} onBlur={() => highlight(null)}
                 onKeyDown={event => navigate(event, index + start)}>
                 {showAll && position <= selected.length && <Check size={14} aria-label="Selected" />}#{item.id}
@@ -122,7 +140,7 @@ export default function Queue({ ranked, selected, day, revealed, policy, inspect
       </table>
     </div>
     {!matches.length ? <div className="empty">
-      {filter ? <>No matching orders. <button onClick={() => { setQuery(''); setPage(0) }}>Clear search</button></>
+      {filter ? <>No matching orders. <button onClick={clearSearch}>Clear search</button></>
         : <>No selected orders for this destination. <button onClick={() => { setShowAll(true); setPage(0) }}>
           Show all orders{destination && ' to ' + destination}
         </button></>}

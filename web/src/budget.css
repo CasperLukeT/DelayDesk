@@ -30,7 +30,7 @@
 .invalid-scenario { color: #8e431d; margin-bottom: 15px }
 .assumptions { display: flex; flex-direction: column; gap: 16px; padding: 24px 26px 20px }
 .assumptions h2 svg, .value-queue h2 svg { color: var(--primary) }
-.assumptions .capacity input { margin-top: 13px; margin-bottom: 8px }
+.assumptions .capacity input { margin: 2px 0 0 }
 .budget-amounts { display: grid; gap: 11px; padding-block: 14px; border-block: 1px solid var(--line) }
 .budget-field, .budget-field span { display: flex; align-items: center; justify-content: space-between; gap: 8px }
 .budget-field span {
