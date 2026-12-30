@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import LoadBoundary from './LoadBoundary'
 import './styles.css'
 import Story from './Story'
+import { requestedLimit, type LimitProps } from './MorningLimit'
 
 const Workspace = lazy(async () => {
   const url = import.meta.env.MODE === 'service' ? '/api/v1/replay' : './replay.json'
@@ -13,7 +14,7 @@ const Workspace = lazy(async () => {
       return response.json()
     }),
   ])
-  return { default: () => <App data={data} /> }
+  return { default: (options: LimitProps) => <App data={data} {...options} /> }
 })
 
 const atHome = () => ['', '#start', '#summary', '#round/risk', '#round/deadline', '#example', '#method', '#checks']
@@ -21,14 +22,19 @@ const atHome = () => ['', '#start', '#summary', '#round/risk', '#round/deadline'
 
 function Site() {
   const [home, setHome] = useState(atHome)
+  const [limit, choose] = useState(() => requestedLimit() ?? 20)
   useEffect(() => {
-    const sync = () => setHome(atHome())
+    const sync = () => {
+      setHome(atHome())
+      const requested = requestedLimit()
+      if (requested) choose(requested)
+    }
     window.addEventListener('hashchange', sync)
     return () => window.removeEventListener('hashchange', sync)
   }, [])
-  return home ? <Story /> :
-    <Suspense fallback={<main className="loading" role="status">Opening the dispatch study…</main>}>
-      <Workspace />
+  return home ? <Story limit={limit} choose={choose} /> :
+    <Suspense fallback={<main className="loading" role="status">Opening results…</main>}>
+      <Workspace limit={limit} choose={choose} />
     </Suspense>
 }
 

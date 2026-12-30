@@ -1,23 +1,19 @@
-import { useEffect, useState } from 'react'
-import { ArrowDown, ArrowRight, ArrowUpRight, Clock3, Github, MapPin, PackageCheck, PackageSearch, Truck } from 'lucide-react'
+import { useEffect } from 'react'
+import { ArrowDown, ArrowRight, ArrowUpRight, ChartNoAxesCombined, Clock3, Github, MapPin, PackageCheck, PackageSearch, Truck } from 'lucide-react'
 import { dateLabel, format } from './domain'
 import CheckList from './CheckList'
+import { MorningLimit, report, reportPath, type Comparison, type LimitProps } from './MorningLimit'
 import mark from './mark.svg'
 import sunset from './sunset.svg'
 import './story.css'
 
-type Counts = { checked: number, late: number, threeDays: number, unknown: number, exampleDay?: string }
-type Results = { deadline: Counts, pickup: Counts, model: Counts }
-type Comparison = Results & { wider: Results }
-
-declare const __MORNING_REPORT__: {
-  orders: number, eligible: number, late: number, days: number, limits: Record<string, Comparison>
-  example: { id: string, approved: string, due: string, arrived: string, delay: number }
-}
-const report = __MORNING_REPORT__
 const repo = 'https://github.com/CasperLukeT/DelayDesk'
 
-function ComparisonSlip({ current, limit, choose }: { current: Comparison, limit: number, choose: (n: number) => void }) {
+function ReportLink({ limit }: { limit: number }) {
+  return <a className="story-action" href={reportPath(limit)}>View full report &amp; analysis <ArrowRight /></a>
+}
+
+function ComparisonSlip({ current, limit, choose }: LimitProps & { current: Comparison }) {
   const gap = current.model.late - current.deadline.late
   return <section className="slip" aria-label="Morning results">
     <div aria-live="polite" aria-atomic="true">
@@ -34,13 +30,7 @@ function ComparisonSlip({ current, limit, choose }: { current: Comparison, limit
           </div>)}
       </div>
     </div>
-    <div className="slip-controls">
-      <span>Checks per day</span>
-      <div role="group" aria-label="Daily check limit">
-        {Object.keys(report.limits).map(key =>
-          <button key={key} aria-pressed={limit === +key} onClick={() => choose(+key)}>{key}</button>)}
-      </div>
-    </div>
+    <MorningLimit limit={limit} choose={choose} />
   </section>
 }
 
@@ -90,8 +80,7 @@ function Method({ current }: { current: Comparison }) {
   </section>
 }
 
-export default function Story() {
-  const [limit, setLimit] = useState(20)
+export default function Story({ limit, choose }: LimitProps) {
   const current = report.limits[limit]
   useEffect(() => {
     document.title = 'DelayDesk · Spot delivery delays early'
@@ -114,9 +103,12 @@ export default function Story() {
           <h1 id="story-title">Spot delivery <span>delays early.</span></h1>
           <p>A support team can check <b>{limit} orders a day</b>. DelayDesk uses courier updates to find the ones
             most likely to arrive late.</p>
-          <a className="story-action" href="#example">See one real order <ArrowDown /></a>
         </div>
-        <ComparisonSlip current={current} limit={limit} choose={setLimit} />
+        <ComparisonSlip current={current} limit={limit} choose={choose} />
+        <div className="story-actions">
+          <ReportLink limit={limit} />
+          <a className="example-link" href="#example">See one real order <ArrowDown /></a>
+        </div>
       </main>
       <img className="story-sunset" src={sunset} alt="" fetchPriority="high" />
     </div>
@@ -124,10 +116,12 @@ export default function Story() {
       <Example current={current} />
       <CheckList key={limit} limit={limit} initialDay={current.model.exampleDay!} />
       <Method current={current} />
-      <aside className="study-link">
-        <h2>What if you only know the order details?</h2>
-        <p>Our first study chose orders for express shipping at checkout, before any courier updates.</p>
-        <a href="#planner" onClick={() => window.scrollTo(0, 0)}>Explore the original study <ArrowRight /></a>
+      <aside className="study-link" aria-labelledby="study-title">
+        <ChartNoAxesCombined aria-hidden="true" size={32} />
+        <h2 id="study-title">Explore the full analysis</h2>
+        <p>Compare the three methods, see where delays clustered and try the shipping budget simulator.</p>
+        <ReportLink limit={limit} />
+        <a className="planner-shortcut" href="#planner" onClick={() => window.scrollTo(0, 0)}>Open dispatch planner <ArrowRight /></a>
       </aside>
     </div>
     <footer className="story-footer">

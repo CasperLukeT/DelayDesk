@@ -4,12 +4,12 @@
 
 With 20 checks a day, DelayDesk flagged **378 of 599 late deliveries** before the promised day. Checking the nearest deadlines first flagged **296**. That’s **82 more warnings** for the same amount of work.
 
-[**See the results**](https://casperluket.github.io/DelayDesk/) · [Follow one parcel](https://casperluket.github.io/DelayDesk/#example) · [Check the numbers](pipeline/mornings.md) · [Run locally](#run-locally)
+[**Live demo**](https://casperluket.github.io/DelayDesk/) · [**Full report & analysis**](https://casperluket.github.io/DelayDesk/#report) · [Follow one parcel](https://casperluket.github.io/DelayDesk/#example) · [Check the numbers](pipeline/mornings.md) · [Run locally](#run-locally)
 
 <a href="https://casperluket.github.io/DelayDesk/">
   <picture>
-    <source media="(max-width: 600px)" srcset="https://casperluket.github.io/DelayDesk/start-mobile.png?v=5">
-    <img src="https://casperluket.github.io/DelayDesk/start.png?v=5" alt="DelayDesk spotted 378 late orders, compared with 296 by due date. Change the daily limit to see when the result reverses.">
+    <source media="(max-width: 600px)" srcset="https://casperluket.github.io/DelayDesk/start-mobile.png?v=6">
+    <img src="https://casperluket.github.io/DelayDesk/start.png?v=6" alt="DelayDesk spotted 378 late orders, compared with 296 by due date. Change the daily limit or open the full report.">
   </picture>
 </a>
 

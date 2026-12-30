@@ -14,7 +14,7 @@
 }
 .story-header, .story-main, .story-footer { width: min(1130px, 88%); margin: 0 auto }
 .story-header, .story-footer, .story-logo, .story-source, .story-place, .story-action, .story-footer > a,
-.study-link a, .story-method .method-link {
+.planner-shortcut, .example-link, .story-method .method-link {
   display: flex; align-items: center; gap: 9px;
 }
 .story-header {
@@ -27,8 +27,14 @@
 .story-header a:hover, .story-footer a:hover { color: var(--sun) }
 .story-main {
   display: grid; align-items: center; align-self: center; grid-template-columns: minmax(0,1.12fr) minmax(0,1fr);
-  min-height: 0; gap: 5%; padding: 20px 0 25px;
+  min-height: 0; column-gap: 5%; padding: 20px 0 25px;
 }
+.story-intro { align-self: end }
+.story-main .slip { grid-row: 1 / 3; grid-column: 2 }
+.story-actions { display: flex; align-items: center; gap: 22px; align-self: start; margin-top: clamp(20px, 3.6svh, 37px) }
+.example-link { font-weight: 580; font-size: 15px; padding-block: 10px; gap: 6px }
+.example-link svg { width: 16px; height: 16px }
+.story .example-link:hover { color: var(--sun) }
 .story-place {
   text-transform: uppercase; color: #e6d8ff; font-weight: 650; letter-spacing: .14em; font-size: 12px;
 }
@@ -50,7 +56,7 @@
 }
 .story-intro p b { color: white; font-weight: 720; white-space: nowrap }
 .story .story-action {
-  margin-top: clamp(20px, 3.6svh, 37px); width: fit-content; gap: 16px;
+  width: fit-content; gap: 16px; justify-content: center;
   padding: 15px 20px; font: 800 16px/1.3 Manrope, sans-serif;
   border-radius: 13px; color: var(--on-light); background: var(--sun);
   box-shadow: inset 0 2px #ffffff57, 0 4px #c17531, 0 9px 16px #0f081d33;
@@ -140,10 +146,18 @@
 .story-method p + details { margin-top: 22px }
 .story-method h3 { font-size: 22px; line-height: 1.3; margin-top: 27px; letter-spacing: -.025em }
 .story-method details { padding-block: 14px; border-bottom: 1px solid var(--hairline) }
-.study-link { margin: 54px 0 72px; border-left: 3px solid var(--lavender); padding-left: 22px }
-.study-link h2 { font-size: 23px }
-.study-link a, .story-method .method-link { width: fit-content; margin-top: 18px; color: var(--sun); font-weight: 620; font-size: 16px }
-.study-link a:hover, .story-method .method-link:hover { text-decoration: underline }
+.study-link {
+  margin: 42px 0 65px; padding: 34px 28px 29px; text-align: center;
+  background: radial-gradient(ellipse at 50% 120%, #663757, transparent 75%), linear-gradient(130deg, #332646, #211933);
+  border: 1px solid #866490; border-radius: 24px;
+}
+.study-link > svg { color: var(--sun); margin: 0 auto 13px }
+.study-link h2 { font-size: clamp(24px, 2.4vw, 32px) }
+.study-link p { max-width: 490px; margin: 11px auto 22px }
+.study-link .story-action { margin-inline: auto }
+.study-link .planner-shortcut { width: fit-content; margin: 21px auto 0; font-size: 14px; color: var(--paper); font-weight: 560 }
+.story-method .method-link { width: fit-content; margin-top: 18px; color: var(--sun); font-weight: 620; font-size: 16px }
+.planner-shortcut:hover, .story-method .method-link:hover { text-decoration: underline }
 .story-footer { border-top: 1px solid var(--hairline); justify-content: space-between; font-size: 13px; color: var(--muted) }
 .story-footer span a { text-decoration: underline }
 .study-caption { display: flex; align-items: baseline; gap: 17px; margin: 17px 0 -7px; color: var(--muted); font-size: 13px }
@@ -155,7 +169,8 @@
   .story h1 { font-size: clamp(54px, 5vw, 68px); margin-block: 10px 7px }
   .story-intro p { font-size: 18px }
   .story-header { padding-block: 18px }
-  .story .story-action { margin-top: 20px; padding: 13px 18px }
+  .story-actions { margin-top: 20px }
+  .story .story-action { padding: 13px 18px }
   .comparison-bars { margin-block: 16px 21px; gap: 14px }
   .slip { padding-top: 20px }
   .slip-controls { padding-block: 15px 18px }
@@ -164,17 +179,20 @@
   .story-header, .story-main { width: 92% }
   .story-main { gap: 3.5%; grid-template-columns: 1fr 1fr }
   .slip-controls { font-size: 14px }
+  .story-actions { gap: 13px }
+  .story .story-action { font-size: 15px; padding-inline: 16px; gap: 10px }
+  .example-link { font-size: 14px }
 }
 @media (max-width: 920px) {
   .story-screen { grid-template-rows: auto 1fr clamp(171px, 24svh, 228px); min-height: 0 }
   .story-header { padding-block: 18px; gap: 18px; font-size: 14px }
   .story-main { display: flex; flex-direction: column; padding: 22px 0 0; gap: 25px }
-  .story-intro { text-align: center }
+  .story-intro { text-align: center; align-self: center }
   .story-place { justify-content: center; font-size: 11px }
   .story h1 { margin: 13px auto 14px; font-size: clamp(40px, 8.5vw, 56px) }
   .story h1 span { margin: auto }
   .story-intro p { margin: auto; text-wrap: balance; max-width: 540px }
-  .story .story-action { display: none }
+  .story-actions { align-self: center; margin: 0 }
   .slip { width: min(490px, 100%); --inset: 25px }
   .slip-controls button { width: clamp(36px, 8.5vw, 45px) }
   .story-sunset { width: max(890px, 116svh); max-width: 1100px }
@@ -186,6 +204,10 @@
   .story-source { padding: 8px }
   .story-source svg:last-child, .story-source span { display: none }
   .story-main { padding-top: 12px; width: 90%; gap: 21px }
+  .story-actions { width: min(100%, 370px) }
+  .story-actions .story-action { width: 100%; padding-block: 14px }
+  .story .example-link { display: none }
+  .study-link { padding: 24px 16px; margin: 34px 0 44px }
   .story h1 { font-size: clamp(40px, 10.8vw, 55px); margin-block: 12px 8px }
   .story-intro p { font-size: 16px; line-height: 1.48 }
   .slip { --inset: 17px; padding-top: 17px; border-radius: 20px }
@@ -224,9 +246,18 @@
   .slip-controls span { max-width: 65px }
   .story-place { font-size: 10px }
 }
+@media (max-width: 600px) and (max-height: 715px) {
+  .story-header { padding-block: 11px }
+  .story-main { gap: 14px; padding-top: 5px }
+  .story h1 { font-size: 37px; margin-block: 7px }
+  .story-intro p { font-size: 15px }
+  .slip { padding-top: 13px }
+  .comparison-bars { margin-block: 12px; gap: 10px }
+  .story-actions .story-action { padding-block: 11px }
+}
 @media (prefers-reduced-motion: no-preference) {
   .morning-bar i { transition: width .32s ease-out }
-  .story-action:hover svg { transform: translateY(2px) }
+  .story-action:hover svg { transform: translateX(3px) }
 }
 @media (forced-colors: active) {
   .story h1 span, .delivery-example h2 span { color: CanvasText }

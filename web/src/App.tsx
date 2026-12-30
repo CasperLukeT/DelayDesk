@@ -4,6 +4,8 @@ import {
   MessageSquareText, RotateCcw, Wallet,
 } from 'lucide-react'
 import { DayPicker } from './Controls'
+import { reportPath, type LimitProps } from './MorningLimit'
+import FullReport from './FullReport'
 import { Dialog, Method } from './Dialog'
 import LoadBoundary from './LoadBoundary'
 import PageIntro from './PageIntro'
@@ -23,6 +25,7 @@ const Assistant = lazy(() => import('./Assistant'))
 const repo = 'https://github.com/CasperLukeT/DelayDesk'
 
 const titles = {
+  report: 'Full report & analysis',
   planner: 'Dispatch planner', performance: 'Delivery results', segments: 'Delay patterns',
   monitor: 'Forecast monitor', audit: 'Model audit', budget: 'Budget simulator',
   playbook: 'Dispatch playbook', assistant: 'Dispatch assistant',
@@ -30,6 +33,7 @@ const titles = {
 type Page = keyof typeof titles
 
 function currentPage(): Page {
+  if (location.hash.split('/')[0] === '#report') return 'report'
   if (location.hash === '#performance' || location.hash === '#performance/overlap') return 'performance'
   if (location.hash.split('/')[0] === '#segments') return 'segments'
   if (location.hash.split('/')[0] === '#monitor') return 'monitor'
@@ -40,7 +44,7 @@ function currentPage(): Page {
   return 'planner'
 }
 
-export default function App({ data }: { data: Replay }) {
+export default function App({ data, limit, choose }: { data: Replay } & LimitProps) {
   const [detail, setDetail] = useState(() => requestedOrder(data))
   const [initialBudget] = useState(() => requestedBudget(data.days))
   const [plan, setPlan] = useState<Plan>(() => requestedPlan(data.days) ?? {
@@ -60,6 +64,7 @@ export default function App({ data }: { data: Replay }) {
   useEffect(() => { document.title = 'DelayDesk · ' + title }, [title])
 
   const apiLinks = {
+    report: { label: 'Morning results as JSON', url: '/api/v1/mornings' },
     planner: {
       label: plan.destination ? 'Nationwide queue as JSON' : 'Queue as JSON',
       url: `/api/v1/queue/${day}?policy=${policy}&capacity=${capacity}&reveal=${revealed}`,
@@ -159,7 +164,10 @@ export default function App({ data }: { data: Replay }) {
           </button>
         </nav>
         <div className="links">
-          <button onClick={() => setGuide(true)} aria-label="How it works">
+          <button onClick={() => {
+            if (page === 'report') location.hash = 'method'
+            else setGuide(true)
+          }} aria-label="How it works">
             <CircleHelp size={17} /><span>How it works</span>
           </button>
           <a href={repo} target="_blank" rel="noreferrer" aria-label="Source code on GitHub">
@@ -171,10 +179,12 @@ export default function App({ data }: { data: Replay }) {
     <main id="workspace" className="shell" tabIndex={-1}>
       <span className="visually-hidden" role="status">Viewing {title}</span>
       <div className="study-caption">
-        <a href="#start">← Morning checks</a>
-        <span>Original study · At order approval, before courier updates</span>
+        {page === 'report' ? <a href="#start">← Back to overview</a> : <>
+          <a href={reportPath(limit)}>← Full report &amp; analysis</a>
+          <span>Original study · At order approval, before courier updates</span>
+        </>}
       </div>
-      {page === 'planner' ? <>
+      {page === 'report' ? <FullReport limit={limit} choose={choose} /> : page === 'planner' ? <>
         <PageIntro title="Dispatch planner" lead={<>
           <strong>{slots} express {slots === 1 ? 'spot' : 'spots'}</strong> for {orders.length} {orders.length === 1 ? 'order' : 'orders'}.
           {revealed ? ' Switch rules to compare your picks.' : ' Choose a rule, then reveal the results.'}

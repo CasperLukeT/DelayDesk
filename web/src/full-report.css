@@ -1,0 +1,55 @@
+.report-actions {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px 23px;
+}
+.report-actions .slip-controls { padding: 0; border-top: 0; margin: 0; gap: 15px }
+.report-actions .slip-controls > div { box-shadow: 0 0 0 1px var(--border) }
+.report-actions .plain { font-size: 13px; color: var(--lavender) }
+.full-report {
+  display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  align-items: start; gap: 22px;
+}
+.full-report .panel { padding: clamp(20px, 2.2vw, 30px) }
+.full-report h2 { font-size: clamp(19px, 1.7vw, 23px); letter-spacing: -.035em; display: block }
+.full-report p { margin: 8px 0 20px; font-size: 15px; line-height: 1.55; color: var(--copy); text-wrap: pretty }
+.timing-key, .timing-key span, .notice-row > div, .full-report a { display: flex; align-items: center }
+.timing-key { gap: 18px; font-size: 13px; color: var(--copy); flex-wrap: wrap }
+.timing-key span { gap: 7px }
+.timing-key span::before { content: ''; width: 10px; height: 10px; border-radius: 3px }
+.timing-key span:first-child::before, .notice-track i:first-child { background: var(--mint) }
+.timing-key span:last-child::before, .notice-track i:last-child { background: var(--lavender) }
+.notice-row { margin-top: 15px; font-size: 15px; font-variant-numeric: tabular-nums }
+.notice-row > div:first-child { justify-content: space-between; gap: 6px; font-weight: 720; letter-spacing: -.015em }
+.notice-row span { white-space: nowrap; font-size: 17px }
+.notice-row small { font-size: 13px; color: var(--muted); font-weight: 450 }
+.notice-track { margin: 5px 0 3px; height: 12px; border-radius: 5px; background: var(--night); overflow: hidden }
+.notice-track i { height: 100% }
+.full-report .report-finding { font-size: 14px; padding: 14px 17px; margin: 18px 0 12px; background: var(--raised); border-radius: 12px }
+.report-finding strong { color: var(--sun) }
+.full-report a { gap: 10px; text-decoration: none; font-weight: 600 }
+.morning-comparison a { color: var(--sun); width: fit-content; min-height: 36px }
+.morning-comparison a:hover { text-decoration: underline }
+.report-tools a svg:last-child { margin-left: auto }
+.report-tools a:not(.primary) { padding: 17px 0; color: var(--copy); border-bottom: 1px solid var(--border) }
+.report-tools a:not(.primary) svg { color: var(--lavender) }
+.report-tools a:last-child { padding-bottom: 6px; border: 0 }
+.report-tools a:not(.primary):hover { color: var(--sun) }
+.report-tools .primary { height: 46px; margin-bottom: 10px }
+@media (max-width: 860px) {
+  .full-report { grid-template-columns: 1fr; gap: 15px }
+  .report-actions { max-width: 70% }
+}
+@media (max-width: 600px) {
+  .full-report .panel { padding: 18px 15px }
+  .full-report p, .notice-row { font-size: 14px }
+  .timing-key { gap: 11px }
+  .timing-key, .notice-row small { font-size: 12px }
+  .notice-row span { font-size: 15px }
+  .report-actions { max-width: 100%; gap: 8px 13px }
+  .report-actions .slip-controls { gap: 9px }
+  .notice-row small { display: inline-block; line-height: 1.45 }
+  .report-tools .primary { padding-inline: 12px }
+}
+@media (forced-colors: active) {
+  .timing-key span::before, .notice-track { border: 1px solid CanvasText }
+  .timing-key span::before, .notice-track i { forced-color-adjust: none }
+}
