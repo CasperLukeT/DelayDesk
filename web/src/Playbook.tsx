@@ -5,11 +5,12 @@ import {
 import { loadPlaybook, reportFor, type Index, type Note } from './playbookSearch'
 import { useNoteSearch } from './useNoteSearch'
 import { savedAnswers, type Example, type Topic } from './assistantData'
+import PageIntro from './PageIntro'
 import CopyLink from './CopyLink'
 import './playbook.css'
 
 type Props = { repo: string }
-const suggestions = ['What changed in August?', 'São Paulo', 'Break-even', 'Model inputs']
+const suggestions = ['What changed in August?', 'São Paulo', 'Shipping costs', 'What did the model know?']
 const questions = ['Did the model stay ahead in the second month?', 'Do cancellations count?', 'Break-even']
 const citation = () => location.hash.split('/')[1]?.toUpperCase() ?? ''
 const path = (id: string) => '#playbook' + (id ? '/' + id : '')
@@ -23,7 +24,10 @@ function Reader({ note, repo, topic }: Props & { note: Note, topic?: Topic }) {
     </div>
     <h2 id="note-title">{note.title}</h2>
     <p>{note.text}</p>
-    <p>{note.detail}</p>
+    <details className="note-detail">
+      <summary>More context</summary>
+      <p>{note.detail}</p>
+    </details>
     <div className="note-action">
       <ClipboardList size={18} />
       <div><strong>Next step</strong><p>{note.action}</p></div>
@@ -33,7 +37,7 @@ function Reader({ note, repo, topic }: Props & { note: Note, topic?: Topic }) {
         Open {report.name} <ArrowRight size={16} />
       </button>
       {topic && <a href={'#assistant/' + topic} onClick={() => window.scrollTo(0, 0)}>
-        <MessageSquareText size={15} />Saved answer
+        <MessageSquareText size={15} />See the answer with data
       </a>}
       <a href={repo + '/blob/main/' + note.source} target="_blank" rel="noreferrer">
         {note.sourceLabel} <ArrowUpRight size={15} />
@@ -76,6 +80,12 @@ function Handbook({ index, ...props }: Props & { index: Index }) {
     }
   }, [selected])
 
+  useEffect(() => {
+    if (citation() && window.matchMedia('(max-width: 860px)').matches) {
+      reader.current?.scrollIntoView({ block: 'start' })
+    }
+  }, [])
+
   function show(id: string) {
     setSelected(id)
     if (location.hash !== path(id)) window.history.replaceState(null, '', path(id))
@@ -91,31 +101,30 @@ function Handbook({ index, ...props }: Props & { index: Index }) {
   function read(id: string) {
     show(id)
     if (window.matchMedia('(max-width: 860px)').matches) {
+      reader.current?.focus({ preventScroll: true })
       requestAnimationFrame(() => reader.current?.scrollIntoView({ block: 'start' }))
     }
   }
 
   return <>
-    <section className="network playbook-search" aria-labelledby="playbook-title">
-      <img src="./handbook.svg" width="340" height="210" alt="" />
-      <div className="title-line">
-        <h1 id="playbook-title">Dispatch playbook</h1>
-        <a href={props.repo + '/tree/main/playbook'} target="_blank" rel="noreferrer">
-          <BookOpen size={15} />{index.notes.length} notes<ArrowUpRight size={14} />
-        </a>
-      </div>
+    <PageIntro title="Dispatch playbook" className="playbook-search"
+      lead="Choose a question or search the notes. Each answer suggests a next step.">
       <form role="search" onSubmit={event => { event.preventDefault(); if (active && !search.busy) read(active.id) }}>
         <Search size={20} />
-        <input ref={input} aria-label="Search the playbook" placeholder="Search by question, topic or note ID…"
+        <input ref={input} aria-label="Search the playbook" placeholder="Search for a topic, like late deliveries…"
           maxLength={240} value={query} onChange={event => filter(event.target.value, kind)}
           onKeyDown={event => { if (event.key === 'Escape') filter('') }} />
         {query && <button type="button" aria-label="Clear search" onClick={() => { filter(''); input.current?.focus() }}>
           <X size={17} />
         </button>}
+        {query.trim() && active && <button className="read-match" type="submit"
+          disabled={search.busy} aria-label="Read this note"><ArrowRight size={17} /></button>}
       </form>
       <div className="suggested-searches">
         {(search.enabled ? questions : suggestions).map(text =>
-          <button key={text} onClick={() => filter(text)}>{text}</button>)}
+          <button key={text} aria-pressed={query === text} onClick={() => filter(text === query ? '' : text)}>
+            {text}
+          </button>)}
       </div>
       {search.available && <div className="semantic-mode">
         <button role="switch" aria-checked={search.enabled} onClick={() => {
@@ -124,7 +133,7 @@ function Handbook({ index, ...props }: Props & { index: Index }) {
         }}><i />Search by meaning</button>
         <span role="status">{search.status}</span>
       </div>}
-    </section>
+    </PageIntro>
     <div className="playbook-layout">
       <section className="panel note-browser" aria-label="Playbook notes">
         <div className="panel-header">
@@ -143,10 +152,11 @@ function Handbook({ index, ...props }: Props & { index: Index }) {
             <span>{note.id}</span>{note.title}<ChevronRight size={16} />
           </button>)}
         </div>
-        <p>{search.enabled ? 'Results combine keywords and meaning.' : 'Keyword search runs in your browser.'}
-          {' '}Select a note to see its source.</p>
+        <a className="all-notes" href={props.repo + '/tree/main/playbook'} target="_blank" rel="noreferrer">
+          <BookOpen size={15} />All {index.notes.length} notes on GitHub<ArrowUpRight size={14} />
+        </a>
       </section>
-      <div className="reader-wrap" ref={reader}>
+      <div className="reader-wrap" tabIndex={-1} ref={reader}>
         {active ? <Reader key={active.id} note={active} topic={example?.key} {...props} /> :
           <section className="panel note-empty" role="status">
             <Search size={28} />

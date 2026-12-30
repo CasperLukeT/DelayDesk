@@ -1,11 +1,12 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import {
-  ArrowUpRight, BookOpen, ChartNoAxesCombined, CircleHelp, Eye, EyeOff, Github, History, LayoutDashboard,
-  MessageSquareText, Wallet,
+  ArrowUpRight, BookOpen, ChartNoAxesCombined, CircleHelp, Eye, EyeOff, Github, LayoutDashboard,
+  MessageSquareText, RotateCcw, Wallet,
 } from 'lucide-react'
 import { DayPicker } from './Controls'
 import { Dialog, Method } from './Dialog'
 import LoadBoundary from './LoadBoundary'
+import PageIntro from './PageIntro'
 import Planner from './Planner'
 import OrderDetails from './OrderDetails'
 import { orderPath, requestedOrder } from './orderLink'
@@ -179,14 +180,10 @@ export default function App({ data }: { data: Replay }) {
     <main id="workspace" className="shell" tabIndex={-1}>
       <span className="visually-hidden" role="status">Viewing {title}</span>
       {page === 'planner' ? <>
-        <div className="page-title">
-          <div>
-            <div className="title-line">
-              <h1>Dispatch planner</h1>
-              <span className="badge"><History size={13} />Real orders · 2018</span>
-            </div>
-            <p>Choose how to fill {slots} express {slots === 1 ? 'spot' : 'spots'}. Then see which orders arrived late.</p>
-          </div>
+        <PageIntro title="Dispatch planner" lead={<>
+          <strong>{slots} express {slots === 1 ? 'spot' : 'spots'}</strong> for {orders.length} {orders.length === 1 ? 'order' : 'orders'}.
+          {revealed ? ' Switch rules to compare your picks.' : ' Choose a rule, then reveal the results.'}
+        </>}>
           <div className="page-actions">
             <DayPicker day={day} dates={dates} select={value => updatePlan({ day: value, destination: null })} />
             <button className="primary" aria-expanded={revealed} aria-controls="dispatch-results"
@@ -194,7 +191,7 @@ export default function App({ data }: { data: Replay }) {
               {revealed ? <EyeOff size={17} /> : <Eye size={17} />}{revealed ? 'Hide outcomes' : 'Reveal outcomes'}
             </button>
           </div>
-        </div>
+        </PageIntro>
         {requestedPlan(data.days) === null && <p className="plan-warning" role="alert">
           This link has an unavailable date, rule or destination. <button onClick={() => updatePlan({ destination: null })}>Clear link</button>
         </p>}
@@ -216,7 +213,7 @@ export default function App({ data }: { data: Replay }) {
       </LoadBoundary>}
     </main>
     <footer className="shell">
-      <span>DelayDesk · Brazil, 2018</span>
+      <a className="restart" href="#start"><RotateCcw size={15} />Replay the first day</a>
       {import.meta.env.MODE === 'service' && <span>
         <a href="/docs" target="_blank" rel="noreferrer">API docs</a>
         {' · '}<a href={apiLinks[page].url} target="_blank" rel="noreferrer">{apiLinks[page].label}</a>

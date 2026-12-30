@@ -2,7 +2,7 @@
 
 [Start on 7 August](https://casperluket.github.io/DelayDesk/#monitor/2018-08-07/SP) and press **Play**. The first alert appears three mornings later. On 10 August, São Paulo had missed **89** deadlines in the previous week against **56.5** expected. Other states missed 37 fewer than forecast. Looking only at Brazil would have hidden the problem.
 
-[![The morning check for 10 August shows a growing gap in São Paulo and a small national difference](https://casperluket.github.io/DelayDesk/monitor.png)](https://casperluket.github.io/DelayDesk/#monitor/2018-08-10/SP)
+[![The morning check for 10 August shows a growing gap in São Paulo and a small national difference](https://casperluket.github.io/DelayDesk/monitor.png?v=4)](https://casperluket.github.io/DelayDesk/#monitor/2018-08-10/SP)
 
 ## What changed?
 

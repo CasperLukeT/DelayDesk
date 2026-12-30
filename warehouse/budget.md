@@ -21,7 +21,7 @@ The model expected 163.4 delays among those 919 orders. Only 71 arrived late. Th
 <details>
 <summary>Compare the break-even points in the simulator</summary>
 
-[![Estimated net benefit for three queues as the share of delays prevented changes](https://casperluket.github.io/DelayDesk/budget.png)](https://casperluket.github.io/DelayDesk/#budget)
+[![Estimated net benefit for three queues as the share of delays prevented changes](https://casperluket.github.io/DelayDesk/budget.png?v=4)](https://casperluket.github.io/DelayDesk/#budget)
 
 </details>
 
@@ -29,7 +29,7 @@ The model expected 163.4 delays among those 919 orders. Only 71 arrived late. Th
 
 Consider a different compensation policy. Alongside the R$ 80 fixed loss, each delay now costs an extra 20% of merchandise value. [Try this scenario](https://casperluket.github.io/DelayDesk/#budget?share=20) and open **#FB719725** in the expected value queue for 1 August.
 
-[![Expected value calculation and risk breakdown for the first order on 1 August](https://casperluket.github.io/DelayDesk/value.png)](https://casperluket.github.io/DelayDesk/#budget?share=20)
+[![Expected value calculation and risk breakdown for the first order on 1 August](https://casperluket.github.io/DelayDesk/value.png?v=4)](https://casperluket.github.io/DelayDesk/#budget?share=20)
 
 The order was worth R$ 2,338.08. Its 14.2157% delay risk ranked 17th, but the larger potential loss put it first by expected value.
 

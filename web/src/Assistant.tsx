@@ -7,6 +7,7 @@ import {
 import { ask, nextTopics, reasons, savedAnswers, topics, type Answer, type Example, type Topic } from './assistantData'
 import type { Replay } from './domain'
 import { reportFor } from './playbookSearch'
+import PageIntro from './PageIntro'
 import AnswerChart from './AnswerChart'
 import CopyLink from './CopyLink'
 import './assistant.css'
@@ -64,7 +65,7 @@ function Evidence({ answer, repo }: { answer: Answer, repo: string }) {
       const report = reportFor(note)
       return <section key={note.id} aria-label={'Evidence from ' + note.id}>
         <div className="evidence-heading">
-          <strong><FileSearch size={17} />Source passage</strong>
+          <strong><FileSearch size={17} />Where this came from</strong>
           <a href={'#playbook/' + note.id} onClick={toTop}><b>{note.id}</b>{note.title}<ArrowRight size={15} /></a>
         </div>
         {[...sections].map(section => <blockquote key={section}>{note[section]}</blockquote>)}
@@ -167,15 +168,13 @@ function Workspace({ examples, live, ...props }: Props & { examples: Example[], 
   }
 
   return <>
-    <div className="page-title assistant-title">
-      <div>
-        <h1>Dispatch assistant</h1>
-        <p>{live ? 'Ask about the deliveries or try a saved question.' : 'Pick a question to see the answer and check the evidence.'}</p>
-      </div>
+    <PageIntro title="Dispatch assistant" className="assistant-title" lead={live
+      ? 'Ask about the deliveries or try a saved question.'
+      : 'Pick a question to see the answer and check the numbers behind it.'}>
       <a className="secondary" href={props.repo + '/blob/main/playbook/answers.md'} target="_blank" rel="noreferrer">
-        <Server size={16} />{live ? 'How answers work' : 'Set up live answers'}<ArrowUpRight size={15} />
+        <Server size={16} />{live ? 'How answers work' : 'How to ask your own question'}<ArrowUpRight size={15} />
       </a>
-    </div>
+    </PageIntro>
     {live && <form className="panel ask-form" onSubmit={event => { event.preventDefault(); submit(input.trim()) }}>
       <label htmlFor="question">Ask your local model</label>
       <textarea id="question" rows={1} maxLength={240} enterKeyHint="send" placeholder="Ask about delivery delays…"

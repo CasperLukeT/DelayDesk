@@ -17,7 +17,7 @@ export function Dialog({ title, children, close, className, actions }: {
   }}>
     <article>
       <div className="panel-header">
-        <h2>{title}</h2>
+        <h2 tabIndex={-1}>{title}</h2>
         {actions}
         <button aria-label="Close dialog" onClick={close}><X size={20} /></button>
       </div>
@@ -31,10 +31,10 @@ export function Method({ data, close }: { data: Replay, close: () => void }) {
   const example = plannerPath({ day, capacity: 20, policy: 'deadline', destination: 'SP' })
   return <Dialog title="How the replay works" close={close} className="guide">
     <ol>
-      <li><h3>Set your daily limit</h3>
-        <p>Choose how many orders to fast-track. Rank them by delay risk or by the earliest promised date.</p></li>
-      <li><h3>Inspect the queue</h3>
-        <p>Pick a state on the map to filter the list. Open an order to see what drove its score and where each rule ranked it.</p></li>
+      <li><h3>Choose who goes first</h3>
+        <p>Set the number of express spots. Pick orders due soonest or those most likely to arrive late.</p></li>
+      <li><h3>Follow a delivery</h3>
+        <p>Pick a state on the map. Open an order to see how each rule ranked it and why.</p></li>
       <li><h3>Reveal outcomes</h3>
         <p>See which late deliveries each rule flagged. Review the ones you missed or compare all {Object.keys(data.days).length} days.</p></li>
     </ol>

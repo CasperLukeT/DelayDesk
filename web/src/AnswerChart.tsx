@@ -29,7 +29,7 @@ function comparison(key: Topic, days: Replay['days']): Chart | null {
     return {
       title: 'Late deliveries flagged over the full replay',
       rows: [
-        { label: policies.deadline, values: [deadline], tone: 'mint' },
+        { label: policies.deadline, values: [deadline], tone: 'accent' },
         { label: policies.risk, values: [risk] },
         { label: 'Random, expected', values: [random], tone: 'slate' },
       ],
@@ -41,7 +41,7 @@ function comparison(key: Topic, days: Replay['days']): Chart | null {
     return {
       title: 'Late deliveries to São Paulo state by origin',
       rows: [
-        { label: 'São Paulo', values: [local], tone: 'mint' },
+        { label: 'São Paulo', values: [local], tone: 'accent' },
         { label: 'All other states', values: [delays.length - local] },
       ],
     }
@@ -50,7 +50,7 @@ function comparison(key: Topic, days: Replay['days']): Chart | null {
     title: 'Late rate for seller 664C29A9', unit: 'percent',
     rows: months.map(({ label, prefix }) => {
       const orders = Object.values(month(prefix)).flat().filter(order => order.seller === '664C29A9')
-      return { label, values: [late(orders) / orders.length], tone: 'mint' }
+      return { label, values: [late(orders) / orders.length], tone: 'accent' }
     }),
   }
   if (key === 'forecast') return {
@@ -64,7 +64,7 @@ function comparison(key: Topic, days: Replay['days']): Chart | null {
     title: 'Delays to prevent at R$ 4 per upgrade and R$ 80 per delay', unit: 'percent',
     rows: baselineQueues(days, slots).map(queue => ({
       label: rules[queue.policy], values: [queue.breakEven],
-      tone: queue.policy === 'deadline' ? 'mint' : 'lilac',
+      tone: queue.policy === 'deadline' ? 'accent' : 'lilac',
     })),
   }
   return null
@@ -82,7 +82,7 @@ export default function AnswerChart({ topic, days }: { topic: Topic, days: Repla
     </figcaption>
     {rows.map(({ label, values, tone }) => <div className="bar-row" key={label}>
       <span>{label}</span>
-      <div>{values.map((value, i) => <div className={'answer-bar ' + (tone ?? (i ? 'mint' : 'lilac'))} key={i}>
+      <div>{values.map((value, i) => <div className={'answer-bar ' + (tone ?? (i ? 'accent' : 'lilac'))} key={i}>
         <div><i style={{ width: percent(value / peak) }} /></div>
         {legend && <span className="bar-key">{legend[i]} </span>}
         <b>{unit === 'percent' ? percent(value) : Number(value.toFixed(1))}</b>

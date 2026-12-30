@@ -76,6 +76,7 @@ export default function Queue({
     <div className="panel-header">
       <div>
         <h2>{missed ? 'Missed delays' : showAll ? 'All orders' : 'Priority queue'} <span className="count" aria-live="polite">{matches.length}</span></h2>
+        {!missed && <p className="review-context">Open an order to compare its two ranks.</p>}
         {missed && <p className="review-context">{dateLabel(day)} · {policies[policy]} · Outside the top {selected.length}
           {destination && ' · To ' + destination}</p>}
       </div>

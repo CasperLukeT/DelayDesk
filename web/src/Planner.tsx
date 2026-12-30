@@ -87,9 +87,9 @@ export default function Planner({ plan, update, orders, revealed, inspect, openR
         review={() => showReview(true)} openReport={openReport} />}
     </div>
     <div className="planner-grid">
+      <Controls plan={plan} available={orders.length} update={change} />
       <RouteMap selected={selected} orders={orders} destination={destination} revealed={revealed}
         select={code => change({ destination: code })} route={route} preview={preview} highlight={previewState} />
-      <Controls plan={plan} available={orders.length} update={change} />
     </div>
     {destination && <DestinationComparison code={destination} plan={plan} orders={orders} revealed={revealed}
       update={change} queues={queues} />}

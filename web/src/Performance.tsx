@@ -2,6 +2,7 @@ import { lazy, useMemo, useState } from 'react'
 import { CartesianGrid, Line, LineChart, ReferenceDot, ReferenceLine, ResponsiveContainer, XAxis, YAxis } from 'recharts'
 import { Activity, ArrowRight, BarChart3, ChartNoAxesCombined, Layers, ScanSearch } from 'lucide-react'
 import { compare, format, percent, type Policy, type Replay } from './domain'
+import PageIntro from './PageIntro'
 import { Capacity, DayPicker } from './Controls'
 import { Coverage } from './Coverage'
 import { PolicyOverlap } from './PolicyOverlap'
@@ -13,9 +14,9 @@ const Monitor = lazy(() => import('./Monitor'))
 const Audit = lazy(() => import('./Audit'))
 
 const series = [
-  { key: 'deadline', name: 'Earliest deadline', color: '#097969' },
-  { key: 'risk', name: 'Delay risk', color: '#6046e9' },
-  { key: 'random', name: 'Random, expected', color: '#7d8aa4' },
+  { key: 'deadline', name: 'Earliest deadline', color: 'var(--deadline)' },
+  { key: 'risk', name: 'Delay risk', color: 'var(--risk)' },
+  { key: 'random', name: 'Random, expected', color: '#a298b9' },
 ] as const
 
 type PolicyProps = { data: Replay, policy: Policy, capacity: number, setCapacity: (n: number) => void }
@@ -30,13 +31,12 @@ export default function Performance({ view, navigate, ...props }: PolicyProps & 
 }) {
   const { days, metrics } = props.data
   return <>
-    <div className="page-title">
-      <div>
-        <h1>{titles[view]}</h1>
-        {view === 'monitor' ? <p>Morning replay · Only deliveries recorded before the day began.</p>
-          : view === 'audit' ? <p>2018 dispatch replay · Compare queues and check forecast accuracy.</p>
-          : <p>1 July – 26 August 2018 · {Object.keys(days).length} active days · {format(metrics.orders)} orders</p>}
-      </div>
+    <PageIntro title={titles[view]} lead={
+      view === 'monitor' ? 'Step through each morning to see when delays first climbed above the forecast.'
+        : view === 'audit' ? 'Which approach spotted the most delays with the same daily limit?'
+        : view === 'segments' ? 'Compare delays in July and August by place, product or seller.'
+        : <>Which rule spotted more delays? Compare <strong>{format(metrics.orders)} orders</strong> over {Object.keys(days).length} days.</>
+    }>
       <div className="segments report-tabs" role="group" aria-label="Performance view">
         <button aria-pressed={view === 'performance'} onClick={() => navigate('performance')}>
           <ChartNoAxesCombined size={17} />Compare
@@ -51,7 +51,7 @@ export default function Performance({ view, navigate, ...props }: PolicyProps & 
           <ScanSearch size={16} />Model audit
         </button>
       </div>
-    </div>
+    </PageIntro>
     {view === 'monitor' ? <Monitor days={days} />
       : view === 'performance' ? <PolicyReport {...props} />
       : view === 'segments' ? <Segments data={props.data} /> : <Audit {...props} />}
@@ -99,15 +99,15 @@ function PolicyTrend({ report, capacity, policy }: Pick<PolicyProps, 'capacity' 
       <div aria-hidden="true">
         <ResponsiveContainer width="100%" height={208}>
           <LineChart data={points} margin={{ left: 0, right: 12, top: 10, bottom: 0 }} accessibilityLayer={false}>
-            <CartesianGrid vertical={false} stroke="#ececf5" />
-            <XAxis dataKey="day" tickLine={false} axisLine={false} minTickGap={23} tickMargin={12} />
-            <YAxis width={32} tickLine={false} axisLine={false} allowDecimals={false} />
+            <CartesianGrid vertical={false} stroke="var(--border)" />
+            <XAxis dataKey="day" tickLine={false} axisLine={false} stroke="var(--muted)" minTickGap={23} tickMargin={12} />
+            <YAxis width={32} tickLine={false} axisLine={false} stroke="var(--muted)" allowDecimals={false} />
             <ReferenceLine x={point.day} stroke="#8e94ad" strokeDasharray="3 3" />
             {series.map(({ key, name, color }) =>
               <Line key={key} type="linear" dataKey={key} name={name} stroke={color} dot={false}
                 strokeDasharray={key === 'random' ? '4 4' : undefined} isAnimationActive={false} strokeWidth={2.5} />)}
             {series.map(({ key, color }) =>
-              <ReferenceDot key={key} x={point.day} y={point[key]} r={5} stroke="white" fill={color} strokeWidth={2} />)}
+              <ReferenceDot key={key} x={point.day} y={point[key]} r={5} stroke="var(--panel)" fill={color} strokeWidth={2} />)}
           </LineChart>
         </ResponsiveContainer>
       </div>

@@ -37,6 +37,7 @@ try {
   const score = record.factors.reduce((total, input) => total + input.logOdds, record.baseLogOdds)
   assert.ok(Math.abs(1 / (1 + Math.exp(-score)) - record.risk) <= 1e-6)
   const dialog = page.getByRole('dialog')
+  await dialog.getByRole('button', { name: 'See the numbers' }).click()
   await dialog.getByRole('button', { name: 'Show all 12 inputs' }).click()
   assert.equal(await dialog.locator('.factor-row').count(), record.factors.length)
   await page.setViewportSize({ width: 320, height: 780 })

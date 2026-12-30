@@ -49,7 +49,7 @@ export function Controls({ plan, available, update }: {
   const path = plannerPath(plan)
   return <section className="panel settings">
     <div className="panel-header">
-      <h2><SlidersHorizontal size={18} />Dispatch rules</h2>
+      <h2><SlidersHorizontal size={18} />Your picks</h2>
       <div className="plan-tools">
         <CopyLink key={path} path={path} label="Dispatch plan link" />
         <button className="plain" onClick={() => update({ capacity: 20, policy: 'risk', destination: null })}>
@@ -59,15 +59,15 @@ export function Controls({ plan, available, update }: {
     </div>
     <Capacity capacity={capacity} setCapacity={capacity => update({ capacity })} />
     <div>
-      <div className="field-name">Prioritize by</div>
+      <div className="field-name">Who gets a spot?</div>
       <div className="segments" role="group" aria-label="Priority strategy">
         {(['risk', 'deadline'] as const).map(rule =>
-          <button key={rule} aria-pressed={policy === rule} onClick={() => update({ policy: rule })}>
+          <button key={rule} className={'pick-' + rule} aria-pressed={policy === rule} onClick={() => update({ policy: rule })}>
             {rule === 'risk' ? <Gauge size={17} /> : <Clock3 size={16} />}{policies[rule]}
           </button>)}
       </div>
-      <p className="explain">{capacity > available ? `Only ${available} eligible orders on this day.` :
-        policy === 'risk' ? 'Past deliveries help predict which orders might be late.' :
+      <p className="explain">{capacity > available ? `Only ${available} orders were ready that day.` :
+        policy === 'risk' ? 'Orders most likely to arrive late go first.' :
           'Orders due soonest go first.'}</p>
     </div>
   </section>

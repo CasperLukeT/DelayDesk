@@ -74,4 +74,4 @@ python delaydesk.py warehouse --write
 
 [Segments](https://casperluket.github.io/DelayDesk/#segments) reads these aggregates and applies the selected volume threshold across the full replay. Monthly rates need 30 orders in that month. For a selected group, the app uses the order snapshot to find the origin or destination state with the most late orders among states with at least 30 orders in the group. The CSV includes all late orders in that group.
 
-[![The segment report shows the July and August late rates alongside order volume and forecast delays](https://casperluket.github.io/DelayDesk/segments.png)](https://casperluket.github.io/DelayDesk/#segments)
+[![The segment report shows the July and August late rates alongside order volume and forecast delays](https://casperluket.github.io/DelayDesk/segments.png?v=4)](https://casperluket.github.io/DelayDesk/#segments)

@@ -9,13 +9,15 @@ On 1 August, two orders competed for the same 20 dispatch slots. Both were appro
 
 The São Paulo order was due the next day. Typical transit on that route was about four days. The tight deadline raised the estimate, but the model also gave considerable weight to the relatively short trip. Its final score came close to the model baseline.
 
-[![Score breakdown for the São Paulo order](https://casperluket.github.io/DelayDesk/order.png)](https://casperluket.github.io/DelayDesk/#order/98A99076/deadline/20)
+[![Score breakdown for the São Paulo order](https://casperluket.github.io/DelayDesk/order.png?v=4)](https://casperluket.github.io/DelayDesk/#order/98A99076/deadline/20)
 
 The scores describe risk under the historical shipping process. To learn whether faster shipping actually changes arrivals, the team would need a [pilot](https://casperluket.github.io/DelayDesk/#playbook/DD-07).
 
 ## Reading the chart
 
-Open any order and select a row to see how the input was measured. The six largest contributions by absolute SHAP value appear first. **Show all 12 inputs** includes even the smallest effects.
+Open an order to see which rules would put it on the truck. The first four bars show what moved the forecast most. Longer bars mean a larger change in the model’s score. Select a row for an explanation.
+
+Choose **See the numbers** to compare the six largest contributions by absolute SHAP value. **Show all 12 inputs** includes even the smallest effects.
 
 - **Odds** shows a multiplier. A delay probability of 20% corresponds to odds of 1 to 4, or one late delivery for every four on-time deliveries. Doubling those odds gives 2 to 4, or a probability of about 33%.
 - **SHAP** shows signed contributions in log-odds. Add all 12 to the baseline, then convert the result to a probability. Purple raises the forecast and green lowers it.

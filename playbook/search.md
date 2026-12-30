@@ -4,7 +4,7 @@ A dispatcher asking “Did the model stay ahead in the second month?” needs [t
 
 Try that question in the [playbook](https://casperluket.github.io/DelayDesk/#playbook), then switch on **Search by meaning**. The first use loads MiniLM, its tokenizer and the WebAssembly runtime, about 36 MB in total. The public demo runs queries on the device. Once loaded, the open tab can search offline. If the download fails, keyword search stays available.
 
-[![The August note links the monthly comparison to the policy report and supporting figures](https://casperluket.github.io/DelayDesk/playbook.png)](https://casperluket.github.io/DelayDesk/#playbook/DD-02)
+[![The August note links the monthly comparison to the policy report and supporting figures](https://casperluket.github.io/DelayDesk/playbook.png?v=4)](https://casperluket.github.io/DelayDesk/#playbook/DD-02)
 
 ## Run the search service
 

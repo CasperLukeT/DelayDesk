@@ -2,14 +2,13 @@
 .morning-controls { display: flex; align-items: center; gap: 12px }
 .morning-controls .primary { width: 98px }
 .morning-controls .plain, .morning-controls .copy-address { width: 88px }
-.morning-controls .copy-address { font-size: 12px; background: white; padding: 6px; border-radius: 6px }
+.morning-controls .copy-address { font-size: 12px; background: var(--raised); padding: 6px; border-radius: 6px }
 .morning-controls .morning-range { display: flex; align-items: center; gap: 16px; flex: 1; margin: 0 15px }
 .morning-range input { flex: 1; margin: 0; min-width: 76px }
 .morning-range > span { white-space: nowrap; color: var(--muted); font-size: 12px; font-weight: 500 }
 
 .morning-panels { display: grid; gap: var(--gutter); grid-template-columns: minmax(0, 1.08fr) minmax(436px, 1fr) }
 .monitor-trend, .forecast-gap { padding: var(--pad); display: flex; flex-direction: column; min-width: 0 }
-.monitor-trend::before { mask-image: linear-gradient(160deg, transparent 26%, #000 94%) }
 .monitor-trend > * { position: relative }
 .monitor-region, .monitor-region label, .monitor-region > span, .monitor-rates, .monitor-rates span {
   display: flex; align-items: center; gap: 9px;
@@ -53,7 +52,7 @@
 .forecast-gap > p { font-size: 13px; margin-top: 4px }
 .forecast-gap table { margin: 12px 0 18px; text-align: right }
 .forecast-gap th, .forecast-gap td {
-  padding: 10px 6px; border: none; border-bottom: 1px solid var(--line); background: white; height: auto;
+  padding: 10px 6px; border: none; border-bottom: 1px solid var(--line); background: transparent; height: auto;
   font-size: 13px;
 }
 .forecast-gap thead th { color: var(--muted); font-size: 12px }
@@ -64,19 +63,19 @@
 .monitor tbody tr { cursor: auto }
 .gap-cell { display: flex; align-items: center; gap: 7px; justify-content: end }
 .gap-cell strong { min-width: 5.3ch; text-align: right; font-weight: 630 }
-.gap-cell > div { background: #f1f2f7; width: 74px; height: 8px; border-radius: 4px; position: relative }
+.gap-cell > div { background: var(--track); width: 74px; height: 8px; border-radius: 4px; position: relative }
 .gap-cell > div::before {
   content: ''; width: 1px; background: #bbbfd3; position: absolute; height: 14px; top: -3px; left: 50%;
 }
 .gap-cell i { display: block; position: absolute; top: 0; height: 100% }
 .above .gap-cell i { background: #ed8636; left: 50%; border-radius: 0 4px 4px 0 }
 .below .gap-cell i { background: #32ac99; right: 50%; border-radius: 4px 0 0 4px }
-.above .gap-cell strong { color: #aa4d0d }
-.below .gap-cell strong { color: #067765 }
+.above .gap-cell strong { color: var(--warning) }
+.below .gap-cell strong { color: var(--mint) }
 .gap-note { border-radius: 11px; background: var(--surface); padding: 15px 16px; font-size: 13px; line-height: 1.55 }
-.gap-note p { color: #565c72; margin-top: 4px }
-.gap-note[data-review=true] { background: #fff6ea; color: #90450c }
-.gap-note[data-review=true] p { color: #724e37 }
+.gap-note p { color: var(--copy); margin-top: 4px }
+.gap-note[data-review=true] { background: #452b37; color: var(--warning) }
+.gap-note[data-review=true] p { color: var(--copy) }
 @container (max-width: 465px) {
   .forecast-gap th, .forecast-gap td { font-size: 12px; padding-inline: 4px }
   .gap-cell > div { width: 47px }
@@ -109,9 +108,9 @@
 }
 .follow-up a:hover, .monitor-method a:hover { text-decoration: underline }
 .follow-up tr > :last-child, .follow-up tr > :nth-last-child(2) { text-align: right }
-.follow-up .due-now { color: #573cda; background: var(--soft) }
+.follow-up .due-now { color: var(--primary); background: var(--soft) }
 .monitor-method { padding: 17px var(--pad); font-size: 13px }
-.monitor-method summary { cursor: pointer; font-weight: 640; color: #303550 }
+.monitor-method summary { cursor: pointer; font-weight: 640; color: var(--ink) }
 .monitor-method p { margin-top: 12px; line-height: 1.65; max-width: 96ch }
 .monitor-method > div { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 16px }
 @media (max-width: 1140px) {

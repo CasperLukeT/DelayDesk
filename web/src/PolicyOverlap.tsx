@@ -5,7 +5,7 @@ import { downloadCsv, format, inPeriod, percent, periods, policies, type LateOrd
 import './overlap.css'
 
 const rules = ['risk', 'deadline'] as const
-const colors = { risk: '#6046e9', deadline: '#097969', both: '#e69b39', neither: '#dce0ed' }
+const colors = { risk: 'var(--risk)', deadline: 'var(--deadline)', both: 'var(--mint)', neither: '#564b70' }
 const labels = {
   risk: 'Delay risk only', both: 'Both queues', deadline: 'Earliest deadline only', neither: 'Neither queue',
 }

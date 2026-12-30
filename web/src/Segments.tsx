@@ -75,7 +75,7 @@ function FollowUp({ data, dimension, row, minimum }: {
     category: 'Check whether heavier products had enough time in transit.',
     seller: 'Check the time between approval and carrier pickup for this seller.',
   }
-  return <section className="panel follow-up" aria-label="Investigation">
+  return <section className="panel investigation" aria-label="Investigation">
     <div>
       <h2><Route size={19} />{focus
         ? `Check orders ${direction} ${groupName('destination', focus[0])}`

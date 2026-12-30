@@ -21,10 +21,10 @@
 .trend-actions > button { margin-right: auto; font-size: 12px; padding: 8px; color: var(--primary) }
 .trend-actions > button:hover { text-decoration: underline; text-underline-offset: 3px }
 .trend-actions a {
-  display: inline-flex; align-items: center; gap: 7px; color: #5437d0; text-decoration: none;
+  display: inline-flex; align-items: center; gap: 7px; color: var(--primary); text-decoration: none;
   padding: 8px 13px; font-weight: 620; font-size: 13px; background: var(--soft); border-radius: 9px;
 }
-.trend-actions a:hover { background: #e6e1ff }
+.trend-actions a:hover { background: var(--track) }
 @container (max-width: 505px) {
   .trend .legend { font-size: 11px; gap: 12px; justify-content: space-between }
   .trend .legend span { gap: 5px }

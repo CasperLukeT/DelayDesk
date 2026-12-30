@@ -1,6 +1,6 @@
-.segment-layout, .follow-up { font-variant-numeric: tabular-nums }
+.segment-layout, .investigation { font-variant-numeric: tabular-nums }
 .group-browser { overflow: hidden; min-width: 0 }
-.group-filters, .group-tools, .follow-up {
+.group-filters, .group-tools, .investigation {
   display: flex; align-items: center; justify-content: space-between; gap: 14px;
 }
 .group-filters { padding: 21px 23px 0 }
@@ -19,23 +19,22 @@
   white-space: normal; text-align: left; padding-block: 6px; justify-content: start; font-weight: 590;
 }
 .group-browser td button span {
-  flex-shrink: 0; width: 34px; padding: 4px 0; text-align: center; color: #585e77;
-  background: #f0f2f7; border-radius: 6px; font-size: 11px; font-weight: 680;
+  flex-shrink: 0; width: 34px; padding: 4px 0; text-align: center; color: var(--copy);
+  background: var(--raised); border-radius: 6px; font-size: 11px; font-weight: 680;
 }
-.group-browser .chosen { background: #f5f3ff }
+.group-browser .chosen { background: var(--soft) }
 .group-browser .chosen td:first-child { box-shadow: inset 3px 0 var(--primary) }
-.group-browser .chosen button { color: #543ad1 }
-.group-browser .chosen button span { background: var(--primary); color: white }
+.group-browser .chosen button { color: var(--primary) }
+.group-browser .chosen button span { background: var(--primary); color: var(--on-light) }
 .rate-value { display: inline-flex; gap: 8px; align-items: center; justify-content: space-between; width: 107px }
 .rate-value span, .month-rate div { display: block; border-radius: 6px; height: 6px; overflow: hidden }
-.rate-value span { background: #e7e8f4; width: 56px }
-.rate-value i, .month-rate i { display: block; height: 100%; background: #816bf0; border-radius: 6px }
+.rate-value span { background: var(--track); width: 56px }
+.rate-value i, .month-rate i { display: block; height: 100%; background: var(--lavender); border-radius: 6px }
 .profile-container { min-width: 0; scroll-margin-block: 10px }
 .segment-profile {
   display: flex; flex-direction: column; justify-content: space-between; min-height: 100%;
-  gap: 25px; padding: 28px 30px; background: radial-gradient(ellipse at 90% 20%, #3a3b75, transparent 70%), #1a1d3c;
+  gap: 25px; padding: 28px 30px;
 }
-.segment-profile::before { mask-image: linear-gradient(30deg, transparent 54%, black) }
 .segment-profile > * { position: relative }
 .segment-profile h2 { font-size: 20px; letter-spacing: -.5px }
 .segment-profile h2 svg { color: #76eed6 }
@@ -60,10 +59,10 @@
 .segment-profile dl { display: flex; justify-content: space-between; gap: 10px }
 .segment-profile dt { font-size: 12px }
 .segment-profile dd { font: 690 22px Manrope, sans-serif; margin-top: 4px }
-.follow-up { padding: 22px 26px; margin-top: 22px; gap: 32px }
-.follow-up h2 svg { color: var(--primary) }
-.follow-up p { font-size: 13px; margin-top: 6px; max-width: 800px; line-height: 1.65 }
-.follow-up button { flex-shrink: 0; height: 39px }
+.investigation { padding: 22px 26px; margin-top: 22px; gap: 32px }
+.investigation h2 svg { color: var(--primary) }
+.investigation p { font-size: 13px; margin-top: 6px; max-width: 800px; line-height: 1.65 }
+.investigation button { flex-shrink: 0; height: 39px }
 .segment-note { font-size: 12px; line-height: 1.6; margin: 14px 3px 0 }
 @media (max-width: 1140px) {
   .group-filters, .group-tools { padding-inline: 16px }
@@ -75,7 +74,7 @@
   .rate-value { width: 87px }
   .rate-value span { width: 37px }
   .segment-profile { padding: 24px 20px }
-  .follow-up { padding: 20px; margin-top: 16px }
+  .investigation { padding: 20px; margin-top: 16px }
 }
 @media (max-width: 940px) {
   .segment-layout { grid-template-columns: minmax(0, 1fr) }
@@ -88,7 +87,7 @@
   .segment-profile { display: flex; gap: 18px; padding: 20px }
   .month-chart { border-block: 1px solid #ffffff24; padding-block: 17px }
   .segment-profile dl { align-self: stretch }
-  .follow-up { flex-direction: column; align-items: start; gap: 12px; padding: 16px }
+  .investigation { flex-direction: column; align-items: start; gap: 12px; padding: 16px }
   .group-filters { padding-top: 15px }
   .group-filters .segments button { font-size: 12px }
   .group-browser :is(td, th) { padding-inline: 5px }

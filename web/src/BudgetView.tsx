@@ -3,6 +3,7 @@ import { ChartSpline, Download, History, RotateCcw, SlidersHorizontal, TrendingU
 import {
   CartesianGrid, Line, LineChart, ReferenceDot, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from 'recharts'
+import PageIntro from './PageIntro'
 import { Capacity, Slider } from './Controls'
 import CopyLink from './CopyLink'
 import { format, money, percent, periods, type Period, type Replay } from './domain'
@@ -14,7 +15,7 @@ import { budgetPath, requestedBudget } from './budgetLink'
 import ValueQueue from './ValueQueue'
 import './budget.css'
 
-const colors = { deadline: '#6cf2d5', risk: '#c4aeff', value: '#ffc577' }
+const colors = { deadline: 'var(--deadline)', risk: 'var(--risk)', value: 'var(--mint)' }
 const compact = new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 })
 const netLabel = (cents: number) => (cents < 0 ? '−' : cents > 0 ? '+' : '') + money(Math.abs(cents) / 100, 2)
 
@@ -167,11 +168,9 @@ export default function BudgetView({ days, capacity, setCapacity, scenario, setS
   }
 
   return <>
-    <div className="page-title">
-      <div>
-        <h1>Budget simulator</h1>
-        <p>Would faster shipping pay for itself across {dates.length} dispatch days?</p>
-      </div>
+    <PageIntro title="Budget simulator" lead={<>
+      Would faster shipping pay for itself? Try different costs across <strong>{dates.length} days</strong>.
+    </>}>
       <div className="segments budget-basis" role="group" aria-label="Estimate based on">
         <button aria-pressed={basis === 'recorded'} onClick={() => update({ basis: 'recorded' })}>
           <History size={16} />Recorded delays
@@ -180,7 +179,7 @@ export default function BudgetView({ days, capacity, setCapacity, scenario, setS
           <ChartSpline size={16} />Model forecast
         </button>
       </div>
-    </div>
+    </PageIntro>
     {requestedBudget(days) === null && <p className="invalid-scenario" role="alert">
       This link contains an invalid setting. Showing the default scenario.
     </p>}

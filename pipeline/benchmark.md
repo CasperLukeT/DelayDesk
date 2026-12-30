@@ -14,7 +14,7 @@ Each column below counts selected orders that arrived after their promised date.
 
 The deadline rule flagged a delay in **10.6%** of its slots (113 / 1,069, precision). It caught **18.9%** of all late deliveries (113 / 599, recall). The [interactive report](https://casperluket.github.io/DelayDesk/#audit) and CSV cover daily limits from 1 to 50. Counts are pooled across days. Random selection would catch 47.1 delays on average at the 20-order limit, summing each day’s late rate times its filled slots.
 
-[![Model audit comparing the queues at 20 slots, the range for tied deadlines and the observed late rate by risk band](https://casperluket.github.io/DelayDesk/audit.png)](https://casperluket.github.io/DelayDesk/#audit)
+[![Model audit comparing the queues at 20 slots, the range for tied deadlines and the observed late rate by risk band](https://casperluket.github.io/DelayDesk/audit.png?v=4)](https://casperluket.github.io/DelayDesk/#audit)
 
 ## What was known at the time?
 

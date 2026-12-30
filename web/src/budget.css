@@ -1,17 +1,15 @@
-.budget-basis { width: min(358px, 100%); background: #e9ebf4; margin: 0 }
+.budget-basis { width: min(358px, 100%); background: var(--surface); margin: 0 }
 .net-chart {
   display: flex; flex-direction: column; min-width: 0; gap: 22px; padding: 26px 28px 20px;
-  background: radial-gradient(ellipse at 86% 32%, #383770 0, transparent 64%), #1a1d3c;
 }
-.net-chart::before { mask-image: linear-gradient(14deg, transparent 59%, black) }
 .net-chart > * { position: relative }
 .net-chart p, .net-values small { color: #c1c5e1; font-size: 12px }
 .budget-period {
-  display: flex; padding: 3px; border: 1px solid #ffffff1f; background: #10133161; border-radius: 9px;
+  display: flex; padding: 3px; border: 1px solid #ffffff1f; background: var(--surface); border-radius: 9px;
 }
 .budget-period button { height: 28px; padding: 0 11px; color: #c8cce6; font-size: 12px; border-radius: 6px }
 .budget-period button:not(:disabled):hover { color: white; background: #ffffff10 }
-.budget-period button[aria-pressed=true]:not(:disabled) { color: white; background: #504c82 }
+.budget-period button[aria-pressed=true]:not(:disabled) { color: white; background: var(--soft) }
 .net-chart h2 svg { color: #77f6d2 }
 .net-chart p { text-align: center; margin: -11px 0 0 48px }
 .net-values { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px }
@@ -27,14 +25,14 @@
   display: grid; place-items: center; flex: 1; text-align: center; padding: 24px; text-wrap: balance;
 }
 .no-curve { border-top: 1px solid #ffffff26; color: #dddff6 }
-.invalid-scenario { color: #8e431d; margin-bottom: 15px }
+.invalid-scenario { color: var(--warning); margin-bottom: 15px }
 .assumptions { display: flex; flex-direction: column; gap: 16px; padding: 24px 26px 20px }
 .assumptions h2 svg, .value-queue h2 svg { color: var(--primary) }
 .assumptions .capacity input { margin: 2px 0 0 }
 .budget-amounts { display: grid; gap: 11px; padding-block: 14px; border-block: 1px solid var(--line) }
 .budget-field, .budget-field span { display: flex; align-items: center; justify-content: space-between; gap: 8px }
 .budget-field span {
-  border-radius: 8px; border: 1px solid #dfe1ea; padding: 7px 10px;
+  border-radius: 8px; border: 1px solid var(--border); padding: 7px 10px;
   font-size: 12px; font-weight: 500; color: var(--muted);
 }
 .budget-field span:focus-within { border-color: var(--primary); box-shadow: 0 0 0 2px var(--soft) }
@@ -42,25 +40,25 @@
   min-width: 0; width: 79px; text-align: right; font-size: 14px; font-weight: 610; color: var(--ink);
   outline: none; font-variant-numeric: tabular-nums;
 }
-.budget-field span:has([aria-invalid=true]) { border-color: #b43e30; background: #fff6f5 }
+.budget-field span:has([aria-invalid=true]) { border-color: var(--warning); background: #4a2a33 }
 .assumptions p { font-size: 13px; text-align: center; background: var(--surface); padding: 10px; border-radius: 9px }
 .assumptions p strong { color: var(--ink) }
 .budget-report .panel-header, .value-queue > .panel-header { padding-block: 15px }
 .budget-tools { display: flex; align-items: center; gap: 18px }
 .budget-tools .copy-address { width: 120px; padding: 7px; background: var(--surface); border-radius: 6px }
 .policy-key { display: inline-block; margin-right: 9px }
-.key-deadline { background: #159e8d }
-.key-risk { background: #8661f4 }
-.key-value { background: #eca441 }
+.key-deadline { background: var(--deadline) }
+.key-risk { background: var(--risk) }
+.key-value { background: var(--mint) }
 .budget-report :is(th, td) { text-align: right }
 .budget-report :is(th, td):first-child { text-align: left; font-weight: 610 }
 .budget-report td:last-child, .value-queue td:nth-last-child(2) { font-weight: 670 }
-.budget-report .active { background: #f5f3ff; color: #5238c9; font-weight: 610 }
+.budget-report .active { background: var(--soft); color: var(--primary); font-weight: 610 }
 .budget-report tbody tr { cursor: auto }
 .budget-report td, .value-queue td { height: 48px }
 .cost-note, .value-intro { font-size: 13px; line-height: 1.65; text-wrap: pretty }
 .cost-note { padding: 16px 24px 18px }
-.cost-note strong { display: block; color: #353a56; font-weight: 610; margin-bottom: 4px }
+.cost-note strong { display: block; color: var(--ink); font-weight: 610; margin-bottom: 4px }
 .value-intro { margin: -5px 24px 16px; max-width: 88ch }
 .value-strip {
   display: flex; flex-wrap: wrap; align-items: center; gap: 14px 36px;
@@ -68,13 +66,13 @@
 }
 .value-strip span { display: block; font-size: 12px; color: var(--muted); margin-bottom: 2px }
 .value-strip b { font: 750 17px Manrope, sans-serif; letter-spacing: -.35px }
-.value-strip button { margin-left: auto; color: #5340c4 }
+.value-strip button { margin-left: auto; color: var(--primary) }
 .value-queue th:nth-child(n+3), .value-queue td:nth-child(n+3) { text-align: right }
 .value-queue td:first-child { color: var(--muted) }
 .mobile-rank { display: none }
 .value-queue td .status { gap: 4px }
-.value-queue .held { color: #50576f; background: #edf0f7 }
-.value-queue .order-link { color: #5843c7 }
+.value-queue .held { color: var(--copy); background: var(--raised) }
+.value-queue .order-link { color: var(--primary) }
 .value-queue .order-link:hover { text-decoration: underline }
 .value-summary .order-score strong { font-size: 32px; letter-spacing: -1px; overflow-wrap: anywhere }
 .value-summary dl { display: grid; gap: 8px }

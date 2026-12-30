@@ -1,9 +1,5 @@
 .story {
-  --night: #110e1d;
-  --sun: #ffd269;
-  --peach: #ffa881;
-  --lavender: #c4b5ff;
-  color: #fffaf7; background: var(--night);
+  color: var(--ink); background: var(--night);
   font-family: Inter, sans-serif;
 }
 .story a { color: inherit; text-decoration: none }
@@ -46,7 +42,7 @@
 .story h1 span, .story h2 span { white-space: nowrap }
 @supports (background-clip: text) {
   .story h1, .story h2 span {
-    background: linear-gradient(99deg, #ff598c, #ff885b 35%, #ffc04a 64%, #fff199 84%, #fff9eb);
+    background: var(--dawn);
     background-clip: text; color: transparent;
   }
 }

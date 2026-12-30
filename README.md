@@ -34,8 +34,8 @@ In São Paulo, the deadline rule’s lead grew from 13 delays to 66. In the rest
 
 <a href="https://casperluket.github.io/DelayDesk/#performance/overlap">
   <picture>
-    <source media="(max-width: 600px)" srcset="https://casperluket.github.io/DelayDesk/overlap-mobile.png">
-    <img src="https://casperluket.github.io/DelayDesk/overlap.png" alt="Explore 599 late deliveries. Both rules flagged 9, risk alone flagged 67, deadline alone flagged 104 and both missed 419.">
+    <source media="(max-width: 600px)" srcset="https://casperluket.github.io/DelayDesk/overlap-mobile.png?v=4">
+    <img src="https://casperluket.github.io/DelayDesk/overlap.png?v=4" alt="Explore 599 late deliveries. Both rules flagged 9, risk alone flagged 67, deadline alone flagged 104 and both missed 419.">
   </picture>
 </a>
 

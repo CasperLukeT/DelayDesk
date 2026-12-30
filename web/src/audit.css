@@ -23,8 +23,8 @@
 .audit-bar span { flex: 1; background: #ffffff19; border-radius: 6px; height: 9px }
 .audit-bar i { display: block; border-radius: inherit; background: var(--tone); height: 100% }
 .audit-bar b { width: 45px; font-weight: 670; font-size: 15px; color: var(--tone) }
-.rule-deadline { --tone: #74f2d4 }
-.rule-planner { --tone: #c5b0ff }
+.rule-deadline { --tone: var(--deadline) }
+.rule-planner { --tone: var(--risk) }
 .rule-refit { --tone: #a4bbff }
 .rule-logistic { --tone: #85dfff }
 .rule-random { --tone: #b6bbd9 }
@@ -33,7 +33,7 @@
 .tie-range { border-top: 1px solid var(--line); padding-top: 18px }
 .tie-range h3 { font-size: 15px }
 .tie-range p { margin-top: 5px }
-.tie-range strong { color: #533ccd; white-space: nowrap }
+.tie-range strong { color: var(--primary); white-space: nowrap }
 
 .calibration { padding: 22px 28px 26px }
 .calibration .segments { width: min(313px, 100%) }
@@ -44,17 +44,17 @@
 .calibration figcaption { gap: 16px; color: var(--muted); font-size: 12px }
 .calibration figcaption span { gap: 6px }
 .calibration figcaption span:first-child { margin-right: auto }
-.calibration figcaption i { width: 8px; height: 8px; border-radius: 50%; background: #8067ed }
-.calibration figcaption span:last-child i { background: #109a86 }
+.calibration figcaption i { width: 8px; height: 8px; border-radius: 50%; background: var(--risk) }
+.calibration figcaption span:last-child i { background: var(--mint) }
 .risk-band { gap: 18px; font-size: 13px; margin-top: 13px }
 .risk-band > div:first-child { width: 119px }
 .risk-band strong { font-weight: 600 }
 .risk-band small { display: block; font-size: 12px; color: var(--muted); margin-top: 1px }
 .risk-band > div:last-child { flex: 1 }
-.risk-band .audit-bar { --tone: #8067ed }
-.risk-band .audit-bar + .audit-bar { --tone: #109a86; margin-top: 2px }
-.risk-band .audit-bar span { background: #f0f1f7; height: 8px }
-.risk-band b { color: #383b57; font-size: 12px; text-align: right; font-weight: 600 }
+.risk-band .audit-bar { --tone: var(--risk) }
+.risk-band .audit-bar + .audit-bar { --tone: var(--mint); margin-top: 2px }
+.risk-band .audit-bar span { background: var(--track); height: 8px }
+.risk-band b { color: var(--ink); font-size: 12px; text-align: right; font-weight: 600 }
 .model-notes { background: var(--surface); padding: 20px 22px; border-radius: 14px }
 .model-notes p { margin-top: 7px }
 .model-notes dl { display: flex; justify-content: space-between; margin-block: 18px 12px; gap: 10px }
@@ -66,13 +66,13 @@
   list-style: none; padding: 20px 26px; cursor: pointer; font-size: 15px; font-weight: 630; border-radius: 18px;
 }
 .selection-check summary::-webkit-details-marker { display: none }
-.selection-check summary span { color: #553fcf; font-size: 12px; font-weight: 570; margin-left: auto }
+.selection-check summary span { color: var(--primary); font-size: 12px; font-weight: 570; margin-left: auto }
 .selection-check[open] svg { transform: rotate(180deg) }
 .selection-check > div { display: grid; grid-template-columns: 1.22fr 1fr; gap: 36px; padding: 0 26px 26px }
 .selection-check p + p { margin-top: 9px }
 .selection-check table { align-self: start }
 .selection-check :is(th, td) { height: 35px }
-.earlier-months td strong { color: #553fcf }
+.earlier-months td strong { color: var(--primary) }
 .earlier-months p strong { color: var(--ink) }
 .audit-links { justify-content: space-between; font-size: 13px; padding-inline: 3px }
 .audit-links a { gap: 5px; text-decoration: none; font-weight: 540 }
