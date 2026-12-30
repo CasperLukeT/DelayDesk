@@ -31,6 +31,10 @@ export function Method({ metrics, close }: { metrics: Replay['metrics'], close: 
     <p>Each date groups approvals from the same day. Set a limit on how many orders you could
       fast-track. Rank them by predicted risk or by the earliest promised date. Ties use a stable
       order code, so both policies can be replayed.</p>
+    <h3>Follow a route</h3>
+    <p>Pick a destination on the map or in the list. The bars show how many slots each rule gives
+      that state. Ranks still cover the whole country. Search for a route like SP → PA or use
+      the up and down arrows to move between orders.</p>
     <h3>What the model knew</h3>
     <p>XGBoost uses the promised window, approval timing, product and shipping details, and transit
       times from orders already delivered at approval. The map connects states. The model uses

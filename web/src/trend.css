@@ -1,0 +1,54 @@
+.trend { container-type: inline-size }
+.trend-header, .trend-actions {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+}
+.trend-header .segments { width: auto; margin: 0 }
+.trend-header .segments button { height: 31px; font-size: 12px; padding: 0 12px; flex: auto }
+.trend .legend { display: flex; gap: 7px 22px; margin: 18px 0 12px; flex-wrap: wrap }
+.trend .legend span { gap: 6px }
+.trend .legend b { color: var(--ink); font-size: 14px; font-weight: 680; font-variant-numeric: tabular-nums }
+.trend-plot { position: relative; font-size: 11px }
+.trend-plot input {
+  position: absolute; top: 0; left: 31px; width: calc(100% - 42px); height: 100%; margin: 0;
+  appearance: none; cursor: crosshair; opacity: 0; touch-action: pan-y;
+}
+.trend-plot input::-webkit-slider-thumb { appearance: none; width: 2px; height: 100% }
+.trend-plot input::-moz-range-thumb { width: 2px; border: 0 }
+.trend-plot:has(:focus-visible) { outline: 3px solid #8776fd88; border-radius: 6px; outline-offset: 3px }
+.trend-actions { padding-top: 16px; margin-top: 16px; border-top: 1px solid var(--line) }
+.trend-actions .day-picker { height: 36px; font-size: 12px; color: var(--ink); white-space: nowrap }
+.trend-actions .date-value { min-width: 0; padding: 0 7px }
+.trend-actions > button { margin-right: auto; font-size: 12px; padding: 8px; color: var(--primary) }
+.trend-actions > button:hover { text-decoration: underline; text-underline-offset: 3px }
+.trend-actions a {
+  display: inline-flex; align-items: center; gap: 7px; color: #5437d0; text-decoration: none;
+  padding: 8px 13px; font-weight: 620; font-size: 13px; background: var(--soft); border-radius: 9px;
+}
+.trend-actions a:hover { background: #e6e1ff }
+@container (max-width: 505px) {
+  .trend .legend { font-size: 11px; gap: 12px; justify-content: space-between }
+  .trend .legend span { gap: 5px }
+  .trend .legend b { font-size: 13px }
+  .trend-actions { gap: 6px }
+  .trend-actions > button { padding: 6px }
+  .trend-actions a { padding-inline: 9px; font-size: 12px }
+  .trend-actions .day-picker button { padding-inline: 5px }
+  .trend-actions .date-value svg:last-of-type { display: none }
+}
+@container (max-width: 405px) {
+  .trend-header { align-items: stretch; flex-direction: column }
+  .trend .legend { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px; margin: 15px 0 10px }
+  .trend .legend span {
+    display: grid; grid-template-columns: 8px auto; grid-template-rows: 1fr auto;
+    align-items: start; justify-content: start; gap: 4px;
+  }
+  .trend .legend i { margin-top: 4px }
+  .trend .legend b { grid-column: 2; font-size: 15px }
+  .trend-actions { display: grid; grid-template-columns: 1fr auto; gap: 10px; padding-top: 13px }
+  .trend-actions .day-picker { grid-column: 1 / -1; width: 100%; justify-content: space-between }
+  .trend-actions .day-picker button { padding-inline: 12px }
+  .trend-actions .date-value { flex: 1 }
+  .trend-actions .date-value svg { display: block }
+  .trend-actions > button { padding-left: 0 }
+  .trend-actions a { padding-inline: 12px }
+}

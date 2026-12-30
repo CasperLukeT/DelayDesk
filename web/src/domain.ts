@@ -68,23 +68,37 @@ export function rank<T extends Pick<Order, 'risk' | 'days' | 'id'>>(orders: T[],
 export const late = (orders: Order[]) => orders.filter(o => o.delay > 0).length
 
 export function compare(days: Replay['days'], capacity: number) {
-  let risk = 0, deadline = 0, random = 0, slots = 0
-  const chart = Object.entries(days).map(([day, orders]) => {
+  const daily = Object.entries(days).map(([date, orders]) => {
     const available = Math.min(capacity, orders.length)
-    slots += available
-    risk += late(rank(orders, 'risk').slice(0, available))
-    deadline += late(rank(orders, 'deadline').slice(0, available))
-    random += late(orders) * available / orders.length
-    return { day: dateLabel(day), risk, deadline, random: Math.round(random) }
+    const count = late(orders)
+    return {
+      date, day: dateLabel(date), late: count, slots: available,
+      risk: late(rank(orders, 'risk').slice(0, available)),
+      deadline: late(rank(orders, 'deadline').slice(0, available)),
+      random: count * available / orders.length,
+    }
   })
-  return { risk, deadline, random: Math.round(random), slots, chart }
+  let risk = 0, deadline = 0, random = 0, slots = 0, count = 0
+  const chart = daily.map(point => {
+    risk += point.risk
+    deadline += point.deadline
+    random += point.random
+    slots += point.slots
+    count += point.late
+    return { date: point.date, day: point.day, risk, deadline, random, slots, late: count }
+  })
+  return { risk, deadline, random: Math.round(random), slots, chart, daily }
 }
 
-export function exportQueue(orders: Order[], day: string, revealed: boolean) {
+export function exportQueue(
+  orders: Order[], day: string, revealed: boolean, positions: Map<string, number>, policy: Policy, slots: number,
+) {
   const rows = [
-    ['rank', 'order', 'seller', 'origin', 'destination', 'category', 'value_brl', 'days_to_deadline', 'risk', ...(revealed ? ['days_late'] : [])],
-    ...orders.map((order, i) => [
-      i + 1, order.id, order.seller, order.from, order.to, order.category, order.value, order.days, order.risk,
+    ['rank', 'order', 'seller', 'origin', 'destination', 'category', 'value_brl', 'days_to_deadline', 'risk',
+      'approval_date', 'policy', 'selected', ...(revealed ? ['days_late'] : [])],
+    ...orders.map(order => [
+      positions.get(order.id)!, order.id, order.seller, order.from, order.to, order.category, order.value, order.days, order.risk,
+      day, policy, positions.get(order.id)! <= slots ? 1 : 0,
       ...(revealed ? [Math.max(0, order.delay)] : []),
     ]),
   ]

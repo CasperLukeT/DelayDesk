@@ -3,13 +3,13 @@ import {
   ArrowUpRight, BookOpen, ChartNoAxesCombined, CircleHelp, Eye, EyeOff, Github, History, LayoutDashboard,
   MessageSquareText, Wallet,
 } from 'lucide-react'
-import { DayPicker, Controls, Outcomes } from './Controls'
+import { DayPicker } from './Controls'
 import { Dialog, Method } from './Dialog'
-import { RouteMap } from './RouteMap'
-import Queue from './Queue'
+import Planner from './Planner'
 import OrderDetails from './OrderDetails'
 import { orderPath, requestedOrder } from './orderLink'
-import { rank, type Policy, type Replay } from './domain'
+import type { Replay } from './domain'
+import { plannerPath, requestedPlan, type Plan } from './plannerLink'
 import { defaults } from './budget'
 import { requestedBudget } from './budgetLink'
 import mark from './mark.svg'
@@ -35,27 +35,42 @@ function currentPage(): Page {
 export default function App({ data }: { data: Replay }) {
   const [detail, setDetail] = useState(() => requestedOrder(data))
   const [initialBudget] = useState(() => requestedBudget(data.days))
-  const [day, setDay] = useState(detail?.day ?? '2018-08-01')
+  const [plan, setPlan] = useState<Plan>(() => requestedPlan(data.days) ?? {
+    day: detail?.day ?? '2018-08-01', capacity: detail?.capacity ?? initialBudget?.capacity ?? 20,
+    policy: detail?.policy ?? 'risk', destination: null,
+  })
+  const { day, policy, capacity } = plan
   const [revealed, setRevealed] = useState(false)
-  const [capacity, setCapacity] = useState(detail?.capacity ?? initialBudget?.capacity ?? 20)
-  const [policy, setPolicy] = useState<Policy>(detail?.policy ?? 'risk')
   const [scenario, setScenario] = useState(initialBudget?.scenario ?? defaults)
   const [page, setPage] = useState<Page>(currentPage)
   const [guide, setGuide] = useState(false)
   const dates = Object.keys(data.days)
   const orders = data.days[day]
-  const ranked = rank(orders, policy)
-  const selected = ranked.slice(0, capacity)
-  const other = policy === 'risk' ? 'deadline' : 'risk'
   const item = detail && orders.find(order => order.id === detail.id)
   const apiLinks = {
-    planner: { label: 'Queue as JSON', url: `/api/v1/queue/${day}?policy=${policy}&capacity=${capacity}&reveal=${revealed}` },
+    planner: {
+      label: plan.destination ? 'Nationwide queue as JSON' : 'Queue as JSON',
+      url: `/api/v1/queue/${day}?policy=${policy}&capacity=${capacity}&reveal=${revealed}`,
+    },
     performance: { label: 'Comparison as JSON', url: `/api/v1/compare?capacity=${capacity}` },
     segments: { label: 'Segments as JSON', url: './segments.json' },
     audit: { label: 'Model audit as JSON', url: './benchmark.json' },
     budget: { label: 'Source data as JSON', url: '/api/v1/replay' },
     playbook: { label: 'Playbook as JSON', url: '/api/v1/playbook' },
     assistant: { label: 'Saved answers as JSON', url: './briefings.json' },
+  }
+
+  function setCapacity(capacity: number) {
+    setPlan(previous => ({ ...previous, capacity }))
+  }
+
+  function updatePlan(changes: Partial<Plan>) {
+    const next = { ...plan, ...changes }
+    if (next.day !== day) setRevealed(false)
+    if (next.destination || location.hash.startsWith('#planner?')) {
+      history.replaceState(null, '', plannerPath(next))
+    }
+    setPlan(next)
   }
 
   useEffect(() => {
@@ -68,16 +83,23 @@ export default function App({ data }: { data: Replay }) {
         setCapacity(budget?.capacity ?? 20)
         setScenario(budget?.scenario ?? defaults)
       }
-      if (link) {
-        setDay(link.day)
-        setCapacity(link.capacity)
-        setPolicy(link.policy)
+      const requested = requestedPlan(data.days)
+      if (requested) {
+        setPlan(requested)
+        if (!detail) setRevealed(false)
+      } else if (link) {
+        setPlan(previous => ({
+          day: link.day, capacity: link.capacity, policy: link.policy,
+          destination: history.state?.fromQueue ? previous.destination : null,
+        }))
         setRevealed(false)
+      } else if (currentPage() === 'planner') {
+        setPlan(previous => ({ ...previous, destination: null }))
       }
     }
     window.addEventListener('hashchange', sync)
     return () => window.removeEventListener('hashchange', sync)
-  }, [data])
+  }, [data, detail])
 
   function inspectOrder(id: string) {
     history.pushState({ fromQueue: true }, '', orderPath(id, policy, capacity))
@@ -95,7 +117,8 @@ export default function App({ data }: { data: Replay }) {
   function navigate(target: Page) {
     const topic = page === 'budget' ? 'cost' : page === 'audit' ? 'forecast' : location.hash === '#segments/seller' ? 'seller'
       : page === 'segments' ? 'route' : 'august'
-    location.hash = target === 'assistant' ? 'assistant/' + topic : target
+    location.hash = target === 'assistant' ? 'assistant/' + topic
+      : target === 'planner' && plan.destination ? plannerPath(plan) : target
     window.scrollTo(0, 0)
   }
 
@@ -144,21 +167,17 @@ export default function App({ data }: { data: Replay }) {
             <p>Choose which orders to fast-track, then see which ones arrived late.</p>
           </div>
           <div className="page-actions">
-            <DayPicker day={day} dates={dates} select={value => { setDay(value); setRevealed(false) }} />
+            <DayPicker day={day} dates={dates} select={value => updatePlan({ day: value, destination: null })} />
             <button className="primary" aria-pressed={revealed} onClick={() => setRevealed(!revealed)}>
               {revealed ? <EyeOff size={17} /> : <Eye size={17} />}{revealed ? 'Hide outcomes' : 'Reveal outcomes'}
             </button>
           </div>
         </div>
-        <div className="planner-grid">
-          <RouteMap orders={selected} total={orders.length} revealed={revealed} />
-          <Controls capacity={capacity} setCapacity={setCapacity} policy={policy} setPolicy={setPolicy}
-            available={orders.length} />
-        </div>
-        {revealed && <Outcomes orders={orders} selected={selected} other={other}
-          alternate={rank(orders, other).slice(0, capacity)} openReport={() => navigate('performance')} />}
-        <Queue key={day} day={day} ranked={ranked} selected={selected} policy={policy} revealed={revealed}
-          inspect={inspectOrder} />
+        {requestedPlan(data.days) === null && <p className="plan-warning" role="alert">
+          This link has an unavailable date, rule or destination. <button onClick={() => updatePlan({ destination: null })}>Clear link</button>
+        </p>}
+        <Planner key={day} plan={plan} update={updatePlan} orders={orders} revealed={revealed}
+          inspect={inspectOrder} openReport={() => navigate('performance')} />
         {item && <OrderDetails key={item.id} day={day} item={item} orders={orders} policy={policy}
           capacity={capacity} revealed={revealed} close={closeOrder} />}
         {detail === null && <Dialog title="Order unavailable" close={closeOrder}>
@@ -169,7 +188,7 @@ export default function App({ data }: { data: Replay }) {
           : page === 'playbook' ? <Playbook repo={repo} /> : page === 'budget'
           ? <Budget days={data.days} capacity={capacity} setCapacity={setCapacity}
               scenario={scenario} setScenario={setScenario} />
-          : <Performance data={data} capacity={capacity} setCapacity={setCapacity} view={page} navigate={navigate} />}
+          : <Performance data={data} capacity={capacity} policy={policy} setCapacity={setCapacity} view={page} navigate={navigate} />}
       </Suspense>}
     </main>
     <footer className="shell">

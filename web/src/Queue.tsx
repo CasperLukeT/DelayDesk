@@ -1,7 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { ArrowRight, Check, ChevronLeft, ChevronRight, Download, Search, X } from 'lucide-react'
 import states from './brazil.json'
-import { dateLabel, exportQueue, money, percent, type Order, type Policy } from './domain'
+import { dateLabel, exportQueue, money, percent, type Order, type Policy, type StateCode } from './domain'
 
 type QueueProps = {
   day: string
@@ -10,6 +10,9 @@ type QueueProps = {
   revealed: boolean
   policy: Policy
   inspect: (id: string) => void
+  destination: StateCode | null
+  preview: StateCode | null
+  highlight: (order: Order | null) => void
 }
 const PAGE_SIZE = 8
 
@@ -19,72 +22,110 @@ function Arrival({ delay }: { delay: number }) {
   </span>
 }
 
-export default function Queue({ ranked, selected, day, revealed, policy, inspect }: QueueProps) {
+const fold = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
+
+function matchesQuery(o: Order, term: string) {
+  if (!term) return true
+  const code = term.toUpperCase()
+  if (Object.hasOwn(states, code)) return o.from === code || o.to === code
+  if (/^[a-z]{2}\s*(?:→|->|-)\s*[a-z]{2}$/.test(term)) return code.slice(0, 2) === o.from && code.slice(-2) === o.to
+  return [o.id, o.seller, o.category, states[o.from].name, states[o.to].name].some(field => fold(field).includes(term))
+}
+
+export default function Queue({ ranked, selected, day, revealed, policy, inspect, destination, preview, highlight }: QueueProps) {
   const [query, setQuery] = useState('')
   const [showAll, setShowAll] = useState(false)
   const [page, setPage] = useState(0)
+  const table = useRef<HTMLTableElement>(null)
+  const filter = fold(query.trim().replace(/^#/, ''))
   const rows = showAll ? ranked : selected
-  const filter = query.trim().replace(/^#/, '').toLowerCase()
-  const matches = rows.filter(o => !filter ||
-    [o.id, o.seller, o.category, o.from, o.to, states[o.from].name, states[o.to].name]
-      .some(field => field.toLowerCase().includes(filter)))
+  const matches = rows.filter(o => (!destination || o.to === destination) && matchesQuery(o, filter))
   const pages = Math.ceil(matches.length / PAGE_SIZE)
   const current = Math.min(page, Math.max(pages - 1, 0))
   const start = current * PAGE_SIZE
-  const ids = new Set(selected.map(o => o.id))
+  const positions = new Map(ranked.map((o, i) => [o.id, i + 1]))
 
-  return <section className="panel queue">
+  useEffect(() => { setPage(0) }, [destination, policy])
+  useEffect(() => { highlight(null) }, [highlight, page, query, showAll, destination])
+
+  function navigate(event: KeyboardEvent, index: number) {
+    const moves: Record<string, number> = {
+      ArrowUp: index - 1, ArrowDown: index + 1, PageUp: index - PAGE_SIZE, PageDown: index + PAGE_SIZE,
+      Home: 0, End: matches.length - 1,
+    }
+    if (!Object.hasOwn(moves, event.key)) return
+    event.preventDefault()
+    const next = Math.min(matches.length - 1, Math.max(0, moves[event.key]))
+    setPage(Math.floor(next / PAGE_SIZE))
+    requestAnimationFrame(() => table.current?.querySelectorAll('button')[next % PAGE_SIZE]?.focus())
+  }
+
+  return <section className="panel queue dispatch-queue" aria-label="Dispatch queue">
     <div className="panel-header">
-      <h2>{showAll ? 'All orders' : 'Priority queue'} <span className="count">{rows.length}</span></h2>
+      <h2>{showAll ? 'All orders' : 'Priority queue'} <span className="count" aria-live="polite">{matches.length}</span></h2>
       <div className="queue-tools">
         <label className="check"><input type="checkbox" checked={!showAll}
           onChange={event => { setShowAll(!event.target.checked); setPage(0) }} />
           <span><Check size={12} /></span>Selected only</label>
         <label className="search"><Search size={16} />
-          <input type="search" placeholder="Search orders…" aria-label="Search orders, sellers, states or categories"
+          <input type="search" placeholder="Search…" aria-label="Search orders, sellers, states or categories"
             value={query} onChange={event => { setQuery(event.target.value); setPage(0) }} />
-          {query && <button aria-label="Clear search" onClick={() => setQuery('')}><X size={14} /></button>}
+          {query && <button aria-label="Clear search" onClick={() => { setQuery(''); setPage(0) }}><X size={14} /></button>}
         </label>
         <button className="secondary export" aria-label="Export filtered queue to CSV" disabled={!matches.length}
-          title="Download matching orders" onClick={() => exportQueue(matches, day, revealed)}>
+          title="Download matching orders" onClick={() => exportQueue(matches, day, revealed, positions, policy, selected.length)}>
           <Download size={16} /><span>Export</span>
         </button>
       </div>
     </div>
     <div className="table-wrap">
-      <table>
+      <table ref={table} aria-label="Orders by dispatch priority" aria-describedby="queue-keys">
         <thead><tr>
+          <th className="position" title="Priority across all orders on this day">Rank</th>
           <th>Order</th><th className="category">Category</th><th>Route</th>
           <th className="amount">Order value</th>
-          <th className={'deadline ' + (policy === 'deadline' ? 'sorted' : '')}>Promised by{policy === 'deadline' && ' ↑'}</th>
-          <th className={policy === 'risk' ? 'sorted' : ''}>Delay risk{policy === 'risk' && ' ↓'}</th>
+          <th className={'deadline ' + (policy === 'deadline' ? 'sorted' : '')}
+            aria-sort={policy === 'deadline' ? 'ascending' : undefined}>Promised by{policy === 'deadline' && ' ↑'}</th>
+          <th className={policy === 'risk' ? 'sorted' : ''}
+            aria-sort={policy === 'risk' ? 'descending' : undefined}>Delay risk{policy === 'risk' && ' ↓'}</th>
           {revealed && <th>Outcome</th>}<th aria-label="Details" />
         </tr></thead>
-        <tbody>
-          {matches.slice(start, start + PAGE_SIZE).map(item =>
-            <tr key={item.id} onClick={() => inspect(item.id)}>
-              <td><button className="order-link" aria-label={'Order details ' + item.id}>
-                {showAll && ids.has(item.id) && <Check size={14} />}#{item.id}
+        <tbody className={revealed ? 'revealed' : undefined} onPointerLeave={event => {
+          const row = event.currentTarget.querySelector<HTMLTableRowElement>('tr:focus-within')
+          highlight(row ? matches[start + row.sectionRowIndex] : null)
+        }}>
+          {matches.slice(start, start + PAGE_SIZE).map((item, index) => {
+            const position = positions.get(item.id)!
+            return <tr key={item.id} onClick={() => inspect(item.id)} className={preview === item.to ? 'inbound' : undefined}
+              onPointerMove={event => { if (event.pointerType !== 'touch') highlight(item) }}>
+              <td className="position">{position}</td>
+              <td className="order-cell"><button className="order-link" aria-label={'Order details ' + item.id}
+                onFocus={() => highlight(item)} onBlur={() => highlight(null)}
+                onKeyDown={event => navigate(event, index + start)}>
+                {showAll && position <= selected.length && <Check size={14} aria-label="Selected" />}#{item.id}
               </button></td>
-              <td className="category">{item.category}</td>
-              <td><span className="route" title={states[item.from].name + ' to ' + states[item.to].name}>
+              <td className="category" title={item.category}>{item.category}</td>
+              <td className="lane-cell"><span className="route" title={states[item.from].name + ' to ' + states[item.to].name}>
                 {item.from}<ArrowRight size={14} />{item.to}
               </span></td>
               <td className="amount">{money(item.value, 2)}</td>
-              <td className="deadline">{dateLabel(day, item.days)}</td>
-              <td><div className="risk">
+              <td className="deadline"><span>Due </span>{dateLabel(day, item.days)}</td>
+              <td className="risk-cell"><div className="risk">
                 <span className="risk-track"><span style={{ width: percent(item.risk) }} /></span>
                 {percent(item.risk)}
               </div></td>
-              {revealed && <td><Arrival delay={item.delay} /></td>}
+              {revealed && <td className="arrival"><Arrival delay={item.delay} /></td>}
               <td className="chevron"><ChevronRight size={17} /></td>
             </tr>
-          )}
+          })}
         </tbody>
       </table>
     </div>
     {!matches.length ? <div className="empty">
-      No matching orders. <button onClick={() => { setQuery(''); setShowAll(true) }}>Show all orders</button>
+      {filter ? <>No matching orders. <button onClick={() => { setQuery(''); setPage(0) }}>Clear search</button></>
+        : <>No selected orders for this destination. <button onClick={() => { setShowAll(true); setPage(0) }}>
+          Show all orders{destination && ' to ' + destination}
+        </button></>}
     </div> : <div className="pagination">
       <span>{start + 1}–{Math.min(start + PAGE_SIZE, matches.length)} of {matches.length} orders</span>
       <div><button disabled={current === 0} aria-label="Previous page" onClick={() => setPage(current - 1)}>
@@ -94,5 +135,7 @@ export default function Queue({ ranked, selected, day, revealed, policy, inspect
           <ChevronRight size={17} /></button>
       </div>
     </div>}
+    <span id="queue-keys" className="visually-hidden">Ranks cover the whole day. Use up and down arrows to browse orders,
+      Page Up and Page Down to move between pages, or Enter to see the score breakdown.</span>
   </section>
 }

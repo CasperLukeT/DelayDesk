@@ -33,7 +33,7 @@ button, a { transition: color .16s, background-color .16s, box-shadow .16s, bord
 button:disabled { cursor: default; opacity: .38 }
 button, nav, .links, .links a, .badge, .title-line, h2, .page-actions, .date-value,
 .day-picker, .segments, .queue-tools, .check, .check span, .search, .route, .risk, .status,
-.pagination div, .map-note, .comparison-row span, .legend span {
+.pagination div, .comparison-row span, .legend span {
   display: inline-flex; justify-content: center; align-items: center; gap: 8px;
 }
 a { color: var(--primary); text-underline-offset: 3px }
@@ -118,10 +118,6 @@ main { min-height: calc(100vh - 163px) }
 .map-wrap { position: absolute; inset: 1.5% 1.5% 1.5% 37%; display: grid; place-items: center }
 .map { position: absolute; width: 100%; height: 100%; overflow: visible }
 .overlays { pointer-events: none; filter: drop-shadow(0 0 5px #5fe3ed48) }
-.map-country {
-  position: absolute; color: #c2c5e1; right: 22px; bottom: 17px; font-size: 10px;
-  letter-spacing: .45px; font-weight: 510;
-}
 .network-copy {
   pointer-events: none; padding: 27px 30px 24px; height: 100%; position: relative;
   display: flex; align-items: flex-start; flex-direction: column; justify-content: space-between;
@@ -137,10 +133,8 @@ main { min-height: calc(100vh - 163px) }
 .map-stats small, .map-stats strong { display: block }
 .map-stats small { color: #b6bbdc; font-size: 12px; font-weight: 450 }
 .map-stats strong { margin-top: 3px; font-size: 21px; font-weight: 690; letter-spacing: -.45px }
-.map-note { color: #d3d5eb; font-size: 12px; gap: 8px; min-height: 20px }
 .node-key, .comparison-row i, .legend i { width: 8px; height: 8px; background: #cbb5ff; border-radius: 50% }
 .node-key.mint { background: #70f5d9 }
-.map-note svg { color: #969bbc; margin-inline: 3px }
 .settings {
   display: flex; flex-direction: column; justify-content: space-between; gap: 20px;
   padding: 25px 27px 23px;
@@ -242,7 +236,6 @@ body:has(dialog[open]) { overflow: hidden }
 .trend { min-width: 0; font-size: 12px; color: var(--muted) }
 .trend h2 { color: var(--ink) }
 .trend p { margin-top: 4px; font-size: 13px }
-.legend { display: flex; gap: 16px; margin: 22px 0 12px; flex-wrap: wrap }
 .comparison { display: flex; flex-direction: column; gap: 14px }
 .comparison h2 { align-self: flex-start }
 .comparison .capacity { margin: 9px 0 }
@@ -328,7 +321,6 @@ body:has(dialog[open]) { overflow: hidden }
   .map-stats div + div { padding-left: 12px }
   .map-stats strong { font-size: 17px }
   .map-wrap { left: 42%; right: -2% }
-  .map-country { display: none }
   .settings { display: flex; padding: 18px; gap: 16px }
   .settings .capacity input { margin-top: 16px }
   .segments { margin: 8px 0 }
@@ -351,14 +343,13 @@ body:has(dialog[open]) { overflow: hidden }
   .pagination div { gap: 6px }
   .trend, .comparison, .diagnostics { padding: 18px }
   .metric-list { grid-template-columns: repeat(2, 1fr) }
-  .legend { gap: 7px 12px; font-size: 11px }
   footer { flex-direction: column; gap: 5px; font-size: 11px }
 }
 @media (max-width: 520px) {
   .map-wrap { inset: 0 -2% 12% 38% }
   .network-copy { min-height: 254px; padding: 17px; gap: 12px }
   .network-copy h2 { font-size: 15px; gap: 7px }
-  .network-copy p, .map-note { font-size: 11px }
+  .network-copy p { font-size: 11px }
   .big-figure { font-size: 39px }
   .big-figure span { font-size: 20px }
   .map-stats { flex-direction: column; gap: 5px }

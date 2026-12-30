@@ -47,6 +47,19 @@ try {
   assert.equal((await page.request.get('/api/v1/explanations/00000000')).status(), 404)
   assert.equal((await page.request.get('/api/v1/explanations/xyz')).status(), 422)
 
+  await page.getByLabel('Destination state').selectOption('SP')
+  const inbound = queue.orders.flatMap((order, index) => order.to === 'SP' ? [[String(index + 1), order.id]] : [])
+  assert.deepEqual(await page.locator('td.position').allTextContents(), inbound.map(row => row[0]))
+  const queueDownload = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Export filtered queue to CSV' }).click()
+  const queueFile = await queueDownload
+  let exported = ''
+  for await (const chunk of await queueFile.createReadStream()) exported += chunk.toString()
+  const [header, ...rows] = exported.split('\r\n')
+  assert.ok(!header.includes('days_late'))
+  assert.deepEqual(rows.map(row => row.slice(1).split('","').slice(0, 2)), inbound)
+  await page.getByRole('button', { name: 'Clear filter' }).click()
+
   await page.getByRole('button', { name: 'Earliest deadline' }).click()
   await page.getByRole('slider', { name: 'Daily capacity' }).press('ArrowRight')
   await page.getByRole('button', { name: 'Reveal outcomes' }).click()

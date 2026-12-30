@@ -1,0 +1,165 @@
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; white-space: nowrap; clip-path: inset(50%);
+}
+.plan-warning { margin-bottom: 15px; color: #90451f }
+.plan-warning button { text-decoration: underline }
+.route-map .network-copy { z-index: 1; gap: 16px }
+.route-map .map-wrap { left: 36%; right: 1% }
+.route-map .map { font-family: Inter, sans-serif }
+.map-state, .map-tag { cursor: pointer }
+.map-state path:first-child { transition: fill .12s, stroke .12s }
+.map-state:focus-visible { outline: none }
+.map-state:focus-visible path:first-child { stroke: #fff; stroke-width: 3px; fill: #625fc5 }
+.map-tag rect { fill: #171a39; stroke: #7a7fc2; stroke-width: 1 }
+.map-tag text { fill: #fafaff; font-size: 15px; font-weight: 650; letter-spacing: .25px }
+.map-tag tspan { fill: #81fadc; font-weight: 750 }
+.map-tag path { pointer-events: none }
+.map-tag:hover rect { fill: #3c427f; stroke: #bfbaff }
+.route-flow { stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-dasharray: 6 94 }
+@media (prefers-reduced-motion: no-preference) {
+  .route-flow { animation: follow-route 2.4s linear infinite }
+}
+@keyframes follow-route { to { stroke-dashoffset: -100 } }
+
+.map-picker {
+  display: inline-flex; align-items: center; gap: 8px; padding: 8px 11px;
+  position: relative; pointer-events: auto; font-size: 12px; font-weight: 550;
+  background: #ffffff10; color: #f6f7ff; border: 1px solid #ffffff3d; border-radius: 9px;
+}
+.map-picker > svg:first-child { color: #83f8d5 }
+.map-picker > svg:last-of-type { margin-left: 5px }
+.map-picker:hover { background: #ffffff22 }
+.map-picker:focus-within { outline: 2px solid #b1ffed; outline-offset: 3px }
+.map-picker select { position: absolute; inset: 0; width: 100%; opacity: 0; color: var(--ink) }
+.map-picker span { max-width: 166px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.map-key {
+  position: absolute; bottom: 21px; right: 23px; display: grid; gap: 4px; pointer-events: none;
+  color: #d0d3f0; font-size: 11px; font-weight: 480; line-height: 1.4;
+}
+.map-key b { max-width: 120px; color: white; text-wrap: balance }
+.map-key span { display: flex; align-items: center; gap: 7px }
+.map-key .node-key { width: 7px; height: 7px }
+
+.destination-report {
+  display: grid; grid-template-columns: minmax(195px, .7fr) minmax(310px, 1.4fr) auto;
+  align-items: center; margin-top: 20px; padding: 19px 24px; gap: 4%;
+}
+.destination-report h2 { gap: 7px }
+.destination-report h2 svg { color: var(--primary) }
+.destination-report h2 span {
+  font: 650 11px Inter, sans-serif; color: var(--primary); background: var(--soft); border-radius: 5px; padding: 4px 6px;
+}
+.destination-report p { font-size: 13px; margin-top: 4px }
+.destination-actions { display: flex; align-items: center; gap: 15px }
+.destination-actions .copy-address { width: 98px; padding: 6px; border-radius: 6px; background: var(--surface) }
+.slot-chart { display: grid; grid-template-columns: auto minmax(65px, 1fr) auto auto; gap: 10px 13px; align-items: center }
+.slot-chart > div { display: contents; color: #4e546b; font-size: 13px; font-variant-numeric: tabular-nums }
+.slot-chart > div > span:first-child { grid-column: 1; font-weight: 520 }
+.slot-chart > div[aria-current=true] > span:first-child { color: var(--ink); font-weight: 680 }
+.slot-chart > div strong { font-weight: 610; color: var(--ink) }
+.slot-chart > div > span:last-child { color: var(--muted) }
+.slot-track { background: #edeef5; border-radius: 9px; height: 8px; overflow: hidden }
+.slot-track i { display: block; height: 100%; border-radius: inherit; background: #6951e8 }
+.slots-deadline .slot-track i { background: #0a957e }
+
+.dispatch-queue .position { color: var(--muted); width: 44px; padding-right: 5px; text-align: center }
+.dispatch-queue td.position { font-size: 12px; font-weight: 520 }
+.dispatch-queue .deadline span { display: none }
+.dispatch-queue .inbound { background: #ecfaf6 }
+.dispatch-queue .inbound .route { color: #087361 }
+.dispatch-queue tr:focus-within { background: #f2effe }
+.dispatch-queue .search input::-webkit-search-cancel-button { display: none }
+.dispatch-queue .empty { text-wrap: balance; padding-inline: 14px; line-height: 1.85 }
+@media (max-width: 1140px) {
+  .destination-report { gap: 18px; padding: 18px 20px; margin-top: 16px }
+  .destination-actions { gap: 10px }
+  .map-key { bottom: 16px; right: 17px }
+}
+@media (max-width: 940px) {
+  .destination-report { grid-template-columns: 1fr auto; gap: 16px }
+  .slot-chart { grid-column: 1 / -1; grid-row: 2 }
+  .slot-chart > div strong { min-width: 88px }
+  .dispatch-queue .position { padding-left: 14px; width: 38px }
+}
+@media (min-width: 721px) and (max-width: 800px) {
+  .dispatch-queue th, .dispatch-queue td { padding-inline: 5px }
+  .dispatch-queue .order-link { gap: 4px }
+}
+@media (max-width: 720px) {
+  .route-map .map-wrap { left: 39%; right: 0 }
+  .route-map .network-copy { min-height: 265px }
+  .map-picker { padding: 8px; gap: 6px; font-size: 11px }
+  .map-picker span { max-width: 134px }
+  .map-key { font-size: 10px; right: 15px; bottom: 14px }
+  .destination-report { padding: 15px 16px }
+  .dispatch-queue table, .dispatch-queue tbody { display: block }
+  .dispatch-queue thead { position: absolute; clip-path: inset(50%); height: 1px; width: 1px; overflow: hidden }
+  .dispatch-queue tbody tr {
+    display: grid; align-items: center; column-gap: 9px; row-gap: 5px; padding: 14px 16px;
+    grid-template-columns: 24px minmax(0, 1fr) minmax(84px, auto) minmax(85px, auto);
+    grid-template-areas: 'rank id lane risk' 'rank category price due';
+    border-top: 1px solid var(--line);
+  }
+  .dispatch-queue tbody.revealed tr { grid-template-areas: 'rank id lane risk' 'rank category due arrival' }
+  .dispatch-queue tbody tr:last-child { border-bottom: 1px solid var(--line) }
+  .dispatch-queue tbody tr td { height: auto; padding: 0; border: 0; line-height: 1.55 }
+  .dispatch-queue .order-cell { grid-area: id }
+  .dispatch-queue .order-link { font-size: 13px; font-weight: 660; gap: 3px }
+  .dispatch-queue tbody tr td.position { grid-area: rank; align-self: start; width: auto; text-align: left; padding: 1px 0 0 }
+  .dispatch-queue .lane-cell { grid-area: lane }
+  .dispatch-queue .route { display: flex; justify-content: start; gap: 5px }
+  .dispatch-queue td.category {
+    display: block; grid-area: category; max-width: 100%; text-overflow: ellipsis;
+    overflow: hidden; white-space: nowrap; color: var(--muted);
+  }
+  .dispatch-queue .arrival { grid-area: arrival; text-align: right }
+  .dispatch-queue .status { padding: 2px 6px }
+  .dispatch-queue td.amount { display: block; grid-area: price; color: var(--muted) }
+  .dispatch-queue .revealed td.amount { display: none }
+  .dispatch-queue .deadline { display: block; grid-area: due; color: var(--muted); text-align: right }
+  .dispatch-queue .revealed .deadline { text-align: left }
+  .dispatch-queue .deadline span { display: inline }
+  .dispatch-queue .risk-cell { grid-area: risk; text-align: right }
+  .dispatch-queue .risk { justify-content: end; display: flex; font-size: 13px; font-weight: 640; gap: 6px }
+  .dispatch-queue .risk-track { display: block; width: 36px }
+}
+@media (max-width: 560px) {
+  .route-map .map-wrap { inset: 2% 0 14% 34% }
+  .route-map .network-copy p span { display: none }
+  .map-tag text { font-size: 20px }
+  .map-tag rect { transform-box: fill-box; transform-origin: center; transform: scale(1.16) }
+  .route-map .network-copy { min-height: 276px; gap: 10px }
+  .route-map .map-stats { flex-direction: column; gap: 6px }
+  .route-map .map-stats div + div { border: none; padding: 0 }
+  .route-map .map-stats strong { font-size: 16px }
+  .map-key { bottom: 17px; right: 17px; gap: 2px }
+  .destination-report { display: flex; align-items: stretch; flex-direction: column; gap: 14px }
+  .destination-actions { justify-content: space-between }
+  .destination-actions .secondary { height: 31px; font-size: 12px }
+  .destination-report p { font-size: 12px }
+  .slot-chart { grid-template-columns: auto minmax(36px, 1fr) auto auto; gap: 9px }
+  .slot-chart > div { font-size: 12px }
+  .slot-chart > div strong { min-width: 0 }
+  .dispatch-queue tbody tr { padding: 13px 15px; gap: 5px 8px; grid-template-columns: 24px minmax(0, 1fr) 80px 76px }
+  .dispatch-queue .risk-track { display: none }
+}
+@media (max-width: 385px) {
+  .page-actions .date-value { white-space: nowrap; font-size: 11px }
+  .page-actions .day-picker button { padding-inline: 5px }
+  .map-picker span { max-width: 93px }
+  .map-key { right: 14px; font-size: 10px }
+  .map-key b { max-width: 94px }
+  .slot-chart { column-gap: 6px; grid-template-columns: auto minmax(22px, 1fr) auto auto }
+  .slot-chart > div { font-size: 11px }
+  .dispatch-queue tbody tr { padding: 11px; grid-template-columns: 21px minmax(0, 1fr) 66px 68px; column-gap: 5px }
+  .dispatch-queue td.position, .dispatch-queue .order-link, .dispatch-queue .route { font-size: 11px }
+  .dispatch-queue .order-link svg { width: 11px }
+  .dispatch-queue .order-link:focus-visible { outline-offset: 1px; outline-width: 2px }
+  .dispatch-queue .pagination { font-size: 11px; gap: 5px; padding: 12px; white-space: nowrap }
+  .dispatch-queue .status { padding: 2px 4px }
+  .dispatch-queue .risk { font-size: 12px }
+  .dispatch-queue td.amount, .dispatch-queue td.category, .dispatch-queue .deadline { font-size: 11px }
+}
+@media (max-width: 345px) {
+  .page-actions .primary svg { display: none }
+}

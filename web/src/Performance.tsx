@@ -1,9 +1,11 @@
-import { lazy, useMemo } from 'react'
-import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import { BarChart3, ChartNoAxesCombined, Layers, ScanSearch } from 'lucide-react'
-import { compare, format, percent, type Replay } from './domain'
-import { Capacity } from './Controls'
+import { lazy, useMemo, useState } from 'react'
+import { CartesianGrid, Line, LineChart, ReferenceDot, ReferenceLine, ResponsiveContainer, XAxis, YAxis } from 'recharts'
+import { ArrowRight, BarChart3, ChartNoAxesCombined, Layers, ScanSearch } from 'lucide-react'
+import { compare, format, percent, type Policy, type Replay } from './domain'
+import { Capacity, DayPicker } from './Controls'
 import { Coverage } from './Coverage'
+import { plannerPath } from './plannerLink'
+import './trend.css'
 
 const Segments = lazy(() => import('./Segments'))
 const Audit = lazy(() => import('./Audit'))
@@ -11,10 +13,10 @@ const Audit = lazy(() => import('./Audit'))
 const series = [
   { key: 'deadline', name: 'Earliest deadline', color: '#097969' },
   { key: 'risk', name: 'Delay risk', color: '#6046e9' },
-  { key: 'random', name: 'Random, expected', color: '#8591a7' },
+  { key: 'random', name: 'Random, expected', color: '#7d8aa4' },
 ] as const
 
-type PolicyProps = { data: Replay, capacity: number, setCapacity: (n: number) => void }
+type PolicyProps = { data: Replay, policy: Policy, capacity: number, setCapacity: (n: number) => void }
 const titles = { performance: 'Policy performance', segments: 'Where delays clustered', audit: 'Model audit' }
 type View = keyof typeof titles
 
@@ -46,37 +48,85 @@ export default function Performance({ view, navigate, ...props }: PolicyProps & 
   </>
 }
 
-function PolicyReport({ data, capacity, setCapacity }: PolicyProps) {
+function PolicyTrend({ report, capacity, policy }: Pick<PolicyProps, 'capacity' | 'policy'> & {
+  report: ReturnType<typeof compare>
+}) {
+  const [daily, setDaily] = useState(false)
+  const [index, setIndex] = useState<number | null>(null)
+  const points = daily ? report.daily : report.chart
+  const dates = points.map(point => point.date)
+  const gaps = report.daily.map(point => Math.abs(point.deadline - point.risk))
+  const largest = gaps.indexOf(Math.max(...gaps))
+  const cursor = index ?? (daily ? largest : points.length - 1)
+  const point = points[cursor]
+  const dayLink = plannerPath({ day: point.date, policy, capacity, destination: null })
+  const label = (daily ? '' : 'Through ') + point.day + ' · ' + point.late +
+    (point.late === 1 ? ' late delivery' : ' late deliveries')
+
+  function showDay(byDay: boolean) {
+    setDaily(byDay)
+    setIndex(null)
+  }
+
+  return <section className="panel trend" aria-label="Late orders flagged">
+    <div className="trend-header">
+      <div>
+        <h2><BarChart3 size={20} />Late orders flagged</h2>
+        <p>{label}</p>
+      </div>
+      <div className="segments" role="group" aria-label="Chart period">
+        <button aria-pressed={!daily} onClick={() => showDay(false)}>Cumulative</button>
+        <button aria-pressed={daily} onClick={() => showDay(true)}>Daily</button>
+      </div>
+    </div>
+    <div className="legend" id="trend-values">
+      {series.map(item => <span key={item.key}>
+        <i style={{ background: item.color }} />{item.name}
+        <b>{item.key === 'random' ? point.random.toFixed(1) : point[item.key]}</b>
+      </span>)}
+    </div>
+    <div className="trend-plot">
+      <div aria-hidden="true">
+        <ResponsiveContainer width="100%" height={208}>
+          <LineChart data={points} margin={{ left: 0, right: 12, top: 10, bottom: 0 }} accessibilityLayer={false}>
+            <CartesianGrid vertical={false} stroke="#ececf5" />
+            <XAxis dataKey="day" tickLine={false} axisLine={false} minTickGap={23} tickMargin={12} />
+            <YAxis width={32} tickLine={false} axisLine={false} allowDecimals={false} />
+            <ReferenceLine x={point.day} stroke="#8e94ad" strokeDasharray="3 3" />
+            {series.map(({ key, name, color }) =>
+              <Line key={key} type="linear" dataKey={key} name={name} stroke={color} dot={false}
+                strokeDasharray={key === 'random' ? '4 4' : undefined} isAnimationActive={false} strokeWidth={2.5} />)}
+            {series.map(({ key, color }) =>
+              <ReferenceDot key={key} x={point.day} y={point[key]} r={5} stroke="white" fill={color} strokeWidth={2} />)}
+          </LineChart>
+        </ResponsiveContainer>
+      </div>
+      <input type="range" min={0} max={dates.length - 1} value={cursor} aria-label="Inspect dispatch day"
+        aria-valuetext={label} aria-describedby="trend-values" onChange={event => setIndex(Number(event.target.value))} />
+    </div>
+    <div className="trend-actions">
+      <DayPicker day={point.date} dates={dates} select={date => setIndex(dates.indexOf(date))} />
+      <button onClick={() => showDay(true)} title="Day with the largest difference between the two queues">
+        Largest gap
+      </button>
+      <a href={dayLink} onClick={() => window.scrollTo(0, 0)}>Open day <ArrowRight size={15} /></a>
+    </div>
+  </section>
+}
+
+function PolicyReport({ data, capacity, policy, setCapacity }: PolicyProps) {
   const { metrics: m, days } = data
   const report = useMemo(() => compare(days, capacity), [days, capacity])
   const diff = report.deadline - report.risk
   return <>
     <div className="report-layout">
-      <section className="panel trend">
-        <h2><BarChart3 size={20} />Late orders flagged over time</h2>
-        <p>Cumulative count at the same daily capacity</p>
-        <div className="legend">
-          {series.map(item => <span key={item.key}><i style={{ background: item.color }} />{item.name}</span>)}
-        </div>
-        <ResponsiveContainer width="100%" height={260}>
-          <LineChart data={report.chart} margin={{ left: -20, right: 12, top: 10, bottom: 0 }}>
-            <CartesianGrid vertical={false} stroke="#ececf5" />
-            <XAxis dataKey="day" tickLine={false} axisLine={false} minTickGap={30} tickMargin={12} />
-            <YAxis tickLine={false} axisLine={false} allowDecimals={false} />
-            <Tooltip contentStyle={{ borderRadius: 12, borderColor: '#e8e9f2' }} />
-            {series.map(({ key, name, color }) =>
-              <Line key={key} type="linear" dataKey={key} name={name} stroke={color}
-                dot={false} strokeDasharray={key === 'random' ? '4 4' : undefined}
-                isAnimationActive={false} strokeWidth={2.6} />)}
-          </LineChart>
-        </ResponsiveContainer>
-      </section>
+      <PolicyTrend report={report} capacity={capacity} policy={policy} />
       <section className="panel comparison">
-        <h2>Which rule worked best?</h2>
+        <h2>Which rule won over {report.daily.length} days?</h2>
         <Capacity capacity={capacity} setCapacity={setCapacity} />
         {series.map(({ key, name, color }) => <div key={key} className="comparison-row">
           <span><i style={{ background: color }} />{name}</span>
-          <strong>{report[key]}</strong>
+          <strong>{key === 'random' ? report.chart.at(-1)!.random.toFixed(1) : report[key]}</strong>
         </div>)}
         <p role="status">{diff === 0 ? 'Both policies tied.' :
           `${diff > 0 ? 'Earliest deadline' : 'Delay risk'} caught ${Math.abs(diff)} more late orders.`}

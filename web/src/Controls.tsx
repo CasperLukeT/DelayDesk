@@ -40,13 +40,13 @@ export function Capacity({ capacity, setCapacity }: CapacityProps) {
     display={capacity + (capacity === 1 ? ' order' : ' orders')} />
 }
 
-export function Controls({ capacity, setCapacity, policy, setPolicy, available }: CapacityProps & {
-  policy: Policy, setPolicy: (value: Policy) => void, available: number
+export function Controls({ capacity, setCapacity, policy, setPolicy, available, reset }: CapacityProps & {
+  policy: Policy, setPolicy: (value: Policy) => void, available: number, reset: () => void
 }) {
   return <section className="panel settings">
     <div className="panel-header">
       <h2><SlidersHorizontal size={18} />Dispatch rules</h2>
-      <button className="plain" onClick={() => { setCapacity(20); setPolicy('risk') }}>
+      <button className="plain" onClick={reset}>
         <RotateCcw size={14} />Reset
       </button>
     </div>
@@ -66,14 +66,14 @@ export function Controls({ capacity, setCapacity, policy, setPolicy, available }
   </section>
 }
 
-export function Outcomes({ orders, selected, alternate, other, openReport }: {
-  orders: Order[], selected: Order[], alternate: Order[], other: Policy, openReport: () => void
+export function Outcomes({ orders, selected, alternate, other, openReport, filtered }: {
+  orders: Order[], selected: Order[], alternate: Order[], other: Policy, openReport: () => void, filtered: boolean
 }) {
   const captured = late(selected)
   const actual = late(orders)
   const diff = captured - late(alternate)
   return <section className="outcomes" role="status">
-    <div><h2>{actual === 0 ? 'All deliveries arrived on time.' :
+    <div><h2>{filtered && 'Brazil · '}{actual === 0 ? 'All deliveries arrived on time.' :
       `Your queue caught ${captured} of ${actual} late deliveries.`}</h2>
       <p>{policies[other]} would have caught {late(alternate)} with the same capacity.
         {diff !== 0 && ` Your queue found ${Math.abs(diff)} ${diff > 0 ? 'more' : 'fewer'}.`}</p>

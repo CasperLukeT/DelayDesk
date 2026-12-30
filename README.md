@@ -50,10 +50,16 @@ The original study selected completed deliveries in hindsight. Refitting with de
 
 Start with deliveries to **São Paulo state**. Its late rate rose from 3.4% in July to 9.6% over 1–26 August. Across the rest of Brazil, the rate moved from 3.1% to 3.5%. Of the 383 late orders going to São Paulo across both periods, 339 also shipped from there.
 
-Open [Segments](https://casperluket.github.io/DelayDesk/#segments) to compare destinations, categories and sellers. Sort by volume or late rate, raise the minimum order count and download the affected orders for a closer look.
+On [7 August](https://casperluket.github.io/DelayDesk/#planner?to=SP&day=2018-08-07&policy=deadline), 60 of the 71 late deliveries were bound for São Paulo. The risk model gave the state **zero slots**. The deadline rule gave it **17** and flagged 12 of those delays. Select **Largest gap** in [Performance](https://casperluket.github.io/DelayDesk/#performance) to see how that day compares with the rest of the replay.
 
 <details>
-<summary>See the São Paulo breakdown</summary>
+<summary>Follow an order from the map to the queue</summary>
+
+On [1 August](https://casperluket.github.io/DelayDesk/#planner?to=SP), only two São Paulo orders made the risk queue. They kept their nationwide ranks of 14 and 16. Choose another destination on the map or search for a route like `SP → PA` with the filter cleared.
+
+[![The São Paulo filter shows which orders each rule prioritised on 1 August and how many arrived late](https://casperluket.github.io/DelayDesk/routes.png)](https://casperluket.github.io/DelayDesk/#planner?to=SP)
+
+Open [Segments](https://casperluket.github.io/DelayDesk/#segments) to compare destinations, categories and sellers. Sort by volume or late rate, raise the minimum order count and download the affected orders for a closer look.
 
 [![July and August late rates for São Paulo alongside destination volumes and forecast delays](https://casperluket.github.io/DelayDesk/segments.png)](https://casperluket.github.io/DelayDesk/#segments)
 
