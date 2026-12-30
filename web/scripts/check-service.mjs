@@ -114,6 +114,12 @@ try {
   await page.getByRole('button', { name: 'Playbook', exact: true }).click()
   const search = page.getByRole('textbox', { name: 'Search the playbook' })
   const notes = page.getByRole('region', { name: 'Playbook notes' })
+  const response = await page.request.post('/api/v1/ask', { data: { question: 'What changed in August?' } })
+  const answer = await response.json()
+  assert.equal(answer.status, 'sources_only')
+  assert.equal(answer.reason, 'not_configured')
+  assert.deepEqual(answer.points, [])
+  assert.equal(answer.sources[0].id, 'DD-02')
   for (const [query, citation] of [['Sao Paulo', 'DD-03'], ['Break-even', 'DD-06'], ['Model inputs', 'DD-09']]) {
     const response = await page.request.get('/api/v1/playbook', { params: { q: query } })
     const [top] = await response.json()

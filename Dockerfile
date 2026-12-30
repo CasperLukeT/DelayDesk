@@ -28,6 +28,8 @@ COPY pipeline/fetch_encoder.py pipeline/
 RUN python -m pip install --no-cache-dir --only-binary=:all: -r api/search-requirements.txt \
     && python -m pipeline.fetch_encoder /opt/minilm
 ENV DELAYDESK_ENCODER=/opt/minilm
+COPY pipeline/build_briefings.py pipeline/
+COPY --from=planner /build/public/briefings.json web/public/briefings.json
 USER 10001:10001
 
 FROM runtime AS app

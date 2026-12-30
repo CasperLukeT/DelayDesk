@@ -56,6 +56,8 @@ Open the [dispatch playbook](https://casperluket.github.io/DelayDesk/#playbook) 
 
 The first search by meaning loads about 36 MB. The model runs in your browser and your question stays on your device.
 
+The [local assistant](playbook/answers.md) can also answer questions in plain English. Ask whether the model kept its lead and it cites the August result, **27 delays flagged by the model versus 86 by the deadline rule**. Ask how much Olist actually saved and it declines. The replay contains no record of an intervention.
+
 <details>
 <summary>Preview the playbook</summary>
 
@@ -72,6 +74,7 @@ The first search by meaning loads about 36 MB. The model runs in your browser an
 5. [FastAPI](api/main.py) makes the same decisions available to other applications. The Docker build serves the dashboard and API together. It loads the scores once and checks them against the published order counts.
 6. [PostgreSQL and dbt](warehouse/) rebuild both queues from approval data, then join the outcomes. Analysts can compare all 50 capacity settings and explore patterns by seller, category and destination.
 7. [Playbook search](playbook/search.md) combines BM25 keyword matches with MiniLM embeddings. The browser scores the notes locally. The optional FastAPI service uses pgvector in PostgreSQL.
+8. [Retrieval-augmented generation (RAG)](api/assistant.py) uses a local Qwen model through Ollama. Each answer points to a specific passage. The API checks the citations and figures before returning the text.
 
 ## Which orders counted?
 
@@ -106,6 +109,8 @@ curl "http://127.0.0.1:8000/api/v1/compare?start=2018-07-01&end=2018-07-31&capac
 The queue omits outcomes by default. Append `&reveal=true` to see how many deliveries arrived late. Use `GET /api/v1/days` for available dates. The full historical snapshot at `GET /api/v1/replay` includes recorded outcomes.
 
 Search the handbook with [`GET /api/v1/playbook?q=Sao%20Paulo`](http://127.0.0.1:8000/api/v1/playbook?q=Sao%20Paulo) or look up a citation such as [DD-03](http://127.0.0.1:8000/api/v1/playbook/DD-03). For semantic search, [start the pgvector profile](playbook/search.md#run-the-search-service).
+
+To ask your own questions through `POST /api/v1/ask`, [run the assistant profile](playbook/answers.md#run-the-assistant). The basic planner works without downloading an LLM.
 
 The [optional warehouse](warehouse/README.md) runs in a separate Compose profile. Its setup guide includes a query for states where actual delays exceeded the forecast.
 

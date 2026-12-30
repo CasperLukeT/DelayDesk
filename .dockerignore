@@ -5,6 +5,7 @@
 !api/search-requirements.txt
 !pipeline/
 !pipeline/fetch_encoder.py
+!pipeline/build_briefings.py
 !web/
 !web/index.html
 !web/package.json

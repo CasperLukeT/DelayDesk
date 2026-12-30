@@ -1,0 +1,54 @@
+# Answers a dispatcher can check
+
+**Did the model stay ahead in the second month?**
+
+> In August, the model caught 27 late deliveries, while the deadline rule caught 86, so the model did not stay ahead.
+
+[Read the cited passage in DD-02](https://casperluket.github.io/DelayDesk/#playbook/DD-02) or [reproduce the comparison in SQL](../warehouse/policy_report.sql). Both policies had up to 20 slots per day.
+
+**How much did Olist save by using express delivery?**
+
+The assistant returned `no_evidence`. We have a [cost scenario](https://casperluket.github.io/DelayDesk/#playbook/DD-06) and a [proposed pilot](https://casperluket.github.io/DelayDesk/#playbook/DD-07). Neither measures actual savings.
+
+These are two of [nine saved examples](../web/public/briefings.json) generated locally with [Qwen3 4B Instruct](https://ollama.com/library/qwen3:4b-instruct). The file records the model digest, Ollama version, handbook revision and passage references for each answer. The examples illustrate the workflow. They do not measure performance on new questions.
+
+## Run the assistant
+
+Set `DELAYDESK_DB_PASSWORD` in a local `.env` file at the project root. If you already use the [warehouse](../warehouse/) or [search service](search.md), keep the same password. Run the following from the repository root.
+
+```sh
+docker compose --profile assistant up --build --wait assistant
+docker compose --profile assistant exec ollama ollama pull qwen3:4b-instruct
+```
+
+The first run downloads the Docker images and about 2.5 GB of model weights. A named volume keeps the model between runs. PostgreSQL and Ollama stay inside the Compose network. Only the planner and API are exposed on your machine, at [127.0.0.1:8002](http://127.0.0.1:8002/docs). No cloud API key is needed.
+
+```sh
+curl -X POST http://127.0.0.1:8002/api/v1/ask \
+  -H 'Content-Type: application/json' \
+  -d '{"question":"Did the model stay ahead in the second month?"}'
+```
+
+The first response can take longer while the model loads. To stop the assistant, run `docker compose --profile assistant stop assistant ollama`. This leaves the shared database running for the other profiles.
+
+## Read the response
+
+| Status | What the client can show |
+| --- | --- |
+| `answered` | Each point has a `note_id` and a `section`. Look up that field on the corresponding entry in `sources` for the exact supporting passage. |
+| `no_evidence` | No note matched, or the model could not establish the answer. Any related notes are reading suggestions. |
+| `sources_only` | Generation was disabled, busy, unavailable or failed validation. Show the sources directly. The `reason` field explains what happened. |
+
+The [retriever](../api/retrieval.py) ranks up to three notes using keywords and cosine similarity. The [assistant](../api/assistant.py) asks Qwen to select one note that can answer the entire question. It can decline at this stage. A second call sees only the selected evidence and the question. Both calls use [Ollama structured outputs](https://docs.ollama.com/capabilities/structured-outputs).
+
+The API resolves references from the handbook and rejects drafts with unknown citations, links or numeric figures missing from the cited section. Those checks cannot catch every mistake. A model can still swap the labels on two valid numbers. Read the passage before making a dispatch or spending decision.
+
+## Refresh the examples
+
+With the model available, generate a candidate file and review the wording and cited passages before replacing the published examples.
+
+```sh
+docker compose --profile assistant exec -T assistant python -m pipeline.build_briefings > briefings.candidate.json
+```
+
+The [builder](../pipeline/build_briefings.py) calls the same FastAPI handler as the live service. The saved examples used MiniLM in memory. Docker runs the same retrieval rules against pgvector. Model output may vary by runtime and hardware.

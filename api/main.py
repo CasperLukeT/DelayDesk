@@ -11,7 +11,11 @@ from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.staticfiles import StaticFiles
 
 from . import dispatch, lexical
-from .models import Comparison, Day, Evidence, PlaybookNote, Policy, Queue, Replay, RetrievalRequest, RetrievalResult
+from .assistant import Assistant
+from .models import (
+    Comparison, Day, Evidence, PlaybookAnswer, PlaybookNote, Policy, Question, Queue,
+    Replay, RetrievalRequest, RetrievalResult,
+)
 from .retrieval import Retriever
 
 WEB = Path(__file__).resolve().parents[1] / "web"
@@ -22,6 +26,7 @@ retriever = Retriever(
     playbook, os.getenv("DELAYDESK_ENCODER", ""),
     use_postgres=os.getenv("DELAYDESK_VECTOR_STORE") == "pgvector",
 )
+assistant = Assistant(os.getenv("DELAYDESK_OLLAMA_HOST", ""))
 
 app = FastAPI(
     title="DelayDesk",
@@ -42,7 +47,10 @@ Capacity = Annotated[int, Query(ge=1, le=50, description="Maximum orders to fast
 
 @app.get("/healthz", tags=["Service"])
 def health():
-    return {"status": "ok", "orders": history.metrics.orders, "retrieval": retriever.mode}
+    return {
+        "status": "ok", "orders": history.metrics.orders, "retrieval": retriever.mode,
+        "assistant_configured": bool(assistant.host),
+    }
 
 
 @router.get("/days", tags=["Dispatch"])
@@ -106,6 +114,13 @@ def retrieve(request: RetrievalRequest) -> RetrievalResult:
         Evidence(note=notes[hit.id], cosine=hit.cosine, keyword_rank=hit.keyword_rank)
         for hit in matches
     ])
+
+
+@router.post("/ask", tags=["Playbook"], response_model_exclude_none=True)
+def ask(request: Question) -> PlaybookAnswer:
+    """Answer from cited handbook passages or return the available sources without a draft."""
+    matches = retriever.search(request.question, limit=3)
+    return assistant.answer(request.question, [notes[hit.id] for hit in matches], retriever.mode)
 
 
 @router.get("/playbook/{note_id}", tags=["Playbook"])

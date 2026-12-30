@@ -8,6 +8,8 @@ on:
       - 'pipeline/*playbook.py'
       - 'pipeline/fetch_encoder.py'
       - 'pipeline/evaluate_retrieval.py'
+      - 'pipeline/build_briefings.py'
+      - 'web/public/briefings.json'
       - 'web/public/embeddings.json'
       - 'web/public/playbook.json'
       - 'playbook/questions.json'
@@ -31,6 +33,7 @@ jobs:
       - name: Start FastAPI with MiniLM and PostgreSQL
         run: |
           export DELAYDESK_DB_PASSWORD="$(openssl rand -hex 32)"
+          docker compose --profile assistant config -q
           docker compose up --build --wait --wait-timeout 90 search
       - name: Verify the number and width of the stored vectors
         run: |
@@ -39,6 +42,8 @@ jobs:
             | grep -Fx '13,384'
       - name: Compare hybrid and keyword results on the same questions
         run: python -m pipeline.evaluate_retrieval --misses --check
+      - name: Check the published answers against the current notes and retrieval results
+        run: docker compose exec -T search python -m pipeline.build_briefings --check
       - if: failure()
         run: docker compose logs search
       - if: always()

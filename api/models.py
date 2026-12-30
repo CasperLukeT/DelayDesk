@@ -6,6 +6,7 @@ from pydantic.alias_generators import to_camel
 
 Policy = Literal["risk", "deadline"]
 Probability = Annotated[float, Field(ge=0, le=1)]
+RetrievalBackend = Literal["keyword", "memory", "pgvector"]
 
 
 class SnapshotRow(BaseModel):
@@ -24,9 +25,12 @@ class PlaybookNote(SnapshotRow):
     source_label: str
 
 
-class RetrievalRequest(BaseModel):
+class Question(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
     question: str = Field(min_length=1, max_length=240)
+
+
+class RetrievalRequest(Question):
     limit: int = Field(default=3, ge=1, le=5)
 
 
@@ -37,8 +41,28 @@ class Evidence(BaseModel):
 
 
 class RetrievalResult(BaseModel):
-    backend: Literal["keyword", "memory", "pgvector"]
+    backend: RetrievalBackend
     matches: list[Evidence]
+
+
+class AnswerPoint(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    note_id: str = Field(pattern=r"^DD-\d{2}$")
+    section: Literal["text", "detail", "action"]
+    text: str = Field(min_length=12, max_length=340)
+
+
+class AnswerDraft(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    points: list[AnswerPoint] = Field(max_length=3)
+
+
+class PlaybookAnswer(AnswerDraft):
+    status: Literal["answered", "no_evidence", "sources_only"]
+    reason: Literal["no_match", "unsupported", "not_configured", "busy", "unavailable", "unverified"] | None = None
+    backend: RetrievalBackend
+    model: str | None = None
+    sources: list[PlaybookNote]
 
 
 class Order(SnapshotRow):

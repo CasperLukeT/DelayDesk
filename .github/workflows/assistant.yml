@@ -1,0 +1,54 @@
+name: Check answers with a local LLM
+
+on:
+  push:
+    branches: ['api/**']
+    paths: ['api/assistant.py', '.github/workflows/assistant.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  answer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      COMPOSE_PROFILES: assistant
+    steps:
+      - uses: actions/checkout@v6
+      - name: Start the assistant with PostgreSQL and Ollama
+        run: |
+          export DELAYDESK_DB_PASSWORD="$(openssl rand -hex 32)"
+          docker compose up --build --wait --wait-timeout 180 assistant
+      - name: Download the instruction model
+        run: docker compose exec -T ollama ollama pull qwen3:4b-instruct
+      - name: Check a cited answer and a question the replay cannot settle
+        run: |
+          python - <<'PY'
+          import json
+          from urllib.request import Request, urlopen
+
+          def ask(question):
+              request = Request("http://127.0.0.1:8002/api/v1/ask",
+                                data=json.dumps({"question": question}).encode(),
+                                headers={"Content-Type": "application/json"})
+              with urlopen(request, timeout=330) as response:
+                  result = json.load(response)
+              print(question, result["status"], result.get("reason"), result["points"])
+              return result
+
+          august = ask("Did the model stay ahead in the second month?")
+          assert august["backend"] == "pgvector"
+          assert august["status"] == "answered" and august["points"]
+          assert august["model"] == "qwen3:4b-instruct"
+          assert august["sources"][0]["id"] == "DD-02"
+          assert all(point["note_id"] == "DD-02" for point in august["points"])
+
+          savings = ask("How much did Olist save by using express delivery?")
+          assert savings["status"] == "no_evidence" and not savings["points"]
+          PY
+      - if: failure()
+        run: docker compose logs --tail 60 assistant ollama
+      - if: always()
+        run: docker compose down

@@ -56,4 +56,6 @@ python -m pipeline.fetch_encoder web/public/encoder
 python -m pipeline.embed_playbook web/public/encoder
 ```
 
+If the note text changed, rebuild the assistant image and [refresh the saved answers](answers.md#refresh-the-examples) so the citations reflect the new edition.
+
 The [download script](../pipeline/fetch_encoder.py) checks the pinned [ONNX conversion](https://huggingface.co/Xenova/all-MiniLM-L6-v2/tree/751bff37182d3f1213fa05d7196b954e230abad9) against file hashes. The API checks that the saved vectors correspond to the current text and model revision before loading them. [Search component credits and licences](../web/public/search-licenses.txt).
