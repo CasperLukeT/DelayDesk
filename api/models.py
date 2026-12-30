@@ -24,6 +24,23 @@ class PlaybookNote(SnapshotRow):
     source_label: str
 
 
+class RetrievalRequest(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
+    question: str = Field(min_length=1, max_length=240)
+    limit: int = Field(default=3, ge=1, le=5)
+
+
+class Evidence(BaseModel):
+    note: PlaybookNote
+    keyword_rank: int | None
+    cosine: float | None = Field(description="Cosine similarity, not a probability")
+
+
+class RetrievalResult(BaseModel):
+    backend: Literal["keyword", "memory", "pgvector"]
+    matches: list[Evidence]
+
+
 class Order(SnapshotRow):
     id: str
     seller: str = Field(pattern=r"^[0-9A-F]{8}$", description="Stable seller code within the replay")

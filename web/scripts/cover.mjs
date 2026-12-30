@@ -27,6 +27,28 @@ try {
     await page.getByRole('article', { name: 'What changed in August?' }).waitFor()
     await page.locator('img[src="./handbook.svg"]').evaluate(img => img.decode())
     await page.screenshot({ path: 'dist/playbook.png', animations: 'disabled', fullPage: true })
+
+    if (process.argv.includes('--verify-search')) {
+      page.on('pageerror', error => console.error('::error::' + error.message))
+      page.on('console', message => {
+        if (message.text().startsWith('Semantic search unavailable')) console.error('::error::' + message.text())
+      })
+      const input = page.getByRole('textbox', { name: 'Search the playbook' })
+      const toggle = page.getByRole('switch', { name: 'Search by meaning' })
+      await input.fill('Did the model stay ahead in the second month?')
+      await page.getByText('No matching notes').waitFor()
+      await toggle.click()
+      await page.getByText('MiniLM on this device', { exact: true }).waitFor()
+      await page.getByRole('article', { name: 'What changed in August?' }).waitFor()
+      await page.context().setOffline(true)
+      await page.getByRole('button', { name: 'Do cancellations count?' }).click()
+      await page.getByRole('article', { name: 'Which orders were excluded?' }).waitFor()
+      await page.setViewportSize({ width: 320, height: 740 })
+      await page.waitForFunction(() => document.documentElement.scrollWidth <= window.innerWidth)
+      await toggle.click()
+      await page.getByText('No matching notes').waitFor()
+      await page.context().setOffline(false)
+    }
   } finally {
     await browser.close()
   }

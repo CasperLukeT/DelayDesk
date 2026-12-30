@@ -2,20 +2,21 @@ name: Publish the dispatch planner
 
 on:
   push:
-    branches: [main]
-    paths: ['web/**', '.github/workflows/pages.yml']
+    branches: [main, 'data/**']
+    paths: ['web/**', 'api/encoder.py', 'pipeline/fetch_encoder.py', '.github/workflows/pages.yml']
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: pages
+  group: pages-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
@@ -27,14 +28,18 @@ jobs:
         working-directory: web
       - run: npm run build
         working-directory: web
-      - name: Capture the planner for the README
-        run: npm run cover
+      - name: Package the pinned MiniLM model for on-device search
+        run: python -m pipeline.fetch_encoder web/dist/encoder
+      - name: Capture the planner and check search offline
+        run: npm run cover -- --verify-search
         working-directory: web
       - uses: actions/upload-pages-artifact@v4
+        if: github.ref == 'refs/heads/main'
         with:
           path: web/dist
 
   deploy:
+    if: github.ref == 'refs/heads/main'
     needs: build
     runs-on: ubuntu-latest
     permissions:

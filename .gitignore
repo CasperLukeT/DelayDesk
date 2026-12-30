@@ -9,6 +9,8 @@
 *.sqlite*
 data/raw/
 artifacts/
+web/public/encoder/
+*.onnx
 *.pem
 *.key
 

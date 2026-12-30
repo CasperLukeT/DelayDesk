@@ -2,11 +2,13 @@ import { useEffect, useRef, useState } from 'react'
 import {
   ArrowRight, ArrowUpRight, BookOpen, Check, ChevronRight, ClipboardList, Link2, Search, X,
 } from 'lucide-react'
-import { loadPlaybook, search, type Index, type Note } from './playbookSearch'
+import { loadPlaybook, type Index, type Note } from './playbookSearch'
+import { useNoteSearch } from './useNoteSearch'
 import './playbook.css'
 
 type Props = { navigate: (view: Note['view']) => void, repo: string }
 const suggestions = ['What changed in August?', 'São Paulo', 'Break-even', 'Model inputs']
+const questions = ['Did the model stay ahead in the second month?', 'Do cancellations count?', 'Break-even']
 const views = { planner: 'Planner', performance: 'Performance', segments: 'Segments', budget: 'Budget' }
 const citation = () => location.hash.split('/')[1]?.toUpperCase() ?? ''
 const path = (id: string) => '#playbook' + (id ? '/' + id : '')
@@ -56,7 +58,8 @@ function Handbook({ index, ...props }: Props & { index: Index }) {
   const reader = useRef<HTMLDivElement>(null)
   const input = useRef<HTMLInputElement>(null)
   const kinds = [...new Set(index.notes.map(note => note.kind))]
-  const matches = search(index, query, index.notes.length).filter(note => !kind || note.kind === kind)
+  const search = useNoteSearch(index, query)
+  const matches = search.notes.filter(note => !kind || note.kind === kind)
   const active = selected ? matches.find(note => note.id === selected) : matches[0]
 
   useEffect(() => {
@@ -106,7 +109,7 @@ function Handbook({ index, ...props }: Props & { index: Index }) {
           <BookOpen size={15} />{index.notes.length} notes<ArrowUpRight size={14} />
         </a>
       </div>
-      <form role="search" onSubmit={event => { event.preventDefault(); if (active) read(active.id) }}>
+      <form role="search" onSubmit={event => { event.preventDefault(); if (active && !search.busy) read(active.id) }}>
         <Search size={20} />
         <input ref={input} aria-label="Search the playbook" placeholder="Search by question, topic or note ID…"
           maxLength={240} value={query} onChange={event => filter(event.target.value, kind)}
@@ -116,8 +119,16 @@ function Handbook({ index, ...props }: Props & { index: Index }) {
         </button>}
       </form>
       <div className="suggested-searches">
-        {suggestions.map(text => <button key={text} onClick={() => filter(text)}>{text}</button>)}
+        {(search.enabled ? questions : suggestions).map(text =>
+          <button key={text} onClick={() => filter(text)}>{text}</button>)}
       </div>
+      {search.available && <div className="semantic-mode">
+        <button role="switch" aria-checked={search.enabled} onClick={() => {
+          if (query.trim()) show('')
+          search.toggle()
+        }}><i />Search by meaning</button>
+        <span role="status">{search.status}</span>
+      </div>}
     </section>
     <div className="playbook-layout">
       <section className="panel note-browser" aria-label="Playbook notes">
@@ -137,13 +148,14 @@ function Handbook({ index, ...props }: Props & { index: Index }) {
             <span>{note.id}</span>{note.title}<ChevronRight size={16} />
           </button>)}
         </div>
-        <p>Search runs in your browser. Select a note to see its source.</p>
+        <p>{search.enabled ? 'Results combine keywords and meaning.' : 'Keyword search runs in your browser.'}
+          {' '}Select a note to see its source.</p>
       </section>
       <div className="reader-wrap" ref={reader}>
         {active ? <Reader key={active.id} note={active} {...props} /> :
           <section className="panel note-empty" role="status">
             <Search size={28} />
-            <h2>{selected ? 'This citation is unavailable' : 'No matching notes'}</h2>
+            <h2>{search.busy ? 'Searching the playbook…' : selected ? 'This citation is unavailable' : 'No matching notes'}</h2>
             <p>Try a topic such as delivery deadlines, cancellations or seller history.</p>
             <button className="secondary" onClick={() => filter('')}>Browse all notes</button>
           </section>}

@@ -22,9 +22,22 @@
 .suggested-searches { position: relative; display: flex; flex-wrap: wrap; gap: 8px; width: 66% }
 .suggested-searches button {
   font-size: 12px; font-weight: 480; color: #e2e2f5; background: #ffffff0f;
+  white-space: normal; text-align: left; line-height: 1.4;
   border: 1px solid #ffffff27; padding: 6px 11px; border-radius: 20px;
 }
 .suggested-searches button:not(:disabled):hover { color: #99ffdf; background: #ffffff17; border-color: #9af4de70 }
+.semantic-mode {
+  position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px;
+  margin-top: 16px; color: #c3c6e2; font-size: 12px;
+}
+.semantic-mode button { color: white; font-size: 13px; font-weight: 560 }
+.semantic-mode button:not(:disabled):hover { color: #99ffdf }
+.semantic-mode i { width: 31px; border-radius: 12px; padding: 3px; background: #696f98 }
+.semantic-mode i::before {
+  display: block; content: ''; height: 12px; width: 12px; border-radius: 50%; background: white;
+}
+.semantic-mode [aria-checked=true] i { background: #68edcf }
+.semantic-mode [aria-checked=true] i::before { transform: translateX(13px); background: #15284a }
 .playbook-layout { display: grid; grid-template-columns: minmax(332px, 1fr) minmax(0, 1.94fr); gap: 22px }
 .note-browser { display: flex; flex-direction: column; min-width: 0; overflow: hidden }
 .note-browser .panel-header { padding: 15px 20px; border-bottom: 1px solid var(--line) }

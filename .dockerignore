@@ -2,6 +2,9 @@
 !api/
 !api/*.py
 !api/requirements.txt
+!api/search-requirements.txt
+!pipeline/
+!pipeline/fetch_encoder.py
 !web/
 !web/index.html
 !web/package.json
@@ -19,3 +22,5 @@
 **/*.pem
 **/*.zip
 **/*.csv
+**/*.onnx
+web/public/encoder/**

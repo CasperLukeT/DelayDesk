@@ -52,7 +52,9 @@ The simulator fills each queue up to the daily capacity, spend limit and number 
 
 ## From a question to the evidence
 
-Open the [dispatch playbook](https://casperluket.github.io/DelayDesk/#playbook/DD-02) and try “What changed in August?” or “Break-even”. Each note links to the analysis behind it and suggests a next step. Copy the note link to share the same finding with someone else.
+Open the [dispatch playbook](https://casperluket.github.io/DelayDesk/#playbook) and try **“Did the model stay ahead in the second month?”** The keywords alone miss it. Turn on **Search by meaning** to find [the July and August comparison](https://casperluket.github.io/DelayDesk/#playbook/DD-02). Each note links to its source and suggests a next step.
+
+The first search by meaning loads about 36 MB. The model runs in your browser and your question stays on your device.
 
 <details>
 <summary>Preview the playbook</summary>
@@ -69,7 +71,7 @@ Open the [dispatch playbook](https://casperluket.github.io/DelayDesk/#playbook/D
 4. [React and TypeScript](web/src) rank each day's orders and compare both strategies at equal capacity. Recharts plots the cumulative results. The public demo reads a compact, anonymised snapshot on GitHub Pages.
 5. [FastAPI](api/main.py) makes the same decisions available to other applications. The Docker build serves the dashboard and API together. It loads the scores once and checks them against the published order counts.
 6. [PostgreSQL and dbt](warehouse/) rebuild both queues from approval data, then join the outcomes. Analysts can compare all 50 capacity settings and explore patterns by seller, category and destination.
-7. [The playbook](playbook/) separates observations, methods, scenarios and guidance. A [BM25 index](api/lexical.py) ranks the notes by keyword relevance. The demo searches locally once the index has loaded.
+7. [Playbook search](playbook/search.md) combines BM25 keyword matches with MiniLM embeddings. The browser scores the notes locally. The optional FastAPI service uses pgvector in PostgreSQL.
 
 ## Which orders counted?
 
@@ -103,7 +105,7 @@ curl "http://127.0.0.1:8000/api/v1/compare?start=2018-07-01&end=2018-07-31&capac
 
 The queue omits outcomes by default. Append `&reveal=true` to see how many deliveries arrived late. Use `GET /api/v1/days` for available dates. The full historical snapshot at `GET /api/v1/replay` includes recorded outcomes.
 
-Search the handbook with [`GET /api/v1/playbook?q=Sao%20Paulo`](http://127.0.0.1:8000/api/v1/playbook?q=Sao%20Paulo). Resolve a citation by its ID, for example [DD-03](http://127.0.0.1:8000/api/v1/playbook/DD-03). After editing the Markdown notes, run `python -m pipeline.build_playbook` from the repository root.
+Search the handbook with [`GET /api/v1/playbook?q=Sao%20Paulo`](http://127.0.0.1:8000/api/v1/playbook?q=Sao%20Paulo) or look up a citation such as [DD-03](http://127.0.0.1:8000/api/v1/playbook/DD-03). For semantic search, [start the pgvector profile](playbook/search.md#run-the-search-service).
 
 The [optional warehouse](warehouse/README.md) runs in a separate Compose profile. Its setup guide includes a query for states where actual delays exceeded the forecast.
 

@@ -1,0 +1,45 @@
+name: Check playbook retrieval
+
+on:
+  push:
+    branches: [main, 'data/**', 'api/**']
+    paths:
+      - 'api/**'
+      - 'pipeline/*playbook.py'
+      - 'pipeline/fetch_encoder.py'
+      - 'pipeline/evaluate_retrieval.py'
+      - 'web/public/embeddings.json'
+      - 'web/public/playbook.json'
+      - 'playbook/questions.json'
+      - Dockerfile
+      - .dockerignore
+      - compose.yaml
+      - .github/workflows/retrieval.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  retrieve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      COMPOSE_PROFILES: search
+    steps:
+      - uses: actions/checkout@v6
+      - name: Start FastAPI with MiniLM and PostgreSQL
+        run: |
+          export DELAYDESK_DB_PASSWORD="$(openssl rand -hex 32)"
+          docker compose up --build --wait --wait-timeout 90 search
+      - name: Verify the number and width of the stored vectors
+        run: |
+          docker compose exec -T postgres psql -X -U delaydesk -d delaydesk --csv -t -v ON_ERROR_STOP=1 \
+            -c 'select count(*), min(vector_dims(embedding)) from delaydesk_search.notes' \
+            | grep -Fx '13,384'
+      - name: Compare hybrid and keyword results on the same questions
+        run: python -m pipeline.evaluate_retrieval --misses --check
+      - if: failure()
+        run: docker compose logs search
+      - if: always()
+        run: docker compose down

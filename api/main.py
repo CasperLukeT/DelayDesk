@@ -1,6 +1,7 @@
 """Serve the same historical orders as the public planner."""
 
 import json
+import os
 from datetime import date
 from pathlib import Path
 from typing import Annotated
@@ -10,12 +11,17 @@ from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.staticfiles import StaticFiles
 
 from . import dispatch, lexical
-from .models import Comparison, Day, PlaybookNote, Policy, Queue, Replay
+from .models import Comparison, Day, Evidence, PlaybookNote, Policy, Queue, Replay, RetrievalRequest, RetrievalResult
+from .retrieval import Retriever
 
 WEB = Path(__file__).resolve().parents[1] / "web"
 history = Replay.model_validate_json((WEB / "public/replay.json").read_bytes())
 playbook = json.loads((WEB / "public/playbook.json").read_bytes())
 notes = {note["id"]: PlaybookNote.model_validate(note) for note in playbook["notes"]}
+retriever = Retriever(
+    playbook, os.getenv("DELAYDESK_ENCODER", ""),
+    use_postgres=os.getenv("DELAYDESK_VECTOR_STORE") == "pgvector",
+)
 
 app = FastAPI(
     title="DelayDesk",
@@ -36,7 +42,7 @@ Capacity = Annotated[int, Query(ge=1, le=50, description="Maximum orders to fast
 
 @app.get("/healthz", tags=["Service"])
 def health():
-    return {"status": "ok", "orders": history.metrics.orders}
+    return {"status": "ok", "orders": history.metrics.orders, "retrieval": retriever.mode}
 
 
 @router.get("/days", tags=["Dispatch"])
@@ -90,6 +96,16 @@ def find_notes(
     """Browse the handbook or retrieve matching notes with their source references."""
     count = limit or (5 if q.strip() else len(notes))
     return [notes[key] for key in lexical.search(playbook, q, count)]
+
+
+@router.post("/retrieve", tags=["Playbook"])
+def retrieve(request: RetrievalRequest) -> RetrievalResult:
+    """Find source notes by meaning and keywords when the local encoder is available."""
+    matches = retriever.search(request.question, request.limit)
+    return RetrievalResult(backend=retriever.mode, matches=[
+        Evidence(note=notes[hit.id], cosine=hit.cosine, keyword_rank=hit.keyword_rank)
+        for hit in matches
+    ])
 
 
 @router.get("/playbook/{note_id}", tags=["Playbook"])
