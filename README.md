@@ -29,7 +29,18 @@ Both queues had up to 20 slots per day. They used 1,069 each. Random selection a
 3. [XGBoost and scikit-learn](pipeline/build.py) learn from 63,352 earlier orders and calibrate probabilities on 6,327 May orders. The replay starts in July. No outcome from the order being scored enters its features.
 4. [React and TypeScript](web/src) rank each day's orders and compare both strategies at equal capacity. Recharts plots the cumulative results. The browser reads a compact, anonymised snapshot, so the demo needs no login or server.
 
-The replay groups approvals by day and excludes cancelled, undelivered and multi-seller orders. This makes comparisons reproducible but limits what they can tell us about a live queue. Map arcs connect states and do not trace actual carrier journeys.
+## Which orders counted?
+
+Of 12,661 approvals in the replay period, 12,171 had a completed delivery, a single seller and usable timestamps. The remaining 490 matter. In a live queue, you would not know at approval which orders would eventually be cancelled. The results here describe completed deliveries.
+
+Open [Performance](https://casperluket.github.io/DelayDesk/#performance) and switch **Order coverage** between the replay dates and the full dataset. Each excluded order counts once, even when it fails several checks.
+
+<details>
+<summary>See the breakdown for the replay dates</summary>
+
+![Order counts and reasons for exclusion](https://casperluket.github.io/DelayDesk/coverage.png)
+
+</details>
 
 ## Run locally
 
@@ -41,12 +52,14 @@ npm ci
 npm run dev
 ```
 
-The example data is included. To rebuild it from the original CSV archive, download [Olist's public dataset](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce) and run these commands from the repository root in a Python 3.12 environment.
+The demo includes all the data it needs. To reproduce the results from [Olist's original files](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce), use Python 3.12 from the repository root.
 
 ```sh
 python -m pip install -r pipeline/requirements.txt
-python pipeline/build.py /path/to/olist.zip
+python pipeline/build.py data/raw/olist.zip --download
 ```
+
+The command reuses an existing ZIP. It checks the [seven input files](pipeline/source.lock.json), then reconciles order counts, item counts, merchandise and freight against the source before applying exclusions. Add `--audit-only` to see the counts without training the model or replacing the demo snapshot.
 
 ## Data credits
 

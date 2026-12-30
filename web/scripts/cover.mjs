@@ -10,6 +10,10 @@ try {
     await page.getByRole('table').getByRole('button').first().waitFor()
     await page.evaluate(() => document.fonts.ready)
     await page.screenshot({ path: 'dist/planner.png', animations: 'disabled' })
+
+    await page.goto('http://127.0.0.1:4173/#performance')
+    const coverage = page.getByRole('region', { name: 'Order coverage' })
+    await coverage.screenshot({ path: 'dist/coverage.png', animations: 'disabled' })
   } finally {
     await browser.close()
   }

@@ -14,7 +14,16 @@ export type Order = {
   delay: number
 }
 
+export type OrderCounts = {
+  orders: number
+  items: number
+  included: number
+  includedItems: number
+  excluded: Record<string, number>
+}
+
 export type Replay = {
+  coverage: { source: OrderCounts, replay: OrderCounts }
   metrics: {
     train: number
     calibration: number

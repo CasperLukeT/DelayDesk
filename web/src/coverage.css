@@ -1,0 +1,35 @@
+.coverage { margin-top: 22px; padding: 22px 26px; font-size: 13px; font-variant-numeric: tabular-nums }
+.coverage h2 svg { color: var(--primary) }
+.coverage .segments { width: auto; margin: 0 }
+.coverage .segments button { height: 31px; padding: 0 14px; font-size: 12px }
+.coverage-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7%; margin: 20px 0 }
+.coverage-stat { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin: 10px 0; font-weight: 560 }
+.coverage-stat strong { font: 760 34px/1.2 Manrope, sans-serif; letter-spacing: -1.2px }
+.coverage-track { display: block; overflow: hidden; background: var(--line); height: 7px; border-radius: 6px }
+.coverage-track i { display: block; min-width: 2px; height: 100%; background: #138575; border-radius: inherit }
+.coverage-grid p { line-height: 1.65 }
+.coverage-grid .coverage-track + p { margin-top: 16px }
+.coverage h3 { margin: 0 0 10px; font: 620 14px/1.5 Inter, sans-serif; letter-spacing: -.15px }
+.coverage dl { display: grid; gap: 8px }
+.coverage dl div { display: grid; align-items: center; grid-template-columns: minmax(162px, 1fr) 1fr; gap: 10px }
+.coverage dt { color: #535a71 }
+.coverage dd { display: grid; grid-template-columns: 1fr 50px; align-items: center; text-align: right; font-weight: 580 }
+.coverage dd .coverage-track { height: 5px }
+.coverage dd i { background: #8d7cee }
+.coverage-foot { border-top: 1px solid var(--line); padding-top: 14px; line-height: 1.65 }
+
+@media (max-width: 1140px) {
+  .coverage { margin-top: 16px }
+}
+@media (max-width: 800px) {
+  .coverage-grid { grid-template-columns: 1fr; gap: 20px }
+  .coverage { padding: 18px }
+}
+@media (max-width: 560px) {
+  .coverage .panel-header { align-items: stretch; flex-direction: column }
+  .coverage h2 { justify-content: flex-start }
+  .coverage .segments button { padding: 0 6px }
+  .coverage-stat { gap: 4px 10px }
+  .coverage dl div { grid-template-columns: minmax(0, 1.6fr) minmax(68px, 1fr) }
+  .coverage dd { grid-template-columns: 1fr 43px }
+}

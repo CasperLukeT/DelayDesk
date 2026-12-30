@@ -11,7 +11,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import average_precision_score, brier_score_loss, roc_auc_score
 from xgboost import XGBClassifier
 
-from data import load_orders, make_features
+from data import REPLAY_END, REPLAY_START, load_orders, make_features
 
 PUBLIC = Path(__file__).resolve().parents[1] / "web/public"
 CATEGORIES = {
@@ -34,7 +34,7 @@ def replay(orders: pd.DataFrame) -> dict:
     # A late label is known once the promised calendar day has ended.
     train = (orders.day < "2018-04-01") & (orders.promised < "2018-05-01")
     calibrate = orders.day.between("2018-05-01", "2018-05-31") & (orders.promised < "2018-07-01")
-    holdout = orders.day.between("2018-07-01", "2018-08-26")
+    holdout = orders.day.between(REPLAY_START, REPLAY_END)
     model = XGBClassifier(
         n_estimators=180, learning_rate=0.055, max_depth=4, min_child_weight=20,
         subsample=0.9, colsample_bytree=0.9, random_state=27, n_jobs=4,
@@ -77,8 +77,18 @@ def replay(orders: pd.DataFrame) -> dict:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("archive", type=Path, help="Olist CSV download from Kaggle, still zipped")
+    parser.add_argument("--download", action="store_true", help="Download the ZIP only if missing")
+    parser.add_argument("--audit-only", action="store_true", help="Report order coverage without fitting the model")
     parser.add_argument("--out", type=Path, default=PUBLIC / "replay.json")
     args = parser.parse_args()
-    result = replay(load_orders(args.archive))
+    orders, counts = load_orders(args.archive, args.download)
+    print(json.dumps(counts, indent=2))
+    if args.audit_only:
+        raise SystemExit(0)
+    result = replay(orders)
+    if sum(map(len, result["days"].values())) != counts["replay"]["included"]:
+        raise ValueError("Replay size differs from the eligible order count")
+    result["coverage"] = counts
     args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(json.dumps(result, allow_nan=False, separators=(",", ":")) + "\n", encoding="utf-8")
+    args.out.write_text(json.dumps(result, allow_nan=False, separators=(",", ":")) + "\n",
+                        encoding="utf-8", newline="\n")

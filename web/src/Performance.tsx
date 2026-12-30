@@ -3,6 +3,7 @@ import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YA
 import { BarChart3, ArrowRight } from 'lucide-react'
 import { compare, format, percent, type Replay } from './domain'
 import { Capacity } from './Controls'
+import { Coverage } from './Coverage'
 
 const series = [
   { key: 'deadline', name: 'Earliest deadline', color: '#097969' },
@@ -57,6 +58,7 @@ export default function Performance({ data, capacity, setCapacity, goBack }: {
           and {format(m.orders - m.late)} on-time deliveries.</p>
       </section>
     </div>
+    {data.coverage && <Coverage counts={data.coverage} />}
     <section className="panel diagnostics">
       <h2>Model checks</h2>
       <div className="metric-list">

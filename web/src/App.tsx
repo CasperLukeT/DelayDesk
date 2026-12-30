@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import {
   ArrowUpRight, ChartNoAxesCombined, CircleHelp, Eye, EyeOff, Github, History, LayoutDashboard,
 } from 'lucide-react'
@@ -11,12 +11,16 @@ import { rank, type Policy, type Replay } from './domain'
 const Performance = lazy(() => import('./Performance'))
 const repo = 'https://github.com/CasperLukeT/DelayDesk'
 
+function currentPage() {
+  return location.hash === '#performance' ? 'report' : 'planner'
+}
+
 export default function App({ data }: { data: Replay }) {
   const [day, setDay] = useState('2018-08-01')
   const [revealed, setRevealed] = useState(false)
   const [capacity, setCapacity] = useState(20)
   const [policy, setPolicy] = useState<Policy>('risk')
-  const [page, setPage] = useState<'planner' | 'report'>('planner')
+  const [page, setPage] = useState(currentPage)
   const [guide, setGuide] = useState(false)
   const dates = Object.keys(data.days)
   const orders = data.days[day]
@@ -24,8 +28,14 @@ export default function App({ data }: { data: Replay }) {
   const selected = ranked.slice(0, capacity)
   const other = policy === 'risk' ? 'deadline' : 'risk'
 
-  function navigate(target: typeof page) {
-    setPage(target)
+  useEffect(() => {
+    const sync = () => setPage(currentPage())
+    window.addEventListener('hashchange', sync)
+    return () => window.removeEventListener('hashchange', sync)
+  }, [])
+
+  function navigate(target: 'report' | 'planner') {
+    location.hash = target === 'report' ? 'performance' : 'planner'
     window.scrollTo(0, 0)
   }
 
