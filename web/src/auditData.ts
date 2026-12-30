@@ -1,12 +1,11 @@
-import { downloadCsv } from './domain'
+import { downloadCsv, type Period } from './domain'
 
-export const periods = { all: 'Full replay', july: '1–31 Jul', august: '1–26 Aug' }
+export { periods, type Period } from './domain'
 export const models = { planner: 'Planner', refit: 'Refit', logistic: 'Logistic' }
 export const rules = {
   deadline: 'Earliest deadline', planner: 'Planner · XGBoost', refit: 'Refit · XGBoost',
   logistic: 'Logistic regression', random: 'Random, expected',
 }
-export type Period = keyof typeof periods
 export type Model = keyof typeof models
 export type Rule = keyof typeof rules
 export const widerRules = ['deadline', 'refit', 'logistic'] as const

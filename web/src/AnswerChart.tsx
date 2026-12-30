@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { compare, late, percent, policies, type Replay } from './domain'
-import { defaults, estimate, evaluateQueues } from './budget'
+import { baselineQueues, rules } from './budget'
 import type { Topic } from './assistantData'
 
 type Row = { label: string, values: number[], tone?: string }
@@ -56,14 +56,14 @@ function comparison(key: Topic, days: Replay['days']): Chart | null {
   if (key === 'forecast') return {
     title: 'Delays among selected orders',
     legend: ['Forecast', 'Recorded'],
-    rows: evaluateQueues(days, slots).map(queue => ({
-      label: policies[queue.policy], values: [queue.forecast, queue.recorded],
+    rows: baselineQueues(days, slots).map(queue => ({
+      label: rules[queue.policy], values: [queue.forecast, queue.recorded],
     })),
   }
   if (key === 'cost') return {
     title: 'Delays to prevent at R$ 4 per upgrade and R$ 80 per delay', unit: 'percent',
-    rows: evaluateQueues(days, slots).map(queue => ({
-      label: policies[queue.policy], values: [estimate(queue, defaults, 400, 8000).breakEven],
+    rows: baselineQueues(days, slots).map(queue => ({
+      label: rules[queue.policy], values: [queue.breakEven],
       tone: queue.policy === 'deadline' ? 'mint' : 'lilac',
     })),
   }

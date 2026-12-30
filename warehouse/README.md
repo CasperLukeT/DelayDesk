@@ -11,7 +11,9 @@ docker compose --profile warehouse run --rm --build warehouse
 docker compose --profile warehouse exec postgres psql -U delaydesk -d delaydesk
 ```
 
-The first command starts PostgreSQL 17 on the internal Compose network, loads the snapshot and runs dbt. The second opens a SQL prompt. Try the [monthly report](policy_report.sql) or look for destinations where more orders arrived late than the model expected.
+The first command starts PostgreSQL 17 on the internal Compose network, loads the snapshot and runs dbt. The second opens a SQL prompt. Try the [monthly report](policy_report.sql) or the [budget comparison](budget_report.sql). The [budget walkthrough](budget.md) explains how to change the upgrade fee, the assumed loss and the share of delays prevented.
+
+To find destinations where more orders arrived late than the model expected, run the following query.
 
 ```sql
 select

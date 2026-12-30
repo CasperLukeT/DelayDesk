@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { ArrowUpRight, Check, ChevronDown, Eye, EyeOff, Info, Route } from 'lucide-react'
 import states from './brazil.json'
 import { dateLabel, format, money, percent, policies, rank, type Order, type Policy } from './domain'
-import { describe, displayValue, explain, probability, type Explanation, type Factor } from './explanation'
+import { describe, displayValue, explain, probability, type Explanation, type Factor, type ScoredOrder } from './explanation'
 import { orderPath } from './orderLink'
 import { Dialog } from './Dialog'
 import CopyLink from './CopyLink'
@@ -128,7 +128,7 @@ function Breakdown({ report }: { report: Explanation }) {
   </section>
 }
 
-function ScoreExplanation({ item, day }: Pick<Props, 'item' | 'day'>) {
+export function ScoreExplanation({ item, day }: { item: ScoredOrder, day: string }) {
   const [report, setReport] = useState<Explanation>()
   const [failed, setFailed] = useState(false)
   const [attempt, setAttempt] = useState(0)

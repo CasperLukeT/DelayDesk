@@ -1,5 +1,6 @@
 import { format, money, type Order } from './domain'
 
+export type ScoredOrder = Pick<Order, 'risk' | 'id'>
 type Field = {
   key: string
   label: string
@@ -26,7 +27,7 @@ async function readJson<T>(url: string): Promise<T> {
   return response.json()
 }
 
-async function fromSnapshot(month: string, order: Order): Promise<Explanation> {
+async function fromSnapshot(month: string, order: ScoredOrder): Promise<Explanation> {
   if (!months.has(month)) {
     const path = import.meta.env.BASE_URL + 'explanations/' + month + '.json'
     months.set(month, readJson<Month>(path))
@@ -42,7 +43,7 @@ async function fromSnapshot(month: string, order: Order): Promise<Explanation> {
   }
 }
 
-export async function explain(day: string, order: Order) {
+export async function explain(day: string, order: ScoredOrder) {
   const month = day.slice(0, 7)
   try {
     const report = import.meta.env.MODE === 'service'

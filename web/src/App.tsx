@@ -11,6 +11,7 @@ import OrderDetails from './OrderDetails'
 import { orderPath, requestedOrder } from './orderLink'
 import { rank, type Policy, type Replay } from './domain'
 import { defaults } from './budget'
+import { requestedBudget } from './budgetLink'
 import mark from './mark.svg'
 
 const Performance = lazy(() => import('./Performance'))
@@ -25,7 +26,7 @@ function currentPage(): Page {
   if (location.hash === '#performance') return 'performance'
   if (location.hash.split('/')[0] === '#segments') return 'segments'
   if (location.hash.split('/')[0] === '#audit') return 'audit'
-  if (location.hash === '#budget') return 'budget'
+  if (location.hash.split('?')[0] === '#budget') return 'budget'
   if (location.hash.split('/')[0] === '#playbook') return 'playbook'
   if (location.hash.split('/')[0] === '#assistant') return 'assistant'
   return 'planner'
@@ -33,11 +34,12 @@ function currentPage(): Page {
 
 export default function App({ data }: { data: Replay }) {
   const [detail, setDetail] = useState(() => requestedOrder(data))
+  const [initialBudget] = useState(() => requestedBudget(data.days))
   const [day, setDay] = useState(detail?.day ?? '2018-08-01')
   const [revealed, setRevealed] = useState(false)
-  const [capacity, setCapacity] = useState(detail?.capacity ?? 20)
+  const [capacity, setCapacity] = useState(detail?.capacity ?? initialBudget?.capacity ?? 20)
   const [policy, setPolicy] = useState<Policy>(detail?.policy ?? 'risk')
-  const [scenario, setScenario] = useState(defaults)
+  const [scenario, setScenario] = useState(initialBudget?.scenario ?? defaults)
   const [page, setPage] = useState<Page>(currentPage)
   const [guide, setGuide] = useState(false)
   const dates = Object.keys(data.days)
@@ -61,6 +63,11 @@ export default function App({ data }: { data: Replay }) {
       const link = requestedOrder(data)
       setPage(currentPage())
       setDetail(link)
+      const budget = requestedBudget(data.days)
+      if (budget !== undefined) {
+        setCapacity(budget?.capacity ?? 20)
+        setScenario(budget?.scenario ?? defaults)
+      }
       if (link) {
         setDay(link.day)
         setCapacity(link.capacity)

@@ -1,6 +1,8 @@
 import states from './brazil.json'
 
 export type StateCode = keyof typeof states
+export const periods = { all: 'Full replay', july: '1–31 Jul', august: '1–26 Aug' }
+export type Period = keyof typeof periods
 export type Policy = 'risk' | 'deadline'
 export type Order = {
   id: string
@@ -56,7 +58,7 @@ export function dateLabel(iso: string, days = 0, full = false) {
   })
 }
 
-export function rank(orders: Order[], policy: Policy) {
+export function rank<T extends Pick<Order, 'risk' | 'days' | 'id'>>(orders: T[], policy: Policy) {
   return [...orders].sort((a, b) => {
     const delta = policy === 'risk' ? b.risk - a.risk : a.days - b.days
     return delta || a.id.localeCompare(b.id)

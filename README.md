@@ -61,16 +61,18 @@ Open [Segments](https://casperluket.github.io/DelayDesk/#segments) to compare de
 
 ## Would faster shipping pay for itself?
 
-Suppose each fast-track costs R$ 4 and each late delivery costs R$ 80. The earliest-deadline queue would cost R$ 4,276 over the replay. To cover that spend, faster shipping would need to prevent about **47% of its 113 delays**. The model's queue would need to prevent **70% of its 76 delays**.
+Suppose each upgrade costs R$ 4, each delay costs R$ 80 and faster shipping prevents half of delays. An order needs more than a **10% chance of arriving late** to justify the fee. The [expected value rule](https://casperluket.github.io/DelayDesk/#budget) leaves 150 slots open and spends R$ 600 less than filling the risk queue.
 
-Try [the same budget with the model forecast](https://casperluket.github.io/DelayDesk/#budget) by switching from **Recorded delays** to **Model forecast**. The ranking flips. The model expected 175.5 delays in its own queue and just 59.3 in the deadline queue. The gap matters when deciding whether to pay for a faster service.
+Would you fund it? The model forecasts a **R$ 2,858 surplus**. Using recorded delays instead gives an **R$ 836 shortfall**. Both estimates depend on the assumed costs and prevention rate. Olist provides no evidence of what an upgrade would have changed.
 
 <details>
 <summary>Explore the assumptions and break-even points</summary>
 
-[![Budget simulator comparing the two dispatch rules as the share of delays prevented changes](https://casperluket.github.io/DelayDesk/budget.png)](https://casperluket.github.io/DelayDesk/#budget)
+[![Budget simulator comparing three dispatch rules as the share of delays prevented changes](https://casperluket.github.io/DelayDesk/budget.png)](https://casperluket.github.io/DelayDesk/#budget)
 
-The simulator fills each queue up to the daily capacity, spend limit and number of orders available. Every selected order incurs the extra shipping cost. Only prevented delays contribute to avoided loss. All costs and intervention effects are editable assumptions. Export a CSV to keep the inputs alongside both results.
+Try [adding 20% of order value to the loss](https://casperluket.github.io/DelayDesk/#budget?share=20). Order **#FB719725** moves from 17th by risk to first by expected value on 1 August. Open it to see the calculation. Select **Show cutoff** to compare the last order that gets a slot and the first one left out.
+
+[Follow the decision from one order to the full budget](warehouse/budget.md) · [Reproduce the comparison in SQL](warehouse/budget_report.sql)
 
 </details>
 
