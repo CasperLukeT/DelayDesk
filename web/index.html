@@ -3,12 +3,21 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#181a37" />
-    <meta name="description" content="Pick orders to fast-track, reveal actual delivery outcomes and compare XGBoost with an earliest-deadline rule on historic Olist orders." />
-    <title>DelayDesk · Dispatch planner</title>
-    <meta property="og:title" content="DelayDesk · Which orders would you fast-track?" />
-    <meta property="og:description" content="Replay 12,171 real orders and see how a simple shipping rule compares with XGBoost." />
-    <meta property="og:image" content="https://casperluket.github.io/DelayDesk/planner.png" />
+    <meta name="theme-color" content="#151125" />
+    <meta name="description" content="326 orders. Just 20 spots on the express truck. Choose which orders ship first and see what happened on a real delivery day in Brazil." />
+    <title>DelayDesk · Which orders ship first?</title>
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://casperluket.github.io/DelayDesk/" />
+    <meta property="og:title" content="DelayDesk · Which orders ship first?" />
+    <meta property="og:description" content="Choose which orders get faster shipping. See what actually happened across 12,171 deliveries in Brazil." />
+    <meta property="og:image" content="https://casperluket.github.io/DelayDesk/share.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="A delivery truck at sunset. Which 20 of 326 orders should ship first?" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://casperluket.github.io/DelayDesk/share.png" />
+    <meta name="twitter:image:alt" content="A delivery truck at sunset. Which 20 of 326 orders should ship first?" />
     <link rel="icon" href="./src/mark.svg?inline" type="image/svg+xml" />
     <link rel="preload" href="./node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="./node_modules/@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
@@ -17,7 +26,7 @@
     <div id="root">
       <main class="launch">
         <h1 class="launch-brand"><img src="./src/mark.svg" alt="" width="42" height="42" />DelayDesk</h1>
-        <div class="launch-progress" role="status">Loading dispatch history…</div>
+        <div class="launch-progress" role="status">Getting the orders ready…</div>
         <noscript><style>.launch-progress { display: none }</style>Enable JavaScript to explore the dispatch planner.</noscript>
       </main>
     </div>

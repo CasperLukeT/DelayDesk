@@ -50,18 +50,18 @@ button:not(:disabled):hover { color: var(--primary) }
 #workspace:focus { outline: none }
 .launch {
   min-height: 100svh; display: grid; align-content: center; justify-items: center;
-  padding-bottom: 10vh; gap: 20px; color: var(--muted);
+  padding-bottom: 10vh; gap: 20px; color: #ded4f1; background: #151125;
 }
 .launch-brand {
   display: flex; align-items: center; gap: 10px; font: 800 29px/1.2 Manrope, system-ui, sans-serif;
-  color: var(--ink); letter-spacing: -1.3px;
+  color: white; letter-spacing: -1.3px;
 }
 .launch-progress { font-size: 13px; text-align: center; width: 202px; position: relative; padding-top: 16px }
 .launch-progress::before, .launch-progress::after {
   content: ''; position: absolute; top: 0; left: 0; height: 3px; border-radius: 6px;
 }
-.launch-progress::before { width: 100%; background: #e4e0fa }
-.launch-progress::after { width: 50%; background: var(--primary) }
+.launch-progress::before { width: 100%; background: #34284d }
+.launch-progress::after { width: 50%; background: linear-gradient(90deg, #ff598c, #ffd269) }
 @media (prefers-reduced-motion: no-preference) {
   .launch-progress::after { animation: loading-replay 1.1s ease-in-out infinite alternate }
 }
@@ -73,32 +73,36 @@ h2 { font-size: 18px; line-height: 1.35; letter-spacing: -.5px; font-weight: 780
 h3 { font-size: 16px; letter-spacing: -.3px; margin-top: 21px }
 p { color: var(--muted) }
 .shell { width: min(1200px, 91%); margin: 0 auto }
-header { background: white; border-bottom: 1px solid var(--border) }
+.workspace-header { background: linear-gradient(100deg, #151225, #261b3b); color: #fffcfa }
+.workspace-header :focus-visible { outline-color: #ffd269 }
 .topbar, .page-title, .panel-header, .pagination, .comparison-row, footer {
   display: flex; align-items: center; justify-content: space-between; gap: 14px;
 }
 .topbar { height: 72px; justify-content: flex-start; gap: 56px }
 .brand { font-size: 24px; font-weight: 800; letter-spacing: -1.15px; gap: 10px }
 .brand img { display: block }
+.brand:not(:disabled):hover { color: #ffd269 }
 nav { height: 100%; gap: 28px }
 nav button {
-  position: relative; border-radius: 0; font-size: 14px; color: var(--muted);
+  position: relative; border-radius: 0; font-size: 14px; color: #d7d0e7;
   height: 100%; padding: 0 3px; font-weight: 560;
 }
-nav button[aria-current] { color: var(--primary); font-weight: 650 }
+nav button[aria-current] { color: #ffdd8b; font-weight: 650 }
+nav button:not(:disabled):hover, .links button:not(:disabled):hover { color: #ffe6aa }
 nav button:focus-visible { outline-offset: -2px; border-radius: 7px }
 nav button[aria-current]::after {
-  content: ''; position: absolute; background: var(--primary); bottom: -1px; left: 0;
+  content: ''; position: absolute; background: linear-gradient(90deg, #ff7698, #ffd269); bottom: 0; left: 0;
   width: 100%; height: 3px; border-radius: 3px 3px 0 0;
 }
 .links { margin-left: auto; gap: 26px; font-size: 13px; font-weight: 570 }
-.links button { color: var(--muted); font-weight: 530; min-width: 32px; min-height: 36px }
+.links button { color: #d7d0e7; font-weight: 530; min-width: 32px; min-height: 36px }
 .links a, .secondary, .day-picker, .search, .pagination button {
   background: white; border: 1px solid #dfe1ea; box-shadow: var(--shadow);
   color: #33364d; height: 36px; border-radius: 9px;
 }
-.links a { text-decoration: none; padding: 0 13px; gap: 7px }
-.links a:hover, .secondary:not(:disabled):hover, .pagination button:not(:disabled):hover {
+.links a { text-decoration: none; padding: 0 13px; gap: 7px; color: #fff; background: #ffffff10; border-color: #ffffff38 }
+.links a:hover { background: #ffffff24 }
+.secondary:not(:disabled):hover, .pagination button:not(:disabled):hover {
   background: #f8f7ff; border-color: #c8c0ff; color: var(--primary);
 }
 main { min-height: calc(100vh - 163px) }
@@ -129,8 +133,8 @@ main { min-height: calc(100vh - 163px) }
   background: white; border: 1px solid var(--border); border-radius: 18px; box-shadow: var(--shadow);
 }
 .network {
-  background: radial-gradient(ellipse at 75% 55%, #35386eaa, #191d3f00 62%),
-    linear-gradient(110deg, #171933, #242650 76%, #222545);
+  background: radial-gradient(ellipse at 60% 120%, #b2487166, transparent 62%),
+    linear-gradient(110deg, #151225, #2b204e 76%, #231936);
   border: none; position: relative; overflow: hidden; color: #fff;
 }
 .network::before {
@@ -278,6 +282,8 @@ body:has(dialog[open]) { overflow: hidden }
 .comparison-row strong { font-size: 17px }
 .comparison p { line-height: 1.6; font-size: 13px }
 .diagnostics { margin-top: 22px }
+.diagnostics summary { cursor: pointer; font: 760 17px Manrope, sans-serif }
+.diagnostics summary::marker { color: var(--primary) }
 .metric-list { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; margin: 20px 0; font-size: 13px; color: var(--muted) }
 .metric-list strong { display: block; font-size: 24px; color: var(--ink); margin-top: 3px; letter-spacing: -.8px }
 

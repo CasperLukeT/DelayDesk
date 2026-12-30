@@ -2,9 +2,8 @@ import { useEffect, useMemo, useState } from 'react'
 import { MapPin, X } from 'lucide-react'
 import states from './brazil.json'
 import { Controls, Outcomes } from './Controls'
-import CopyLink from './CopyLink'
 import { late, percent, policies, rank, type Order, type Policy, type StateCode } from './domain'
-import { plannerPath, type Plan } from './plannerLink'
+import type { Plan } from './plannerLink'
 import Queue from './Queue'
 import { RouteMap } from './RouteMap'
 import './planner.css'
@@ -22,7 +21,6 @@ function DestinationComparison({ code, plan, orders, revealed, update, queues }:
   code: StateCode, queues: Record<Policy, Order[]>
 }) {
   const local = orders.filter(o => o.to === code)
-  const path = plannerPath(plan)
   return <section className="panel destination-report" aria-label="Destination comparison">
     <div>
       <h2><MapPin size={18} />{states[code].name} <span>{code}</span></h2>
@@ -40,12 +38,9 @@ function DestinationComparison({ code, plan, orders, revealed, update, queues }:
         </div>
       })}
     </div>
-    <div className="destination-actions">
-      <CopyLink key={path} path={path} label="Destination link" />
-      <button className="secondary" onClick={() => update({ destination: null })}>
-        <X size={15} />Clear filter
-      </button>
-    </div>
+    <button className="secondary clear-destination" onClick={() => update({ destination: null })}>
+      <X size={15} />Clear filter
+    </button>
   </section>
 }
 
@@ -94,9 +89,7 @@ export default function Planner({ plan, update, orders, revealed, inspect, openR
     <div className="planner-grid">
       <RouteMap selected={selected} orders={orders} destination={destination} revealed={revealed}
         select={code => change({ destination: code })} route={route} preview={preview} highlight={previewState} />
-      <Controls capacity={capacity} setCapacity={n => change({ capacity: n })} policy={policy}
-        setPolicy={rule => change({ policy: rule })} available={orders.length}
-        reset={() => change({ capacity: 20, policy: 'risk', destination: null })} />
+      <Controls plan={plan} available={orders.length} update={change} />
     </div>
     {destination && <DestinationComparison code={destination} plan={plan} orders={orders} revealed={revealed}
       update={change} queues={queues} />}

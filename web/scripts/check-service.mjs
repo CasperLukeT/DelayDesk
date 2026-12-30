@@ -6,7 +6,7 @@ const browser = await chromium.launch({ channel: 'chrome' })
 try {
   const page = await browser.newPage({ baseURL })
   const snapshot = page.waitForResponse('**/api/v1/replay')
-  await page.goto('/')
+  await page.goto('/#planner')
   const data = await (await snapshot).json()
   const day = '2018-08-01'
   const batch = data.days[day]
@@ -42,7 +42,7 @@ try {
   await page.setViewportSize({ width: 320, height: 780 })
   await page.waitForFunction(() => document.querySelector('dialog').scrollWidth <= document.querySelector('dialog').clientWidth)
   await page.keyboard.press('Escape')
-  await page.waitForURL(baseURL + '/')
+  await page.waitForURL(baseURL + '/#planner')
   await page.setViewportSize({ width: 1280, height: 800 })
   assert.equal((await page.request.get('/api/v1/explanations/00000000')).status(), 404)
   assert.equal((await page.request.get('/api/v1/explanations/xyz')).status(), 422)
@@ -226,8 +226,8 @@ try {
   await search.fill('random baseline')
   await page.getByRole('article', { name: 'How many delays would a random queue catch?' }).waitFor()
   await page.context().setOffline(false)
-  await page.getByRole('button', { name: 'Open Performance' }).click()
-  await page.getByRole('heading', { name: 'Policy performance' }).waitFor()
+  await page.getByRole('button', { name: 'Open Results' }).click()
+  await page.getByRole('heading', { name: 'Delivery results' }).waitFor()
 } finally {
   await browser.close()
 }

@@ -1,6 +1,8 @@
 import { ArrowDown, CalendarDays, ChevronDown, ChevronLeft, ChevronRight, Clock3, Gauge, RotateCcw, SlidersHorizontal } from 'lucide-react'
 import type { CSSProperties } from 'react'
+import CopyLink from './CopyLink'
 import { dateLabel, type Order, type Policy, policies, type StateCode } from './domain'
+import { plannerPath, type Plan } from './plannerLink'
 
 export function DayPicker({ dates, day, select, label = 'Approval date' }: {
   dates: string[], day: string, select: (day: string) => void, label?: string
@@ -40,28 +42,33 @@ export function Capacity({ capacity, setCapacity }: CapacityProps) {
     display={capacity + (capacity === 1 ? ' order' : ' orders')} />
 }
 
-export function Controls({ capacity, setCapacity, policy, setPolicy, available, reset }: CapacityProps & {
-  policy: Policy, setPolicy: (value: Policy) => void, available: number, reset: () => void
+export function Controls({ plan, available, update }: {
+  plan: Plan, available: number, update: (changes: Partial<Plan>) => void
 }) {
+  const { capacity, policy } = plan
+  const path = plannerPath(plan)
   return <section className="panel settings">
     <div className="panel-header">
       <h2><SlidersHorizontal size={18} />Dispatch rules</h2>
-      <button className="plain" onClick={reset}>
-        <RotateCcw size={14} />Reset
-      </button>
+      <div className="plan-tools">
+        <CopyLink key={path} path={path} label="Dispatch plan link" />
+        <button className="plain" onClick={() => update({ capacity: 20, policy: 'risk', destination: null })}>
+          <RotateCcw size={14} />Reset
+        </button>
+      </div>
     </div>
-    <Capacity capacity={capacity} setCapacity={setCapacity} />
+    <Capacity capacity={capacity} setCapacity={capacity => update({ capacity })} />
     <div>
       <div className="field-name">Prioritize by</div>
       <div className="segments" role="group" aria-label="Priority strategy">
         {(['risk', 'deadline'] as const).map(rule =>
-          <button key={rule} aria-pressed={policy === rule} onClick={() => setPolicy(rule)}>
+          <button key={rule} aria-pressed={policy === rule} onClick={() => update({ policy: rule })}>
             {rule === 'risk' ? <Gauge size={17} /> : <Clock3 size={16} />}{policies[rule]}
           </button>)}
       </div>
       <p className="explain">{capacity > available ? `Only ${available} eligible orders on this day.` :
-        policy === 'risk' ? 'Highest predicted probability of a late delivery first.' :
-          'Closest promised delivery date first.'}</p>
+        policy === 'risk' ? 'Past deliveries help predict which orders might be late.' :
+          'Orders due soonest go first.'}</p>
     </div>
   </section>
 }
@@ -78,7 +85,7 @@ export function Outcomes({ queues, policy, destination, missed, review, openRepo
       <h2>{destination && destination + ' · '}{actual === 0 ? 'All deliveries arrived on time.'
         : actual === 1 ? `Your queue ${captured ? 'caught' : 'missed'} the only late delivery.`
         : `Your queue caught ${captured} of ${actual} late deliveries.`}</h2>
-      <p>Slots run from first pick to last. Tall bars show late arrivals{destination && ' in ' + destination}.</p>
+      <p>Each bar is one pick. The tall ones arrived late{destination && ' in ' + destination}.</p>
     </div>
     <div className="rank-comparison">
       {(['risk', 'deadline'] as const).map(rule => {

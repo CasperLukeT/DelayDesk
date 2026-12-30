@@ -1,31 +1,36 @@
 # <img src="web/src/mark.svg" width="28" height="28" alt=""> DelayDesk
 
-**326 orders came in. You can fast-track 20. Which ones do you pick?**
+**326 orders are ready. Only 20 fit on the express truck. Which do you send first?**
 
-[**Open the live planner**](https://casperluket.github.io/DelayDesk/) · [Follow one order](https://casperluket.github.io/DelayDesk/#order/98A99076/deadline/20) · [Dispatch assistant](https://casperluket.github.io/DelayDesk/#assistant/august) · [Architecture](docs/) · [Run locally](#run-locally)
+[**Try one day**](https://casperluket.github.io/DelayDesk/) · [Full planner](https://casperluket.github.io/DelayDesk/#planner) · [Case study (PDF)](https://casperluket.github.io/DelayDesk/dispatch-brief.pdf) · [How it works](docs/) · [Run locally](#run-locally)
 
-DelayDesk replays 12,171 orders from Olist, a Brazilian marketplace. At 20 slots a day, the earliest-deadline rule flagged **113 late deliveries**. XGBoost flagged **76**. Only **nine** late orders made both queues.
+Choose the orders due soonest or the ones most likely to arrive late. See what actually happened that day, then try the same decision across 12,171 real orders from Olist, a Brazilian marketplace.
 
 <a href="https://casperluket.github.io/DelayDesk/">
   <picture>
-    <source media="(max-width: 600px)" srcset="https://casperluket.github.io/DelayDesk/planner-mobile.png">
-    <img src="https://casperluket.github.io/DelayDesk/planner.png?v=2" alt="Open the planner for 1 August 2018 with 20 slots, priority routes across Brazil and a choice of two dispatch rules">
+    <source media="(max-width: 600px)" srcset="https://casperluket.github.io/DelayDesk/start-mobile.png">
+    <img src="https://casperluket.github.io/DelayDesk/start.png" alt="Try the first delivery day. Choose the 20 orders due soonest or the 20 most likely to be late.">
   </picture>
 </a>
 
-**Try the day the lead changed.** Open [7 August in São Paulo](https://casperluket.github.io/DelayDesk/#planner?to=SP&day=2018-08-07&policy=deadline), select **Reveal outcomes**, then **Review 48 missed**. Switch to **Delay risk** and see how many slots the model gave the state.
+[Follow one order that arrived five days late](https://casperluket.github.io/DelayDesk/#order/98A99076/deadline/20) · [Ask why the result changed](https://casperluket.github.io/DelayDesk/#assistant/august)
 
 ## What changed in August?
 
-Each rule used 1,069 slots over 55 active days. The last two columns count selected orders that arrived after their promised date. Random selection would flag about 47 on average.
+The deadline rule flagged **113 of the 599 late orders**. XGBoost flagged **76**. Only **nine** late orders made both queues.
 
-| Approvals in 2018 | Orders | Late | XGBoost | Earliest deadline |
-| --- | ---: | ---: | ---: | ---: |
-| 1–31 July | 5,923 | 193 | **49** | 27 |
-| 1–26 August | 6,248 | 406 | 27 | **86** |
-| Total | 12,171 | 599 | 76 | **113** |
+Each rule used 1,069 spots over 55 days from 1 July to 26 August 2018. The last two rows count the late orders each rule spotted.
 
-In both months, earliest deadline caught more delays in São Paulo state and XGBoost caught more in the rest of Brazil. **The margins changed.** The deadline rule’s lead in São Paulo grew from 13 to 66 while the model’s lead elsewhere shrank from 35 to 7.
+| Measure | July | August |
+| --- | ---: | ---: |
+| Orders | 5,923 | 6,248 |
+| Late | 193 | 406 |
+| XGBoost | **49** | 27 |
+| Deadline | 27 | **86** |
+
+In São Paulo, the deadline rule’s lead grew from 13 delays to 66. In the rest of Brazil, XGBoost stayed ahead but its lead shrank from 35 to seven.
+
+**Try the day the lead changed.** Open [7 August in São Paulo](https://casperluket.github.io/DelayDesk/#planner?to=SP&day=2018-08-07&policy=deadline), select **Reveal outcomes**, then **Review 48 missed**. Switch to **Delay risk** and see how many spots went to the state.
 
 <a href="https://casperluket.github.io/DelayDesk/#performance/overlap">
   <picture>
@@ -36,7 +41,7 @@ In both months, earliest deadline caught more delays in São Paulo state and XGB
 
 [Switch months and export the ranks](https://casperluket.github.io/DelayDesk/#performance/overlap) · [Monthly totals in SQL](warehouse/policy_report.sql) · [Overlap by destination](warehouse/policy_overlap.sql)
 
-**Pilot the deadline rule and keep scoring the alternatives.** A three-input logistic regression beat earliest deadline in [all six earlier months](pipeline/benchmark.md#would-the-same-choice-have-worked-earlier). The [interactive audit](https://casperluket.github.io/DelayDesk/#audit) checks training cutoffs, ties and unresolved orders.
+**Try the deadline rule in a controlled pilot.** A different model did better in [all six earlier months](pipeline/benchmark.md#would-the-same-choice-have-worked-earlier). [Check how the comparison changes](https://casperluket.github.io/DelayDesk/#audit) when the team has incomplete delivery records.
 
 ## Where would you investigate first?
 
@@ -67,7 +72,7 @@ From the repository root, start the planner and API with Docker Compose. The rep
 docker compose up --build --wait
 ```
 
-Open the [planner](http://127.0.0.1:8000/) or [API docs](http://127.0.0.1:8000/docs). Stop with `docker compose down`.
+Open [the first delivery day](http://127.0.0.1:8000/), [the planner](http://127.0.0.1:8000/#planner) or [the API docs](http://127.0.0.1:8000/docs). Stop with `docker compose down`.
 
 [Run the warehouse, semantic search or local LLM](docs/running.md#optional-services) · [Try the API](docs/running.md#explore-the-api) · [Develop without Docker](docs/running.md#run-the-web-app-or-api-separately)
 

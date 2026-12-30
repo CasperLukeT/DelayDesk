@@ -1,0 +1,185 @@
+.story {
+  --night: #110e1d;
+  --sun: #ffd269;
+  --peach: #ffa881;
+  --lavender: #c4b5ff;
+  color: #fffaf7; background: var(--night);
+  font-family: Inter, sans-serif;
+}
+.story a { color: inherit; text-decoration: none }
+.story a:focus-visible { outline: 3px solid white; outline-offset: 6px; border-radius: 6px }
+.story-screen {
+  display: grid; grid-template-rows: auto 1fr max(205px, 20.6vw);
+  position: relative; isolation: isolate; overflow: hidden; min-height: 100svh;
+  background: radial-gradient(ellipse at 42% 90%, #47264f 0%, transparent 58%),
+    linear-gradient(#100e1a, #1c152d 58%, #563360);
+}
+.story-header, .story-footer {
+  display: flex; align-items: center; gap: 30px; justify-content: flex-start;
+  width: min(1110px, 89%); margin: 0 auto; padding-block: 26px; border: 0; background: none;
+}
+.story-logo, .story-source, .story-skip, .story-place, .story-choices, .story-button,
+.story-back, .story-more, .story-footer > a {
+  display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+}
+.story-logo { font: 800 24px/1.1 Manrope, sans-serif; letter-spacing: -1px; margin-right: auto }
+.story-source, .story-skip { font-size: 15px; font-weight: 580 }
+.story-source svg, .story-skip svg, .story-more svg, .story-back svg { width: 18px; height: 18px }
+.story .story-source { color: #e6dff6 }
+.story-source:hover, .story-back:hover, .story-footer a:hover { color: var(--sun) }
+.story-skip { background: #ffffff10; border: 1px solid #ffffff36; padding: 10px 17px; border-radius: 10px }
+.story-skip:hover { background-color: #ffffff21 }
+.story-main {
+  width: 100%; min-height: 0; align-self: center; text-align: center;
+  padding: clamp(24px, 4.3svh, 70px) 25px 24px; outline: none;
+}
+.story-place {
+  text-transform: uppercase; color: #e6d8ff; font-weight: 650; letter-spacing: .16em; font-size: 12px;
+}
+.story-place span { color: var(--peach); font-size: 18px; line-height: 1 }
+.story-place svg { width: 15px; height: 15px; color: var(--peach) }
+.story h1 {
+  font: 800 clamp(52px, 6.3vw, 92px)/1.12 Manrope, sans-serif;
+  letter-spacing: -.046em; word-spacing: .035em; margin: 17px auto 23px; text-wrap: balance;
+  color: var(--sun); width: fit-content; padding: 0 .04em .07em;
+}
+.story h1 span, .story h2 span { white-space: nowrap }
+@supports (background-clip: text) {
+  .story h1, .story h2 span {
+    background: linear-gradient(99deg, #ff598c, #ff885b 35%, #ffc04a 64%, #fff199 84%, #fff9eb);
+    background-clip: text; color: transparent;
+  }
+}
+.story-lead {
+  color: #eee9fa; font-size: clamp(19px, 1.65vw, 25px); letter-spacing: -.022em;
+  line-height: 1.55; text-wrap: balance; margin-inline: auto; font-weight: 450;
+}
+.story-lead b { color: white; font-weight: 700 }
+.story-lead > span { display: block }
+.story-choices { display: flex; gap: 20px; margin: clamp(28px, 5svh, 53px) auto 0 }
+.story-button {
+  --base: var(--sun); --edge: #c17531;
+  font: 800 18px/1.2 Manrope, sans-serif; letter-spacing: -.25px;
+  min-height: 60px; padding: 15px 25px; border-radius: 14px;
+  background: var(--base); box-shadow: inset 0 2px #ffffff57, 0 5px var(--edge), 0 11px 20px #0f081d44;
+  transition: box-shadow .18s, transform .18s;
+}
+.story .story-button { color: #211732 }
+.story-button svg { width: 21px; height: 21px; stroke-width: 2.3 }
+.story-button.pick-risk { --base: var(--lavender); --edge: #8262d6 }
+.story-button:hover {
+  transform: translateY(-4px);
+  box-shadow: inset 0 2px #ffffff57, 0 8px var(--edge), 0 16px 27px #10052155;
+}
+.story-button:active { transform: translateY(3px); box-shadow: 0 2px var(--edge) }
+.story-sunset {
+  position: absolute; bottom: -1px; left: 50%; transform: translateX(-50%);
+  width: max(100%, 980px); height: auto; pointer-events: none; z-index: -1;
+}
+.story-round h1, .story-summary h1 { font-size: clamp(44px, 4.6vw, 67px); margin-block: 11px 13px }
+.story-round .story-lead, .story-summary .story-lead {
+  max-width: 720px; margin: auto; font-size: clamp(17px, 1.48vw, 21px); line-height: 1.48;
+}
+.story-scores { width: min(100%, 620px); margin: 26px auto 0; display: grid; gap: 14px }
+.story-score {
+  --dot: var(--sun); display: grid; align-items: center; text-align: left;
+  grid-template-columns: 232px 1fr 75px; font-size: 15px; font-weight: 560; gap: 14px;
+}
+.story-score.pick-risk { --dot: var(--lavender) }
+.story-score small {
+  display: inline-block; font-size: 11px; font-weight: 650; border-radius: 6px; color: var(--dot);
+  margin-left: 9px; background: #ffffff12; padding: 3px 7px; vertical-align: middle;
+}
+.story-score strong { font-size: 21px; line-height: 1.2; text-align: right; color: var(--dot) }
+.story-score strong span { font-size: 14px; color: #e5dcf4; font-weight: 480 }
+.story-dots { display: grid; grid-template-columns: repeat(20, 1fr); gap: 4px }
+.story-dots i { background: #ffffff3d; aspect-ratio: 1; border-radius: 50% }
+.story-bar { border-radius: 6px; background: #ffffff15; height: 10px }
+.story-bar i { display: block; border-radius: inherit; height: 100% }
+.story-score .lit { background: var(--dot); box-shadow: 0 0 9px color-mix(in srgb, var(--dot) 24%, transparent) }
+.story-round .story-choices, .story-summary .story-choices { margin-top: 30px; gap: 28px }
+.story-back { min-height: 42px; font-weight: 560; font-size: 16px }
+.story-detail { margin: 0 auto; width: min(650px, 86%); padding: 18px 0 90px }
+.story-detail h2 {
+  font-size: clamp(24px, 2.3vw, 32px); line-height: 1.26; letter-spacing: -.04em;
+  margin: 57px 0 17px; display: block; text-wrap: balance;
+}
+.story-detail p { font-size: clamp(17px, 1.35vw, 20px); line-height: 1.75; color: #e2dbf1; text-wrap: pretty }
+.story-detail b { color: white }
+.story .story-more { color: var(--sun); font-weight: 600; font-size: 17px; margin-top: 18px; min-height: 36px }
+.story-more:hover, .story-footer a:hover { text-decoration: underline }
+.story-footer { border-top: 1px solid #ffffff1f; justify-content: space-between; font-size: 13px; color: #cdc5df }
+.story-footer span a { text-decoration: underline }
+.story-footer svg { width: 15px; height: 15px }
+@media (min-width: 801px) and (max-height: 840px), (min-aspect-ratio: 2/1) {
+  .story-header { padding-block: 17px }
+  .story-main { padding-top: 16px }
+  .story h1 { margin-block: 12px 15px; font-size: clamp(50px, 5.65vw, 82px) }
+  .story-choices { margin-top: 29px }
+  .story-round h1, .story-summary h1 { margin-block: 8px; font-size: clamp(42px, 4vw, 58px) }
+  .story-scores { margin-top: 17px }
+  .story-round .story-choices, .story-summary .story-choices { margin-top: 22px }
+}
+@media (max-width: 800px) {
+  .story-header { gap: 18px; width: 91%; padding-block: 20px }
+  .story-skip, .story-source { font-size: 14px }
+  .story-score { grid-template-columns: 220px 1fr 70px; font-size: 14px }
+  .story-lead { max-width: 545px }
+  .story-choices { gap: 14px }
+  .story-button { font-size: 17px; min-height: 54px; padding: 13px 20px }
+  .story-footer { gap: 16px; flex-direction: column }
+}
+@media (max-width: 600px) {
+  .story-screen { grid-template-rows: auto 1fr clamp(184px, 26svh, 278px) }
+  .story-logo { font-size: 21px; gap: 6px }
+  .story-logo img { width: 31px; height: 31px }
+  .story-header { gap: 13px }
+  .story-source { min-height: 34px; min-width: 24px }
+  .story-source span { display: none }
+  .story-skip { padding: 8px 11px; gap: 5px; font-size: 13px }
+  .story-main { padding: 22px 18px 25px }
+  .story-place { font-size: 11px; gap: 7px }
+  .story h1 { font-size: clamp(41px, 11vw, 61px); margin: 15px auto 19px; max-width: 9em }
+  .story-lead { font-size: clamp(17px, 4.6vw, 20px); max-width: 420px; line-height: 1.48 }
+  .story-lead > span { margin-top: 6px }
+  .story-choices { flex-direction: column; width: min(275px, 100%); gap: 17px; margin-top: 28px }
+  .story-button { width: 100%; padding-inline: 8px; min-height: 51px; font-size: 16px; border-radius: 12px }
+  .story-sunset { width: max(800px, 115svh); max-width: 1040px }
+  .story-round h1, .story-summary h1 { font-size: clamp(34px, 9.4vw, 48px); margin: 10px auto 12px }
+  .story-round .story-lead, .story-summary .story-lead { max-width: 400px; font-size: 16px }
+  .story-round .story-choices, .story-summary .story-choices { margin-top: 24px; gap: 10px }
+  .story-scores { max-width: 370px; margin-top: 18px; gap: 13px }
+  .story-score { gap: 6px 10px; grid-template-columns: 1fr auto; font-size: 14px }
+  .story-score strong { grid-row: 1; grid-column: 2; font-size: 18px }
+  .story-score small { margin-left: 5px; font-size: 10px }
+  .story-dots, .story-bar { grid-column: 1 / -1 }
+  .story-back { min-height: 35px; font-size: 15px }
+  .story-detail { padding-bottom: 56px }
+  .story-detail h2 { margin-top: 34px }
+}
+@media (max-width: 360px) {
+  .story-header { gap: 7px; padding-block: 14px }
+  .story-logo { font-size: 18px }
+  .story-logo img { width: 27px; height: 27px }
+  .story-skip { padding: 7px 8px; font-size: 12px }
+  .story-score { font-size: 13px }
+  .story-score strong span { font-size: 12px }
+  .story-main { padding-inline: 14px }
+  .story h1 { font-size: 38px }
+  .story-round h1, .story-summary h1 { font-size: 31px }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .story-main { animation: enter-story .46s ease-out both }
+  .story-dots .lit { animation: spot-order .38s .19s ease-out backwards }
+  .story-bar i { transform-origin: left; animation: show-total .55s .15s ease-out backwards }
+  .story-detail .story-more:hover svg { transform: translateX(4px) }
+  @keyframes enter-story { from { opacity: 0; transform: translateY(10px) } }
+  @keyframes spot-order { from { transform: scale(.2) } 70% { transform: scale(1.25) } }
+  @keyframes show-total { from { transform: scaleX(0) } }
+}
+@media (forced-colors: active) {
+  .story h1, .story h2 span { color: CanvasText }
+  .story-button { outline: 2px solid LinkText }
+  .story-dots i { border: 1px solid CanvasText }
+  .story-score .lit { background: Highlight; forced-color-adjust: none }
+}

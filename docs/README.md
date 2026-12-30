@@ -1,6 +1,6 @@
 # How DelayDesk works
 
-[Try the planner](https://casperluket.github.io/DelayDesk/) · [Run locally](running.md) · [Read the findings](../README.md#what-changed-in-august)
+[Try one day](https://casperluket.github.io/DelayDesk/) · [Open the planner](https://casperluket.github.io/DelayDesk/#planner) · [Run locally](running.md) · [Read the findings](../README.md#what-changed-in-august)
 
 The unit of work is an order. One order can contain several items, but a dispatch team only needs one slot to fast-track it. The same order code follows the shipment through the planner, the API, the warehouse and the CSV exports.
 
@@ -33,10 +33,24 @@ flowchart TD
 
 [Select São Paulo on the map](https://casperluket.github.io/DelayDesk/#planner?to=SP). The filter preserves nationwide positions. The two risk picks for that destination keep ranks 14 and 16. The team still has 20 slots for Brazil as a whole.
 
+Use **Copy link** beside **Dispatch rules** to share a day, capacity, rule and optional destination. Your teammate can make a choice before revealing the outcomes. For example, [open 7 August nationwide](https://casperluket.github.io/DelayDesk/#planner?day=2018-08-07) and compare the two rules at 20 slots.
+
+<details>
+<summary>See the full planner</summary>
+
+<a href="https://casperluket.github.io/DelayDesk/#planner">
+  <picture>
+    <source media="(max-width: 600px)" srcset="https://casperluket.github.io/DelayDesk/planner-mobile.png?v=2">
+    <img src="https://casperluket.github.io/DelayDesk/planner.png?v=3" alt="Planner for 1 August with the map, daily limit and delivery rules">
+  </picture>
+</a>
+
+</details>
+
 <details>
 <summary>See the destination filter and both queues</summary>
 
-[![On 1 August two risk slots and 17 deadline slots went to São Paulo](https://casperluket.github.io/DelayDesk/routes.png)](https://casperluket.github.io/DelayDesk/#planner?to=SP)
+[![On 1 August two risk slots and 17 deadline slots went to São Paulo](https://casperluket.github.io/DelayDesk/routes.png?v=2)](https://casperluket.github.io/DelayDesk/#planner?to=SP)
 
 </details>
 

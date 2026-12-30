@@ -12,7 +12,7 @@ cd DelayDesk
 docker compose up --build --wait
 ```
 
-Open the [planner](http://127.0.0.1:8000/) or the [interactive API docs](http://127.0.0.1:8000/docs). The planner footer links to the nationwide queue for the current date, capacity and policy. [Check the service](http://127.0.0.1:8000/healthz) for the loaded order count of 12,171. Run `docker compose down` when you finish.
+Start with [one day](http://127.0.0.1:8000/) or go straight to the [planner](http://127.0.0.1:8000/#planner). The planner footer links to the [interactive API docs](http://127.0.0.1:8000/docs) and the nationwide queue for the current date, capacity and rule. [Check the service](http://127.0.0.1:8000/healthz) for the loaded order count of 12,171. Run `docker compose down` when you finish.
 
 ## Optional services
 

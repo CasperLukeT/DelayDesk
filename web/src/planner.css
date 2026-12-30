@@ -3,6 +3,19 @@
 }
 .plan-warning { margin-bottom: 15px; color: #90451f }
 .plan-warning button { text-decoration: underline }
+.settings .panel-header { gap: 6px }
+.settings .explain, .destination-report p { text-wrap: pretty }
+.plan-tools { display: flex; align-items: center; gap: 16px }
+.plan-tools .plain { min-height: 28px }
+.plan-tools .copy-address { width: 78px; padding: 5px; background: var(--surface); border-radius: 6px; font-size: 12px }
+@media (max-width: 385px) {
+  .plan-tools { gap: 10px }
+  .settings h2 { gap: 5px; font-size: 16px }
+  .plan-tools .plain { gap: 4px }
+}
+@media (max-width: 350px) {
+  .settings h2 svg, .plan-tools button:last-child svg { display: none }
+}
 .guide { width: min(525px, 94%); max-height: 92dvh }
 .guide article { padding: 0 25px 12px }
 .guide .panel-header {
@@ -125,8 +138,6 @@
   font: 650 11px Inter, sans-serif; color: var(--primary); background: var(--soft); border-radius: 5px; padding: 4px 6px;
 }
 .destination-report p { font-size: 13px; margin-top: 4px }
-.destination-actions { display: flex; align-items: center; gap: 15px }
-.destination-actions .copy-address { width: 98px; padding: 6px; border-radius: 6px; background: var(--surface) }
 .slot-chart { display: grid; grid-template-columns: auto minmax(65px, 1fr) auto auto; gap: 10px 13px; align-items: center }
 .slot-chart > div { display: contents; color: #4e546b; font-size: 13px; font-variant-numeric: tabular-nums }
 .slot-chart > div > span:first-child { grid-column: 1; font-weight: 520 }
@@ -149,7 +160,6 @@
   .outcomes { gap: 22px; margin-bottom: 16px; padding: 16px 20px }
   .rank-comparison { gap: 8px 10px }
   .destination-report { gap: 18px; padding: 18px 20px; margin-top: 16px }
-  .destination-actions { gap: 10px }
   .map-key { bottom: 16px; right: 17px }
 }
 @media (max-width: 940px) {
@@ -226,9 +236,9 @@
   .route-map .map-stats div + div { border: none; padding: 0 }
   .route-map .map-stats strong { font-size: 16px }
   .map-key { bottom: 17px; right: 17px; gap: 2px }
-  .destination-report { display: flex; align-items: stretch; flex-direction: column; gap: 14px }
-  .destination-actions { justify-content: space-between }
-  .destination-actions .secondary { height: 31px; font-size: 12px }
+  .destination-report { gap: 14px 8px }
+  .destination-report h2 { font-size: 15px }
+  .clear-destination { height: 32px; font-size: 12px; padding-inline: 9px; gap: 4px }
   .destination-report p { font-size: 12px }
   .slot-chart { grid-template-columns: auto minmax(36px, 1fr) auto auto; gap: 9px }
   .slot-chart > div { font-size: 12px }

@@ -14,6 +14,7 @@ import { plannerPath, requestedPlan, type Plan } from './plannerLink'
 import { defaults } from './budget'
 import { requestedBudget } from './budgetLink'
 import mark from './mark.svg'
+import Story from './Story'
 
 const Performance = lazy(() => import('./Performance'))
 const Budget = lazy(() => import('./BudgetView'))
@@ -22,13 +23,17 @@ const Assistant = lazy(() => import('./Assistant'))
 const repo = 'https://github.com/CasperLukeT/DelayDesk'
 
 const titles = {
-  planner: 'Dispatch planner', performance: 'Policy performance', segments: 'Delay patterns',
+  start: 'Which orders ship first?', round: 'Your first delivery day', summary: 'All 55 days',
+  planner: 'Dispatch planner', performance: 'Delivery results', segments: 'Delay patterns',
   monitor: 'Forecast monitor', audit: 'Model audit', budget: 'Budget simulator',
   playbook: 'Dispatch playbook', assistant: 'Dispatch assistant',
 }
 type Page = keyof typeof titles
 
 function currentPage(): Page {
+  if (!location.hash || location.hash === '#start') return 'start'
+  if (location.hash === '#round/deadline' || location.hash === '#round/risk') return 'round'
+  if (location.hash === '#summary') return 'summary'
   if (location.hash === '#performance' || location.hash === '#performance/overlap') return 'performance'
   if (location.hash.split('/')[0] === '#segments') return 'segments'
   if (location.hash.split('/')[0] === '#monitor') return 'monitor'
@@ -79,9 +84,7 @@ export default function App({ data }: { data: Replay }) {
   function updatePlan(changes: Partial<Plan>) {
     const next = { ...plan, ...changes }
     if (next.day !== day) setRevealed(false)
-    if (next.destination || location.hash.startsWith('#planner?')) {
-      history.replaceState(null, '', plannerPath(next))
-    }
+    history.replaceState(null, '', plannerPath(next))
     setPlan(next)
   }
 
@@ -121,7 +124,7 @@ export default function App({ data }: { data: Replay }) {
   function closeOrder() {
     if (history.state?.fromQueue) history.back()
     else {
-      history.replaceState(null, '', '#planner')
+      history.replaceState(null, '', plannerPath(plan))
       setDetail(undefined)
     }
   }
@@ -130,15 +133,19 @@ export default function App({ data }: { data: Replay }) {
     const topic = page === 'budget' ? 'cost' : page === 'audit' ? 'forecast' : location.hash === '#segments/seller' ? 'seller'
       : page === 'segments' ? 'route' : 'august'
     location.hash = target === 'assistant' ? 'assistant/' + topic
-      : target === 'planner' && plan.destination ? plannerPath(plan) : target
+      : target === 'planner' ? plannerPath(plan) : target
     window.scrollTo(0, 0)
+  }
+
+  if (page === 'start' || page === 'round' || page === 'summary') {
+    return <Story stage={page} data={data} repo={repo} />
   }
 
   return <>
     <button className="skip" onClick={() => document.getElementById('workspace')?.focus()}>Skip to workspace</button>
-    <header>
+    <header className="workspace-header">
       <div className="shell topbar">
-        <button className="brand" onClick={() => navigate('planner')}>
+        <button className="brand" onClick={() => navigate('start')} title="Back to the story">
           <img src={mark} width="36" height="36" alt="" />DelayDesk
         </button>
         <nav aria-label="Workspace">
@@ -147,7 +154,7 @@ export default function App({ data }: { data: Replay }) {
           </button>
           <button aria-current={['performance', 'segments', 'monitor', 'audit'].includes(page) ? 'page' : undefined}
             onClick={() => navigate('performance')}>
-            <ChartNoAxesCombined size={18} />Performance
+            <ChartNoAxesCombined size={18} />Results
           </button>
           <button aria-current={page === 'budget' ? 'page' : undefined} onClick={() => navigate('budget')}>
             <Wallet size={17} />Budget
@@ -176,9 +183,9 @@ export default function App({ data }: { data: Replay }) {
           <div>
             <div className="title-line">
               <h1>Dispatch planner</h1>
-              <span className="badge"><History size={13} />Historical replay</span>
+              <span className="badge"><History size={13} />Real orders · 2018</span>
             </div>
-            <p>You can fast-track {slots} {slots === 1 ? 'order' : 'orders'}. Which rule flags more delays?</p>
+            <p>Choose how to fill {slots} express {slots === 1 ? 'spot' : 'spots'}. Then see which orders arrived late.</p>
           </div>
           <div className="page-actions">
             <DayPicker day={day} dates={dates} select={value => updatePlan({ day: value, destination: null })} />

@@ -19,7 +19,7 @@ export type Index = {
 
 export function reportFor(note: Note) {
   if (note.id === 'DD-13') return { path: '#segments/seller', name: 'sellers' }
-  const views = { planner: 'Planner', performance: 'Performance', segments: 'Segments', budget: 'Budget' }
+  const views = { planner: 'Planner', performance: 'Results', segments: 'Segments', budget: 'Budget' }
   return { path: '#' + note.view, name: views[note.view] }
 }
 

@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright-core'
 import { preview } from 'vite'
+import { storyPreviews } from './share.mjs'
 
 async function mobilePreviews(browser) {
   const phone = await browser.newPage({ viewport: { width: 428, height: 900 }, deviceScaleFactor: 2 })
-  await phone.goto('http://127.0.0.1:4173/')
+  await phone.goto('http://127.0.0.1:4173/#planner')
   await phone.getByRole('button', { name: 'Reveal outcomes' }).waitFor()
   await phone.evaluate(() => document.fonts.ready)
   const bottom = await phone.locator('.settings').evaluate(el => el.getBoundingClientRect().bottom)
@@ -23,9 +24,10 @@ const server = await preview({ preview: { host: '127.0.0.1', port: 4173, strictP
 try {
   const browser = await chromium.launch({ channel: 'chrome' })
   try {
+    await storyPreviews(browser)
     await mobilePreviews(browser)
     const page = await browser.newPage({ viewport: { width: 1320, height: 824 }, deviceScaleFactor: 1.5 })
-    await page.goto('http://127.0.0.1:4173/')
+    await page.goto('http://127.0.0.1:4173/#planner')
     await page.getByRole('table').getByRole('button').first().waitFor()
     await page.evaluate(() => document.fonts.ready)
     await page.screenshot({ path: 'dist/planner.png', animations: 'disabled' })
@@ -37,7 +39,7 @@ try {
     await order.getByRole('button', { name: 'Reveal outcome' }).click()
     await order.getByText('12 days early').waitFor()
     await page.keyboard.press('Escape')
-    await page.waitForURL('http://127.0.0.1:4173/')
+    await page.waitForURL('http://127.0.0.1:4173/#planner')
     await page.goto('http://127.0.0.1:4173/#order/98A99076/deadline/20')
     await order.getByRole('button', { name: 'SHAP' }).click()
     await order.getByText('+0.456', { exact: true }).waitFor()
@@ -49,6 +51,15 @@ try {
     await order.getByRole('button', { name: 'Reveal outcome' }).click()
     await order.getByText('5 days late').waitFor()
     await order.getByRole('button', { name: 'Close dialog' }).click()
+    await page.getByRole('button', { name: 'Reveal outcomes' }).waitFor()
+    await page.getByLabel('Approval date').selectOption('2018-08-07')
+    await page.getByRole('slider', { name: 'Daily capacity' }).press('ArrowRight')
+    await page.waitForURL('**/#planner?day=2018-08-07&policy=deadline&capacity=21')
+    await page.reload()
+    await page.getByRole('button', { name: 'Reveal outcomes' }).waitFor()
+    assert.equal(await page.getByLabel('Approval date').inputValue(), '2018-08-07')
+    assert.equal(await page.getByLabel('Daily capacity').inputValue(), '21')
+    assert.equal(await page.getByRole('button', { name: 'Earliest deadline' }).getAttribute('aria-pressed'), 'true')
 
     await page.goto('http://127.0.0.1:4173/#planner?to=SP')
     const destination = page.getByRole('region', { name: 'Destination comparison' })

@@ -20,7 +20,7 @@ const series = [
 
 type PolicyProps = { data: Replay, policy: Policy, capacity: number, setCapacity: (n: number) => void }
 const titles = {
-  performance: 'Policy performance', segments: 'Where delays clustered',
+  performance: 'Delivery results', segments: 'Where delays clustered',
   monitor: 'Forecast monitor', audit: 'Model audit',
 }
 type View = keyof typeof titles
@@ -39,7 +39,7 @@ export default function Performance({ view, navigate, ...props }: PolicyProps & 
       </div>
       <div className="segments report-tabs" role="group" aria-label="Performance view">
         <button aria-pressed={view === 'performance'} onClick={() => navigate('performance')}>
-          <ChartNoAxesCombined size={17} />Policies
+          <ChartNoAxesCombined size={17} />Compare
         </button>
         <button aria-pressed={view === 'segments'} onClick={() => navigate('segments')}>
           <Layers size={16} />Segments
@@ -138,16 +138,15 @@ function PolicyReport({ data, capacity, policy, setCapacity }: PolicyProps) {
           <span><i style={{ background: color }} />{name}</span>
           <strong>{key === 'random' ? report.chart.at(-1)!.random.toFixed(1) : report[key]}</strong>
         </div>)}
-        <p role="status">{diff === 0 ? 'Both policies tied.' :
+        <p role="status">{diff === 0 ? 'Both rules tied.' :
           `${diff > 0 ? 'Earliest deadline' : 'Delay risk'} caught ${Math.abs(diff)} more late orders.`}
-          {' '}Each policy used {format(report.slots)} slots across {format(m.late)} actual late deliveries
-          and {format(m.orders - m.late)} on-time deliveries.</p>
+          {' '}Each rule picked {format(report.slots)} orders. In total, {format(m.late)} of the {format(m.orders)} deliveries arrived late.</p>
       </section>
     </div>
     <PolicyOverlap lateOrders={report.lateOrders} capacity={capacity} />
     {data.coverage && <Coverage counts={data.coverage} />}
-    <section className="panel diagnostics">
-      <h2>Model checks</h2>
+    <details className="panel diagnostics">
+      <summary>How reliable were the predictions?</summary>
       <div className="metric-list">
         <div>Actual late rate<strong>{percent(m.late / m.orders)}</strong></div>
         <div>Mean predicted risk<strong>{percent(m.predictedRate)}</strong></div>
@@ -164,6 +163,6 @@ function PolicyReport({ data, capacity, policy, setCapacity }: PolicyProps) {
       <p>Which delays could the team have seen on 7 August? Start the{' '}
         <a href="#monitor/2018-08-07/SP" onClick={() => window.scrollTo(0, 0)}>morning replay</a> and
         step forward to see when São Paulo first crossed the alert threshold.</p>
-    </section>
+    </details>
   </>
 }

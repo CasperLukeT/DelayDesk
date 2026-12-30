@@ -170,7 +170,7 @@ function Workspace({ examples, live, ...props }: Props & { examples: Example[], 
     <div className="page-title assistant-title">
       <div>
         <h1>Dispatch assistant</h1>
-        <p>1 July – 26 August 2018 · Examples use 20 slots per day</p>
+        <p>{live ? 'Ask about the deliveries or try a saved question.' : 'Pick a question to see the answer and check the evidence.'}</p>
       </div>
       <a className="secondary" href={props.repo + '/blob/main/playbook/answers.md'} target="_blank" rel="noreferrer">
         <Server size={16} />{live ? 'How answers work' : 'Set up live answers'}<ArrowUpRight size={15} />
