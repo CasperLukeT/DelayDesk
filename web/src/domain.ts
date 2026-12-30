@@ -1,0 +1,85 @@
+import states from './brazil.json'
+
+export type StateCode = keyof typeof states
+export type Policy = 'risk' | 'deadline'
+export type Order = {
+  id: string
+  from: StateCode
+  to: StateCode
+  category: string
+  value: number
+  days: number
+  km: number | null
+  risk: number
+  delay: number
+}
+
+export type Replay = {
+  metrics: {
+    train: number
+    calibration: number
+    orders: number
+    late: number
+    auc: number
+    ap: number
+    brier: number
+    predictedRate: number
+  }
+  days: Record<string, Order[]>
+}
+
+export const policies = {
+  risk: 'Delay risk',
+  deadline: 'Earliest deadline',
+}
+
+export const format = (n: number) => n.toLocaleString('en-US')
+export const percent = (n: number) => (n * 100).toFixed(1) + '%'
+export const money = (amount: number, precision = 0) =>
+  'R$ ' + amount.toLocaleString('en-US', { minimumFractionDigits: precision, maximumFractionDigits: precision })
+
+export function dateLabel(iso: string, days = 0, full = false) {
+  const date = new Date(iso + 'T00:00:00Z')
+  date.setUTCDate(date.getUTCDate() + days)
+  return date.toLocaleDateString('en-GB', {
+    day: 'numeric', month: 'short', year: full ? 'numeric' : undefined, timeZone: 'UTC',
+  })
+}
+
+export function rank(orders: Order[], policy: Policy) {
+  return [...orders].sort((a, b) => {
+    const delta = policy === 'risk' ? b.risk - a.risk : a.days - b.days
+    return delta || a.id.localeCompare(b.id)
+  })
+}
+
+export const late = (orders: Order[]) => orders.filter(o => o.delay > 0).length
+
+export function compare(days: Replay['days'], capacity: number) {
+  let risk = 0, deadline = 0, random = 0, slots = 0
+  const chart = Object.entries(days).map(([day, orders]) => {
+    const available = Math.min(capacity, orders.length)
+    slots += available
+    risk += late(rank(orders, 'risk').slice(0, available))
+    deadline += late(rank(orders, 'deadline').slice(0, available))
+    random += late(orders) * available / orders.length
+    return { day: dateLabel(day), risk, deadline, random: Math.round(random) }
+  })
+  return { risk, deadline, random: Math.round(random), slots, chart }
+}
+
+export function exportQueue(orders: Order[], day: string, revealed: boolean) {
+  const rows = [
+    ['rank', 'order', 'origin', 'destination', 'category', 'value_brl', 'days_to_deadline', 'risk', ...(revealed ? ['days_late'] : [])],
+    ...orders.map((order, i) => [
+      i + 1, order.id, order.from, order.to, order.category, order.value, order.days, order.risk,
+      ...(revealed ? [Math.max(0, order.delay)] : []),
+    ]),
+  ]
+  const csv = rows.map(row => row.map(cell => '"' + String(cell).replaceAll('"', '""') + '"').join(',')).join('\r\n')
+  const link = document.createElement('a')
+  link.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }))
+  link.download = 'delaydesk-' + day + '.csv'
+  link.click()
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000)
+}

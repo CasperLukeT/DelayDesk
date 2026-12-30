@@ -1,0 +1,31 @@
+# Local configuration and source data
+.env
+.env.*
+!.env.example
+*.csv
+*.zip
+*.parquet
+*.duckdb*
+*.sqlite*
+data/raw/
+artifacts/
+*.pem
+*.key
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# App builds
+node_modules/
+dist/
+*.tsbuildinfo
+coverage/
+*.log
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
