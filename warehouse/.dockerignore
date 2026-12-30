@@ -4,6 +4,7 @@
 !profiles.yml
 !load.py
 !export_segments.py
+!export_monitor.py
 !segment_report.sql
 !schema.sql
 !models/

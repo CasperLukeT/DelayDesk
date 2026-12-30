@@ -1,0 +1,184 @@
+.monitor { --gutter: 22px; --pad: 25px; display: grid; gap: var(--gutter); grid-template-columns: minmax(0, 1fr) }
+.morning-controls { display: flex; align-items: center; gap: 12px }
+.morning-controls .primary { width: 98px }
+.morning-controls .plain, .morning-controls .copy-address { width: 88px }
+.morning-controls .copy-address { font-size: 12px; background: white; padding: 6px; border-radius: 6px }
+.morning-controls .morning-range { display: flex; align-items: center; gap: 16px; flex: 1; margin: 0 15px }
+.morning-range input { flex: 1; margin: 0; min-width: 76px }
+.morning-range > span { white-space: nowrap; color: var(--muted); font-size: 12px; font-weight: 500 }
+
+.morning-panels { display: grid; gap: var(--gutter); grid-template-columns: minmax(0, 1.08fr) minmax(436px, 1fr) }
+.monitor-trend, .forecast-gap { padding: var(--pad); display: flex; flex-direction: column; min-width: 0 }
+.monitor-trend::before { mask-image: linear-gradient(160deg, transparent 26%, #000 94%) }
+.monitor-trend > * { position: relative }
+.monitor-region, .monitor-region label, .monitor-region > span, .monitor-rates, .monitor-rates span {
+  display: flex; align-items: center; gap: 9px;
+}
+.monitor-region { justify-content: space-between }
+.monitor-region label {
+  cursor: pointer; min-width: 0; position: relative; font: 760 21px/1.26 Manrope, sans-serif;
+  letter-spacing: -.5px; border-radius: 6px;
+}
+.monitor-region label span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
+.monitor-region label:focus-within { outline: 2px solid #8af3d9; outline-offset: 3px }
+.monitor-region label svg:first-child { color: #87f6d8 }
+.monitor-region label svg:last-of-type { color: #d3ceff }
+.monitor-region select { position: absolute; inset: 0; width: 100%; color: var(--ink); opacity: 0 }
+.monitor-region > span {
+  border-radius: 7px; color: #deddfc; background: #989bf52b; padding: 5px 9px;
+  font-size: 12px; font-weight: 600; flex: none; gap: 6px;
+}
+.monitor-region .review { color: #ffddae; background: #fbb55a21; box-shadow: inset 0 0 0 1px #ffcd874d }
+.monitor-trend p { margin: 7px 0 18px; color: #cccee8; font-size: 13px }
+.monitor-rates { gap: 34px; margin-bottom: 17px }
+.monitor-rates strong {
+  display: block; color: #7ef4dc; font: 720 38px/1.15 Manrope, sans-serif; letter-spacing: -1.6px;
+}
+.monitor-rates > div + div strong { color: #c5b8ff }
+.monitor-rates span { color: #dee1f7; font-size: 12px; gap: 7px; font-weight: 470; margin-top: 6px }
+.monitor-rates span::before { content: ''; width: 16px; border-top: 3px solid #77f3d9 }
+.monitor-rates div + div span::before { border-color: #bbadff; border-top-style: dashed }
+.monitor-rates small { display: block; color: #c4c6e4; margin-top: 3px; font-size: 11px; font-variant-numeric: tabular-nums }
+.monitor-plot { font-size: 11px; margin-left: -5px; margin-top: auto }
+.monitor-plot .recharts-wrapper:focus-visible { outline-color: #a4a8f4 }
+.monitor-trend > small { font-size: 11px; color: #c5c7e4; margin-top: 11px }
+.no-monitor-data {
+  height: 165px; background: #ffffff06; border: 1px dashed #ffffff47; border-radius: 10px;
+  display: grid; place-items: center; padding: 16px; color: #d5d9f9; font-size: 13px; text-align: center;
+}
+
+.forecast-gap { container-type: inline-size; justify-content: space-between }
+.forecast-gap h2 { justify-content: flex-start }
+.forecast-gap h2 svg, .follow-up h2 svg { color: var(--primary) }
+.forecast-gap > p { font-size: 13px; margin-top: 4px }
+.forecast-gap table { margin: 12px 0 18px; text-align: right }
+.forecast-gap th, .forecast-gap td {
+  padding: 10px 6px; border: none; border-bottom: 1px solid var(--line); background: white; height: auto;
+  font-size: 13px;
+}
+.forecast-gap thead th { color: var(--muted); font-size: 12px }
+.forecast-gap tr > :first-child { padding-left: 0; text-align: left; white-space: normal; line-height: 1.4 }
+.forecast-gap tr > :last-child { padding-right: 0 }
+.forecast-gap tbody th { color: var(--ink); font-weight: 620 }
+.forecast-gap tbody tr:last-child > * { border: none }
+.monitor tbody tr { cursor: auto }
+.gap-cell { display: flex; align-items: center; gap: 7px; justify-content: end }
+.gap-cell strong { min-width: 5.3ch; text-align: right; font-weight: 630 }
+.gap-cell > div { background: #f1f2f7; width: 74px; height: 8px; border-radius: 4px; position: relative }
+.gap-cell > div::before {
+  content: ''; width: 1px; background: #bbbfd3; position: absolute; height: 14px; top: -3px; left: 50%;
+}
+.gap-cell i { display: block; position: absolute; top: 0; height: 100% }
+.above .gap-cell i { background: #ed8636; left: 50%; border-radius: 0 4px 4px 0 }
+.below .gap-cell i { background: #32ac99; right: 50%; border-radius: 4px 0 0 4px }
+.above .gap-cell strong { color: #aa4d0d }
+.below .gap-cell strong { color: #067765 }
+.gap-note { border-radius: 11px; background: var(--surface); padding: 15px 16px; font-size: 13px; line-height: 1.55 }
+.gap-note p { color: #565c72; margin-top: 4px }
+.gap-note[data-review=true] { background: #fff6ea; color: #90450c }
+.gap-note[data-review=true] p { color: #724e37 }
+@container (max-width: 465px) {
+  .forecast-gap th, .forecast-gap td { font-size: 12px; padding-inline: 4px }
+  .gap-cell > div { width: 47px }
+  .gap-note { padding: 13px; font-size: 12px }
+}
+@container (max-width: 372px) {
+  .gap-cell > div { display: none }
+  .forecast-gap th, .forecast-gap td { font-size: 11px; padding-inline: 3px }
+}
+@container (max-width: 304px) {
+  .forecast-gap tr > :nth-child(2) { display: none }
+}
+
+.follow-up { overflow: hidden }
+.follow-up .panel-header { padding: 19px var(--pad) 0 }
+.follow-up .segments { width: auto; margin: 0 0 0 auto }
+.follow-up .segments button { height: 31px; font-size: 12px; padding: 0 12px }
+.monitor-lane {
+  display: inline-flex; gap: 7px; align-items: center; justify-content: space-between;
+  position: relative; font-size: 13px; font-weight: 550; white-space: nowrap;
+}
+.monitor-lane select { position: absolute; inset: 0; width: 100%; opacity: 0 }
+.monitor-lane:focus-within { outline: 3px solid #8776fd88; outline-offset: 3px }
+.monitor-lane:has(:disabled) { opacity: .46 }
+.follow-up > p { margin: 9px var(--pad) 19px; font-size: 13px; line-height: 1.6 }
+.follow-up > p strong { white-space: nowrap; color: var(--ink) }
+.follow-up td { height: 48px }
+.follow-up a, .monitor-method a {
+  display: inline-flex; gap: 4px; align-items: center; font-weight: 590; text-decoration: none;
+}
+.follow-up a:hover, .monitor-method a:hover { text-decoration: underline }
+.follow-up tr > :last-child, .follow-up tr > :nth-last-child(2) { text-align: right }
+.follow-up .due-now { color: #573cda; background: var(--soft) }
+.monitor-method { padding: 17px var(--pad); font-size: 13px }
+.monitor-method summary { cursor: pointer; font-weight: 640; color: #303550 }
+.monitor-method p { margin-top: 12px; line-height: 1.65; max-width: 96ch }
+.monitor-method > div { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 16px }
+@media (max-width: 1140px) {
+  .monitor { --gutter: 16px; --pad: 21px }
+}
+@media (max-width: 940px) {
+  .morning-panels { grid-template-columns: minmax(0, 1fr) }
+  .morning-controls .morning-range { margin: 0 5px; gap: 10px }
+  .follow-up tr > :nth-child(3), .follow-up tr > :nth-child(6) { display: none }
+  .follow-up .panel-header { gap: 8px }
+  .follow-up .segments button { padding-inline: 8px }
+  .follow-up .secondary { padding-inline: 9px; font-size: 12px }
+}
+@media (max-width: 720px) {
+  .monitor { --pad: 17px; --gutter: 14px }
+  .morning-controls { display: grid; grid-template-columns: auto auto 1fr; gap: 13px 10px }
+  .morning-controls .day-picker { width: 100%; white-space: nowrap }
+  .morning-controls .primary { width: 85px }
+  .morning-controls .plain, .morning-controls .copy-address { grid-row: 1; grid-column: 3; justify-self: end; width: auto; max-width: 83px }
+  .morning-controls .morning-range { grid-column: 1 / -1; margin: 0 }
+  .monitor-rates strong { font-size: 34px }
+  .monitor-region label { font-size: 19px; gap: 6px }
+  .forecast-gap > p, .follow-up > p, .monitor-trend p { font-size: 12px }
+  .follow-up .panel-header { display: grid; grid-template-columns: 1fr auto auto; gap: 13px 7px }
+  .follow-up h2 { grid-column: 1; grid-row: 1; justify-content: start }
+  .follow-up .monitor-lane { grid-column: 2 }
+  .follow-up .segments { grid-row: 2; grid-column: 1 / -1; width: 100% }
+  .follow-up .secondary { grid-row: 1 }
+  .follow-up td, .follow-up th { font-size: 12px }
+  .follow-up tr > :first-child { padding-left: 14px }
+  .follow-up tr > :last-child { padding-right: 14px }
+}
+@media (max-width: 520px) {
+  .monitor-rates { gap: 24px; margin-bottom: 12px }
+  .monitor-region > span { font-size: 11px; padding: 5px 7px }
+  .monitor-region label { font-size: 17px }
+  .morning-controls .primary { width: 72px; font-size: 12px; padding: 0 6px; gap: 4px }
+  .morning-controls .plain { font-size: 11px; gap: 4px }
+  .follow-up .secondary span { display: none }
+  .follow-up thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+  .follow-up table, .follow-up tbody { display: block }
+  .follow-up tbody tr {
+    display: grid; grid-template-columns: 1fr auto; padding: 13px 16px; gap: 6px 12px;
+    grid-template-areas: 'order status' 'route risk'; border-top: 1px solid var(--line);
+  }
+  .follow-up tbody tr > td:nth-child(n) { padding: 0; border: 0; height: auto }
+  .follow-up tbody td:first-child { grid-area: order }
+  .follow-up tbody td:nth-child(2) { grid-area: route; color: var(--muted) }
+  .follow-up tbody td:nth-child(4) { display: none }
+  .follow-up tbody td:nth-child(5) { grid-area: status; text-align: right }
+  .follow-up tbody td:last-child { grid-area: risk; color: var(--muted); font-size: 11px }
+  .follow-up tbody td:last-child::before { content: 'Approval risk ' }
+  .follow-up tbody { border-bottom: 1px solid var(--line) }
+  .follow-up .status { padding: 3px 6px; font-size: 11px }
+}
+@media (max-width: 385px) {
+  .monitor { --pad: 15px }
+  .morning-controls { grid-template-columns: 1fr auto auto; column-gap: 6px }
+  .morning-controls .date-value { font-size: 11px }
+  .morning-controls .day-picker button { padding-inline: 4px }
+  .morning-controls .primary { width: 59px }
+  .morning-controls .primary svg { display: none }
+  .monitor-rates strong { font-size: 30px }
+  .monitor-region label { font-size: 16px }
+  .monitor-region label svg:first-child { display: none }
+  .follow-up h2 { gap: 6px; font-size: 16px }
+  .follow-up .secondary { padding-inline: 7px; font-size: 11px }
+  .follow-up .segments button { font-size: 11px }
+  .forecast-gap h2 { font-size: 16px; gap: 6px }
+}

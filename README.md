@@ -52,6 +52,8 @@ Start with deliveries to **São Paulo state**. Its late rate rose from 3.4% in J
 
 On [7 August](https://casperluket.github.io/DelayDesk/#planner?to=SP&day=2018-08-07&policy=deadline), 60 of the 71 late deliveries were bound for São Paulo. The risk model gave the state **zero slots**. The deadline rule gave it **17** and flagged 12 of those delays. Select **Largest gap** in [Performance](https://casperluket.github.io/DelayDesk/#performance) to see how that day compares with the rest of the replay.
 
+**Could the team have seen it coming?** [Replay the morning of 7 August](https://casperluket.github.io/DelayDesk/#monitor/2018-08-07/SP) and press **Play**. The first alert comes on 10 August. São Paulo missed 89 deadlines against 56.5 expected. Brazil as a whole missed fewer than forecast. [See which orders were still open](warehouse/monitor.md).
+
 <details>
 <summary>Follow an order from the map to the queue</summary>
 
@@ -106,7 +108,7 @@ Try the same “second month” question in the [playbook](https://casperluket.g
 3. [XGBoost and scikit-learn](pipeline/build.py) learn from 63,352 earlier orders and calibrate probabilities on 6,327 May orders. The replay starts in July. The [model audit](pipeline/benchmark.md) repeats the analysis with stricter delivery cutoffs and a three-variable baseline.
 4. [React and TypeScript](web/src) rank each day's orders and compare both strategies at equal capacity. Recharts plots the cumulative results. The public demo reads a compact, anonymised snapshot on GitHub Pages.
 5. [FastAPI](api/main.py) makes the same decisions available to other applications. The Docker build serves the dashboard and API together. It loads the scores once and checks them against the published order counts.
-6. [PostgreSQL and dbt](warehouse/) rebuild both queues from approval data, then join the outcomes. Analysts can compare all 50 capacity settings and explore patterns by seller, category and destination.
+6. [PostgreSQL and dbt](warehouse/) rebuild both queues from approval data, then join the outcomes. The [forecast monitor](warehouse/monitor.md) reconstructs 50 morning checks using only delivery records available before each day began.
 7. [Playbook search](playbook/search.md) combines BM25 keyword matches with MiniLM embeddings. The browser scores the notes locally. The optional FastAPI service uses pgvector in PostgreSQL.
 8. [Retrieval-augmented generation (RAG)](api/assistant.py) uses a local Qwen model through Ollama. Each answer points to a specific passage. The API checks the citations and figures before returning the text.
 

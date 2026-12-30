@@ -78,6 +78,28 @@ try {
   await page.getByText('Full dataset', { exact: true }).click()
   await page.getByText(/95,121 of 99,441 orders eligible/).waitFor()
 
+  await page.getByRole('button', { name: 'Monitor', exact: true }).click()
+  const checks = await getResult(page.getByRole('link', { name: 'Morning checks as JSON' }))
+  const morning = checks['2018-08-10']
+  assert.equal(morning.SP.review, true)
+  assert.equal(morning.BR.review, false)
+  await page.getByRole('button', { name: 'Overdue · 66' }).waitFor()
+  await page.getByLabel('Filter open orders by route').selectOption('SP')
+  const followUp = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Export CSV', exact: true }).click()
+  const openFile = await followUp
+  let openOrders = ''
+  for await (const chunk of await openFile.createReadStream()) openOrders += chunk.toString()
+  const [fields, ...records] = openOrders.split('\r\n')
+  assert.ok(!fields.includes('days_late'))
+  const cutoff = Date.parse('2018-08-10')
+  const outstanding = Object.entries(data.days).flatMap(([approved, orders]) => orders.filter(o => {
+    const age = (cutoff - Date.parse(approved)) / 86_400_000
+    return o.from === 'SP' && o.to === 'SP' && age > o.days && age <= o.days + 7 && age <= o.days + o.delay
+  }))
+  assert.equal(outstanding.length, 64)
+  assert.deepEqual(records.map(row => row.split('","')[1]).sort(), outstanding.map(o => o.id).sort())
+
   await page.getByRole('button', { name: 'Model audit', exact: true }).click()
   const audit = await getResult(page.getByRole('link', { name: 'Model audit as JSON' }))
   const results = audit.periods.all.queues[totals.capacity - 1]

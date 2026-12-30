@@ -20,11 +20,12 @@ const Playbook = lazy(() => import('./Playbook'))
 const Assistant = lazy(() => import('./Assistant'))
 const repo = 'https://github.com/CasperLukeT/DelayDesk'
 
-type Page = 'planner' | 'performance' | 'segments' | 'audit' | 'budget' | 'playbook' | 'assistant'
+type Page = 'planner' | 'performance' | 'segments' | 'monitor' | 'audit' | 'budget' | 'playbook' | 'assistant'
 
 function currentPage(): Page {
   if (location.hash === '#performance') return 'performance'
   if (location.hash.split('/')[0] === '#segments') return 'segments'
+  if (location.hash.split('/')[0] === '#monitor') return 'monitor'
   if (location.hash.split('/')[0] === '#audit') return 'audit'
   if (location.hash.split('?')[0] === '#budget') return 'budget'
   if (location.hash.split('/')[0] === '#playbook') return 'playbook'
@@ -54,6 +55,7 @@ export default function App({ data }: { data: Replay }) {
     },
     performance: { label: 'Comparison as JSON', url: `/api/v1/compare?capacity=${capacity}` },
     segments: { label: 'Segments as JSON', url: './segments.json' },
+    monitor: { label: 'Morning checks as JSON', url: './monitor.json' },
     audit: { label: 'Model audit as JSON', url: './benchmark.json' },
     budget: { label: 'Source data as JSON', url: '/api/v1/replay' },
     playbook: { label: 'Playbook as JSON', url: '/api/v1/playbook' },
@@ -132,7 +134,7 @@ export default function App({ data }: { data: Replay }) {
           <button aria-current={page === 'planner' ? 'page' : undefined} onClick={() => navigate('planner')}>
             <LayoutDashboard size={17} />Planner
           </button>
-          <button aria-current={['performance', 'segments', 'audit'].includes(page) ? 'page' : undefined}
+          <button aria-current={['performance', 'segments', 'monitor', 'audit'].includes(page) ? 'page' : undefined}
             onClick={() => navigate('performance')}>
             <ChartNoAxesCombined size={18} />Performance
           </button>

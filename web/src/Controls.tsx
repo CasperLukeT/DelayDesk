@@ -2,8 +2,8 @@ import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight, Clock3, Gauge, Ro
 import type { CSSProperties } from 'react'
 import { dateLabel, late, type Order, type Policy, policies } from './domain'
 
-export function DayPicker({ dates, day, select }: {
-  dates: string[], day: string, select: (day: string) => void
+export function DayPicker({ dates, day, select, label = 'Approval date' }: {
+  dates: string[], day: string, select: (day: string) => void, label?: string
 }) {
   const pos = dates.indexOf(day)
   return <div className="day-picker">
@@ -12,7 +12,7 @@ export function DayPicker({ dates, day, select }: {
     </button>
     <div className="date-value">
       <CalendarDays size={16} />{dateLabel(day, 0, true)}<ChevronDown size={14} />
-      <select aria-label="Approval date" value={day} onChange={event => select(event.target.value)}>
+      <select aria-label={label} value={day} onChange={event => select(event.target.value)}>
         {dates.map(date => <option key={date} value={date}>{dateLabel(date, 0, true)}</option>)}
       </select>
     </div>

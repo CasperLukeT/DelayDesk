@@ -41,6 +41,7 @@ Exit with `\q`. Run `docker compose --profile warehouse stop postgres` to stop t
 | [fct_dispatch](models/marts/fct_dispatch.sql) | One order | Recreate both queues using only approval fields. Ties use the order code. |
 | [mart_daily_policy](models/marts/mart_daily_policy.sql) | Approval date and daily capacity | Compare queues at any limit from 1 to 50. Select one capacity before summing. |
 | [mart_segment_daily](models/marts/mart_segment_daily.sql) | Approval date, dimension and segment | Choose one of seller, category or destination. Each order appears once per dimension. |
+| [mart_forecast_monitor](models/marts/mart_forecast_monitor.sql) | Morning and destination | [Replay the forecast alert](monitor.md) using only earlier delivery records. BR is the national total. |
 | [mart_seller_history](models/marts/mart_seller_history.sql) | Active seller and approval date | Inspect prior deliveries within this replay. A seller can start with zero history. |
 
 [The loader](load.py) copies approvals and outcomes into separate tables in `delaydesk_raw`. It reconciles counts, merchandise and risk totals before committing the replacement. A failed load rolls back. The default dashboard runs independently, including while the warehouse is rebuilding.

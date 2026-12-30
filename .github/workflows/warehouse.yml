@@ -7,6 +7,7 @@ on:
       - 'warehouse/**'
       - 'web/public/replay.json'
       - 'web/public/segments.json'
+      - 'web/public/monitor.json'
       - compose.yaml
       - .github/workflows/warehouse.yml
   workflow_dispatch:
@@ -28,6 +29,8 @@ jobs:
           docker compose run --rm --build warehouse
           docker compose run --rm --no-deps -T warehouse python export_segments.py > "$RUNNER_TEMP/segments.json"
           diff -q web/public/segments.json "$RUNNER_TEMP/segments.json"
+          docker compose run --rm --no-deps -T warehouse python export_monitor.py > "$RUNNER_TEMP/monitor.json"
+          diff -q web/public/monitor.json "$RUNNER_TEMP/monitor.json"
       - name: Reproduce the monthly results at 20 orders per day
         run: |
           docker compose exec -T postgres psql -X -U delaydesk -d delaydesk --csv -t -v ON_ERROR_STOP=1 \

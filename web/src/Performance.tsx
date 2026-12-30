@@ -1,6 +1,6 @@
 import { lazy, useMemo, useState } from 'react'
 import { CartesianGrid, Line, LineChart, ReferenceDot, ReferenceLine, ResponsiveContainer, XAxis, YAxis } from 'recharts'
-import { ArrowRight, BarChart3, ChartNoAxesCombined, Layers, ScanSearch } from 'lucide-react'
+import { Activity, ArrowRight, BarChart3, ChartNoAxesCombined, Layers, ScanSearch } from 'lucide-react'
 import { compare, format, percent, type Policy, type Replay } from './domain'
 import { Capacity, DayPicker } from './Controls'
 import { Coverage } from './Coverage'
@@ -8,6 +8,7 @@ import { plannerPath } from './plannerLink'
 import './trend.css'
 
 const Segments = lazy(() => import('./Segments'))
+const Monitor = lazy(() => import('./Monitor'))
 const Audit = lazy(() => import('./Audit'))
 
 const series = [
@@ -17,7 +18,10 @@ const series = [
 ] as const
 
 type PolicyProps = { data: Replay, policy: Policy, capacity: number, setCapacity: (n: number) => void }
-const titles = { performance: 'Policy performance', segments: 'Where delays clustered', audit: 'Model audit' }
+const titles = {
+  performance: 'Policy performance', segments: 'Where delays clustered',
+  monitor: 'Forecast monitor', audit: 'Model audit',
+}
 type View = keyof typeof titles
 
 export default function Performance({ view, navigate, ...props }: PolicyProps & {
@@ -28,7 +32,8 @@ export default function Performance({ view, navigate, ...props }: PolicyProps & 
     <div className="page-title">
       <div>
         <h1>{titles[view]}</h1>
-        {view === 'audit' ? <p>2018 dispatch replay · Compare queues and check forecast accuracy.</p>
+        {view === 'monitor' ? <p>Morning replay · Only deliveries recorded before the day began.</p>
+          : view === 'audit' ? <p>2018 dispatch replay · Compare queues and check forecast accuracy.</p>
           : <p>1 July – 26 August 2018 · {Object.keys(days).length} active days · {format(metrics.orders)} orders</p>}
       </div>
       <div className="segments report-tabs" role="group" aria-label="Performance view">
@@ -38,12 +43,16 @@ export default function Performance({ view, navigate, ...props }: PolicyProps & 
         <button aria-pressed={view === 'segments'} onClick={() => navigate('segments')}>
           <Layers size={16} />Segments
         </button>
+        <button aria-pressed={view === 'monitor'} onClick={() => navigate('monitor')}>
+          <Activity size={17} />Monitor
+        </button>
         <button aria-pressed={view === 'audit'} onClick={() => navigate('audit')}>
           <ScanSearch size={16} />Model audit
         </button>
       </div>
     </div>
-    {view === 'performance' ? <PolicyReport {...props} />
+    {view === 'monitor' ? <Monitor days={days} />
+      : view === 'performance' ? <PolicyReport {...props} />
       : view === 'segments' ? <Segments data={props.data} /> : <Audit {...props} />}
   </>
 }
@@ -150,6 +159,9 @@ function PolicyReport({ data, capacity, policy, setCapacity }: PolicyProps) {
       <p>Open the <a href="#audit" onClick={() => window.scrollTo(0, 0)}>model audit</a> to see what changes
         when training uses only deliveries already recorded. Compare a simpler model and see how ties
         affect the deadline rule.</p>
+      <p>Which delays could the team have seen on 7 August? Start the{' '}
+        <a href="#monitor/2018-08-07/SP" onClick={() => window.scrollTo(0, 0)}>morning replay</a> and
+        step forward to see when São Paulo first crossed the alert threshold.</p>
     </section>
   </>
 }

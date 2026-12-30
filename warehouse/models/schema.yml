@@ -25,6 +25,22 @@ models:
         description: Sum of the same probabilities in the earliest-deadline queue.
   - name: mart_seller_history
     description: One active seller per approval date. History covers earlier deliveries in the replay only.
+  - name: mart_forecast_monitor
+    description: One morning and destination state, plus a national row for Brazil. Only earlier scans are visible.
+    columns:
+      - name: checked_on
+        data_tests: [not_null]
+      - name: area
+        description: Destination code or BR for all destinations.
+        data_tests: [not_null]
+      - name: due
+        description: Orders promised in the seven calendar days before the check.
+      - name: missed
+        description: Orders without a delivery by the end of their promised date.
+      - name: still_open
+        description: Missed promises in that window with no delivery recorded before this morning.
+      - name: due_today
+        description: Unresolved orders promised today. These are outside the seven-day comparison.
   - name: mart_segment_daily
     description: One approval date, dimension and segment. Each order contributes once per dimension.
     columns:
