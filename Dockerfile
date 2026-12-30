@@ -17,6 +17,8 @@ COPY --from=planner /replay.json web/public/replay.json
 COPY --from=planner /explanations/ web/public/explanations/
 COPY --from=planner /build/public/playbook.json web/public/playbook.json
 COPY --from=planner /build/public/embeddings.json web/public/embeddings.json
+COPY --from=planner /build/public/mornings.json web/public/mornings.json
+COPY --from=planner /build/public/mornings/ web/public/mornings/
 COPY --from=planner /build/dist/ web/dist/
 USER 10001:10001
 EXPOSE 8000

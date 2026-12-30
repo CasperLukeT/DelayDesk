@@ -9,6 +9,7 @@ from typing import Annotated
 from fastapi import APIRouter, FastAPI, HTTPException, Query, Response
 from fastapi import Path as PathParam
 from fastapi.middleware.gzip import GZipMiddleware
+from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from . import dispatch, lexical
@@ -79,6 +80,20 @@ def readiness(response: Response) -> Readiness:
 def list_days() -> list[Day]:
     """List the available approval dates and their eligible volumes."""
     return [Day(date=day, eligible=len(history.days[day])) for day in sorted(history.days)]
+
+
+@router.get("/mornings", tags=["Morning checks"])
+def morning_results():
+    """Compare support checks before the promised day, including recorded outcomes."""
+    return FileResponse(WEB / "public/mornings.json", media_type="application/json")
+
+
+@router.get("/mornings/{capacity}", tags=["Morning checks"])
+def morning_orders(capacity: int):
+    """Return all three lists for each morning at a daily limit of 5, 10, 20, 30 or 50."""
+    if capacity not in (5, 10, 20, 30, 50):
+        raise HTTPException(422, "Choose 5, 10, 20, 30 or 50 daily checks.")
+    return FileResponse(WEB / f"public/mornings/{capacity}.json", media_type="application/json")
 
 
 @router.get("/queue/{day}", tags=["Dispatch"], response_model_exclude_defaults=True)

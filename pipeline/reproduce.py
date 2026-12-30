@@ -9,6 +9,7 @@ from benchmark import benchmark
 from build import PUBLIC, fit_planner, replay
 from data import completed_orders, read_source
 from explain import explanations
+from mornings import report as morning_report
 
 
 def rebuild(archive: Path, download: bool) -> dict:
@@ -31,7 +32,13 @@ def rebuild(archive: Path, download: bool) -> dict:
         print(f"{period.title():<10}{queue['slots']:>7,}{data['late']:>8,}{queue['deadline']:>12}"
               f"{queue['planner']:>11}{queue['refit']:>9}{queue['logistic']:>12}")
 
+    checks = morning_report(rows)
+    stats = checks["mornings.json"]["limits"]["20"]
+    print("\nLate orders flagged at 20 morning checks per day")
+    for rule in ("deadline", "pickup", "model"):
+        print(f"{rule:<12} {stats[rule]['late']:>4} in {stats[rule]['checked']:,} checks")
     return {
+        **checks,
         "replay.json": snapshot,
         **{f"explanations/{month}.json": report for month, report in months.items()},
         "benchmark.json": audit,

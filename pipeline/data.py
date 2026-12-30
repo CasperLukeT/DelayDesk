@@ -82,7 +82,7 @@ def read_source(path: Path, download: bool = False) -> pd.DataFrame:
         import_tables(archive, db)
         rows = pd.read_sql_query(
             SQL.read_text(encoding="utf-8"), db,
-            parse_dates=["purchased", "approved", "promised", "delivered"],
+            parse_dates=["purchased", "approved", "pickup", "promised", "delivered"],
         )
         reconcile(db, rows)
         rows["day"] = rows.approved.dt.normalize()

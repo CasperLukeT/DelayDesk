@@ -14,6 +14,9 @@ on:
       - pipeline/explain.py
       - pipeline/benchmark.py
       - pipeline/reproduce.py
+      - pipeline/mornings.py
+      - web/public/mornings.json
+      - web/public/mornings/**
       - web/public/replay.json
       - web/public/explanations/**
       - web/public/benchmark.json

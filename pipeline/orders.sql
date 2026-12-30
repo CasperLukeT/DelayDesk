@@ -26,6 +26,7 @@ SELECT o.order_id, b.seller_id, b.sellers, COALESCE(b.units, 0) AS units, b.merc
        c.customer_zip_code_prefix AS buyer_zip,
        o.order_purchase_timestamp AS purchased,
        o.order_approved_at AS approved,
+       o.order_delivered_carrier_date AS pickup,
        o.order_estimated_delivery_date AS promised,
        o.order_delivered_customer_date AS delivered,
        -- The first matching reason wins, so exclusions never double-count an order.
