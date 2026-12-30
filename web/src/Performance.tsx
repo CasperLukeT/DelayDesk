@@ -1,11 +1,12 @@
 import { lazy, useMemo } from 'react'
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import { BarChart3, ChartNoAxesCombined, Layers } from 'lucide-react'
+import { BarChart3, ChartNoAxesCombined, Layers, ScanSearch } from 'lucide-react'
 import { compare, format, percent, type Replay } from './domain'
 import { Capacity } from './Controls'
 import { Coverage } from './Coverage'
 
 const Segments = lazy(() => import('./Segments'))
+const Audit = lazy(() => import('./Audit'))
 
 const series = [
   { key: 'deadline', name: 'Earliest deadline', color: '#097969' },
@@ -14,29 +15,34 @@ const series = [
 ] as const
 
 type PolicyProps = { data: Replay, capacity: number, setCapacity: (n: number) => void }
-type View = 'performance' | 'segments'
+const titles = { performance: 'Policy performance', segments: 'Where delays clustered', audit: 'Model audit' }
+type View = keyof typeof titles
 
 export default function Performance({ view, navigate, ...props }: PolicyProps & {
   view: View, navigate: (page: View) => void
 }) {
   const { days, metrics } = props.data
-  const policies = view === 'performance'
   return <>
     <div className="page-title">
       <div>
-        <h1>{policies ? 'Policy performance' : 'Where delays clustered'}</h1>
-        <p>1 July – 26 August 2018 · {Object.keys(days).length} active days · {format(metrics.orders)} orders</p>
+        <h1>{titles[view]}</h1>
+        {view === 'audit' ? <p>2018 dispatch replay · Compare queues and check forecast accuracy.</p>
+          : <p>1 July – 26 August 2018 · {Object.keys(days).length} active days · {format(metrics.orders)} orders</p>}
       </div>
       <div className="segments report-tabs" role="group" aria-label="Performance view">
-        <button aria-pressed={policies} onClick={() => navigate('performance')}>
+        <button aria-pressed={view === 'performance'} onClick={() => navigate('performance')}>
           <ChartNoAxesCombined size={17} />Policies
         </button>
-        <button aria-pressed={!policies} onClick={() => navigate('segments')}>
+        <button aria-pressed={view === 'segments'} onClick={() => navigate('segments')}>
           <Layers size={16} />Segments
+        </button>
+        <button aria-pressed={view === 'audit'} onClick={() => navigate('audit')}>
+          <ScanSearch size={16} />Model audit
         </button>
       </div>
     </div>
-    {policies ? <PolicyReport {...props} /> : <Segments data={props.data} />}
+    {view === 'performance' ? <PolicyReport {...props} />
+      : view === 'segments' ? <Segments data={props.data} /> : <Audit {...props} />}
   </>
 }
 
@@ -88,13 +94,12 @@ function PolicyReport({ data, capacity, setCapacity }: PolicyProps) {
         <div>Average precision<strong>{percent(m.ap)}</strong></div>
         <div>Brier score<strong>{m.brier.toFixed(4)}</strong></div>
       </div>
-      <p>We trained XGBoost on {format(m.train)} approvals before April 2018, calibrated probabilities on
-        {' '}{format(m.calibration)} May orders, then replayed July and August. Predictions use only information
-        available at approval. A random queue would catch roughly {report.random} late deliveries on average
-        at this capacity, accounting for the number of late orders on each day.</p>
-      <p>The highest score on an individual order does not guarantee a better daily queue.
-        Use the top chart to compare decisions. Flagging a delay does not prove that paying for faster
-        shipping would prevent it.</p>
+      <p>The planner uses {format(m.train)} earlier orders for training and {format(m.calibration)} May
+        orders for calibration. It scores orders at approval, but the original study chose completed
+        deliveries in hindsight. Some had yet to arrive when the model would have been trained.</p>
+      <p>Open the <a href="#audit" onClick={() => window.scrollTo(0, 0)}>model audit</a> to see what changes
+        when training uses only deliveries already recorded. Compare a simpler model and see how ties
+        affect the deadline rule.</p>
     </section>
   </>
 }

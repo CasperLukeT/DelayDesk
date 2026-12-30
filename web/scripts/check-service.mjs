@@ -46,6 +46,20 @@ try {
   await page.getByText('Full dataset', { exact: true }).click()
   await page.getByText(/95,121 of 99,441 orders eligible/).waitFor()
 
+  await page.getByRole('button', { name: 'Model audit', exact: true }).click()
+  const audit = await getResult(page.getByRole('link', { name: 'Model audit as JSON' }))
+  const results = audit.periods.all.queues[totals.capacity - 1]
+  assert.equal(results.slots, totals.slots_used)
+  assert.equal(results.planner, totals.flagged_by_risk)
+  assert.equal(results.deadline, totals.flagged_by_deadline)
+  await page.getByText(/What changes if we include orders/).click()
+  const wider = page.getByRole('table', { name: 'Queues including unknown outcomes' })
+  const selected = wider.getByRole('row').filter({ hasText: 'Earliest deadline' })
+  assert.deepEqual(await selected.getByRole('cell').allTextContents(), [results.deadlineKnown, results.deadlineUnknown].map(String))
+  await page.setViewportSize({ width: 320, height: 800 })
+  await page.waitForFunction(() => document.documentElement.scrollWidth <= window.innerWidth)
+  await page.setViewportSize({ width: 1280, height: 800 })
+
   await page.getByRole('button', { name: 'Segments', exact: true }).click()
   const details = page.getByRole('region', { name: 'Segment details' })
   await details.getByText('88 late out of 2,574 orders').waitFor()

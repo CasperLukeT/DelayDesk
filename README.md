@@ -20,7 +20,18 @@ In July, the model flagged almost twice as many late deliveries as the earliest-
 
 Both queues had up to 20 slots per day. They used 1,069 each. Random selection at the same daily limit would flag about 47 late orders on average. [Reproduce the table in SQL](warehouse/policy_report.sql).
 
-**Dispatch recommendation.** Keep earliest deadline as the default operating rule while monitoring the model alongside it. Before paying to expedite orders, [run a pilot](https://casperluket.github.io/DelayDesk/#playbook/DD-07) to measure how often faster shipping actually prevents a late delivery. Historical records only tell us what arrived late.
+**Use earliest deadline as the starting point for a [pilot](https://casperluket.github.io/DelayDesk/#playbook/DD-07).** Score the same orders with the models in parallel. In six earlier monthly comparisons, a simple logistic regression beat the deadline rule every month. A pilot would also measure how often faster shipping actually prevents a delay.
+
+<details>
+<summary>Would different training dates or tie-breaks change the result?</summary>
+
+The original study selected completed deliveries in hindsight. Refitting with delivery records available at each cutoff changed the XGBoost count from 76 to 79. Logistic regression caught 81 using just three inputs. Even the least favourable way to break ties between identical deadlines would have caught 87.
+
+[Explore the model audit](https://casperluket.github.io/DelayDesk/#audit) or [read the comparison](pipeline/benchmark.md). Try August with 20 slots and look at the highest risk band.
+
+[![Comparison at equal capacity, with precision, recall and a breakdown of forecast errors](https://casperluket.github.io/DelayDesk/audit.png)](https://casperluket.github.io/DelayDesk/#audit)
+
+</details>
 
 ## Where would you investigate first?
 
@@ -71,7 +82,7 @@ Try the same “second month” question in the [playbook](https://casperluket.g
 
 1. [SQL](pipeline/orders.sql) rolls item lines up to one row per order. The analysis covers delivered orders with a single seller and consistent timestamps. A delivery is late if it arrives after the promised calendar date.
 2. [Python, pandas and NumPy](pipeline/data.py) estimate shipping distance and typical transit time. For each approval, the route and seller histories only include orders already delivered.
-3. [XGBoost and scikit-learn](pipeline/build.py) learn from 63,352 earlier orders and calibrate probabilities on 6,327 May orders. The replay starts in July. No outcome from the order being scored enters its features.
+3. [XGBoost and scikit-learn](pipeline/build.py) learn from 63,352 earlier orders and calibrate probabilities on 6,327 May orders. The replay starts in July. The [model audit](pipeline/benchmark.md) repeats the analysis with stricter delivery cutoffs and a three-variable baseline.
 4. [React and TypeScript](web/src) rank each day's orders and compare both strategies at equal capacity. Recharts plots the cumulative results. The public demo reads a compact, anonymised snapshot on GitHub Pages.
 5. [FastAPI](api/main.py) makes the same decisions available to other applications. The Docker build serves the dashboard and API together. It loads the scores once and checks them against the published order counts.
 6. [PostgreSQL and dbt](warehouse/) rebuild both queues from approval data, then join the outcomes. Analysts can compare all 50 capacity settings and explore patterns by seller, category and destination.
@@ -143,9 +154,10 @@ The demo includes all the data it needs. To reproduce the results from [Olist's 
 ```sh
 python -m pip install -r pipeline/requirements.txt
 python pipeline/build.py data/raw/olist.zip --download
+python pipeline/benchmark.py data/raw/olist.zip
 ```
 
-The command reuses an existing ZIP. It checks the [seven input files](pipeline/source.lock.json), then reconciles order counts, item counts, merchandise and freight against the source before applying exclusions. Add `--audit-only` to see the counts without training the model or replacing the demo snapshot.
+The build reuses an existing ZIP. It checks the [seven input files](pipeline/source.lock.json), then reconciles order counts, item counts, merchandise and freight against the source before applying exclusions. To see the counts alone, run the build with `--audit-only`. The benchmark reads the replay and rebuilds the model audit.
 
 ## Data credits
 

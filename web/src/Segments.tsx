@@ -4,6 +4,7 @@ import {
   MapPin, Package, Route, Search, Store,
 } from 'lucide-react'
 import { format, percent, type Replay } from './domain'
+import Snapshot from './Snapshot'
 import {
   dimensions, exportLateOrders, groupName, investigate, rate,
   type Counts, type Dimension, type Segment, type SegmentReport,
@@ -213,22 +214,7 @@ function Breakdown({ report, data }: { report: SegmentReport, data: Replay }) {
 }
 
 export default function Segments({ data }: { data: Replay }) {
-  const [report, setReport] = useState<SegmentReport>()
-  const [failed, setFailed] = useState(false)
-  const [attempt, setAttempt] = useState(0)
-  useEffect(() => {
-    const controller = new AbortController()
-    fetch(import.meta.env.BASE_URL + 'segments.json', { signal: controller.signal })
-      .then(response => {
-        if (!response.ok) throw new Error('Segment report unavailable')
-        return response.json()
-      })
-      .then(setReport)
-      .catch(() => { if (!controller.signal.aborted) setFailed(true) })
-    return () => controller.abort()
-  }, [attempt])
-  if (failed) return <div className="loading" role="alert">Couldn’t load the segment report.
-    <button onClick={() => { setFailed(false); setAttempt(attempt + 1) }}>Retry</button>
-  </div>
-  return report ? <Breakdown report={report} data={data} /> : <div className="loading">Loading delivery groups…</div>
+  return <Snapshot<SegmentReport> file="segments.json" label="segment report">
+    {report => <Breakdown report={report} data={data} />}
+  </Snapshot>
 }

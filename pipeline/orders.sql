@@ -19,7 +19,7 @@ baskets AS (
     FROM lines
     GROUP BY order_id
 )
-SELECT o.order_id, b.seller_id, COALESCE(b.units, 0) AS units, b.merchandise, b.freight,
+SELECT o.order_id, b.seller_id, b.sellers, COALESCE(b.units, 0) AS units, b.merchandise, b.freight,
        b.weight_g, COALESCE(b.category, 'other') AS category,
        s.seller_state AS origin, c.customer_state AS destination,
        s.seller_zip_code_prefix AS seller_zip,

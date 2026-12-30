@@ -76,7 +76,7 @@ def coverage(rows: pd.DataFrame) -> dict:
     }
 
 
-def load_orders(path: Path, download: bool = False) -> tuple[pd.DataFrame, dict]:
+def read_source(path: Path, download: bool = False) -> pd.DataFrame:
     ensure_source(path, download)
     with ZipFile(path) as archive, closing(sqlite3.connect(":memory:")) as db:
         import_tables(archive, db)
@@ -86,10 +86,15 @@ def load_orders(path: Path, download: bool = False) -> tuple[pd.DataFrame, dict]
         )
         reconcile(db, rows)
         rows["day"] = rows.approved.dt.normalize()
-        window = rows.day.between(REPLAY_START, REPLAY_END)
-        counts = {"source": coverage(rows), "replay": coverage(rows[window])}
-        orders = rows.loc[rows.excluded.isna()].drop(columns="excluded").reset_index(drop=True)
-        orders["km"] = distance(orders, postal_centres(archive))
+        rows["km"] = distance(rows, postal_centres(archive))
+    return rows
+
+
+def load_orders(path: Path, download: bool = False) -> tuple[pd.DataFrame, dict]:
+    rows = read_source(path, download)
+    window = rows.day.between(REPLAY_START, REPLAY_END)
+    counts = {"source": coverage(rows), "replay": coverage(rows[window])}
+    orders = rows.loc[rows.excluded.isna()].drop(columns="excluded").reset_index(drop=True)
     orders["days"] = (orders.promised - orders.day).dt.days
     orders["delay"] = (orders.delivered.dt.normalize() - orders.promised).dt.days
     orders["late"] = orders.delay.gt(0).astype(int)
@@ -98,7 +103,10 @@ def load_orders(path: Path, download: bool = False) -> tuple[pd.DataFrame, dict]
 
 def past_transit(orders: pd.DataFrame, group: str, minimum: int) -> pd.Series:
     """Median transit from completed deliveries available before each approval."""
-    history = orders.sort_values(["delivered", "order_id"]).copy()
+    completed = orders.delivered.ge(orders.approved)
+    history = orders.loc[completed, [group, "approved", "delivered", "order_id"]].sort_values(
+        ["delivered", "order_id"]
+    )
     history["transit"] = (history.delivered - history.approved).dt.total_seconds() / 86_400
     history["typical"] = (
         history.groupby(group)["transit"].rolling(100, min_periods=minimum).median()

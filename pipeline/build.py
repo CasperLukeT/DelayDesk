@@ -7,11 +7,10 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import average_precision_score, brier_score_loss, roc_auc_score
-from xgboost import XGBClassifier
 
 from data import REPLAY_END, REPLAY_START, load_orders, make_features
+from model import fit_tree, split_masks
 
 PUBLIC = Path(__file__).resolve().parents[1] / "web/public"
 CATEGORIES = {
@@ -43,22 +42,11 @@ def alias(value: str, length: int) -> str:
 
 def replay(orders: pd.DataFrame) -> dict:
     features = make_features(orders)
-    # A late label is known once the promised calendar day has ended.
-    train = (orders.day < "2018-04-01") & (orders.promised < "2018-05-01")
-    calibrate = orders.day.between("2018-05-01", "2018-05-31") & (orders.promised < "2018-07-01")
+    train, calibrate = split_masks(orders)
     holdout = orders.day.between(REPLAY_START, REPLAY_END)
-    model = XGBClassifier(
-        n_estimators=180, learning_rate=0.055, max_depth=4, min_child_weight=20,
-        subsample=0.9, colsample_bytree=0.9, random_state=27, n_jobs=4,
-    )
-    model.fit(features[train], orders.late[train])
-
-    def margins(rows):
-        return model.predict(features[rows], output_margin=True).reshape(-1, 1)
-
-    scale = LogisticRegression().fit(margins(calibrate), orders.late[calibrate])
+    model = fit_tree(features, orders.late, train, calibrate)
     sample = orders.loc[holdout].copy()
-    sample["risk"] = scale.predict_proba(margins(holdout))[:, 1].round(6)
+    sample["risk"] = model.risk(features[holdout])
     sample["code"] = sample.order_id.map(lambda x: alias(x, 8))
     sample["seller"] = sample.seller_id.map(lambda x: alias("seller:" + x, 8))
     if not sample.code.is_unique:

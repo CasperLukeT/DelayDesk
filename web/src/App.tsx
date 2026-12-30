@@ -16,11 +16,12 @@ const Playbook = lazy(() => import('./Playbook'))
 const Assistant = lazy(() => import('./Assistant'))
 const repo = 'https://github.com/CasperLukeT/DelayDesk'
 
-type Page = 'planner' | 'performance' | 'segments' | 'budget' | 'playbook' | 'assistant'
+type Page = 'planner' | 'performance' | 'segments' | 'audit' | 'budget' | 'playbook' | 'assistant'
 
 function currentPage(): Page {
   if (location.hash === '#performance') return 'performance'
   if (location.hash.split('/')[0] === '#segments') return 'segments'
+  if (location.hash.split('/')[0] === '#audit') return 'audit'
   if (location.hash === '#budget') return 'budget'
   if (location.hash.split('/')[0] === '#playbook') return 'playbook'
   if (location.hash.split('/')[0] === '#assistant') return 'assistant'
@@ -44,6 +45,7 @@ export default function App({ data }: { data: Replay }) {
     planner: { label: 'Queue as JSON', url: `/api/v1/queue/${day}?policy=${policy}&capacity=${capacity}&reveal=${revealed}` },
     performance: { label: 'Comparison as JSON', url: `/api/v1/compare?capacity=${capacity}` },
     segments: { label: 'Segments as JSON', url: './segments.json' },
+    audit: { label: 'Model audit as JSON', url: './benchmark.json' },
     budget: { label: 'Source data as JSON', url: '/api/v1/replay' },
     playbook: { label: 'Playbook as JSON', url: '/api/v1/playbook' },
     assistant: { label: 'Saved answers as JSON', url: './briefings.json' },
@@ -56,7 +58,7 @@ export default function App({ data }: { data: Replay }) {
   }, [])
 
   function navigate(target: Page) {
-    const topic = page === 'budget' ? 'cost' : location.hash === '#segments/seller' ? 'seller'
+    const topic = page === 'budget' ? 'cost' : page === 'audit' ? 'forecast' : location.hash === '#segments/seller' ? 'seller'
       : page === 'segments' ? 'route' : 'august'
     location.hash = target === 'assistant' ? 'assistant/' + topic : target
     window.scrollTo(0, 0)
@@ -72,7 +74,7 @@ export default function App({ data }: { data: Replay }) {
           <button aria-current={page === 'planner' ? 'page' : undefined} onClick={() => navigate('planner')}>
             <LayoutDashboard size={17} />Planner
           </button>
-          <button aria-current={page === 'performance' || page === 'segments' ? 'page' : undefined}
+          <button aria-current={['performance', 'segments', 'audit'].includes(page) ? 'page' : undefined}
             onClick={() => navigate('performance')}>
             <ChartNoAxesCombined size={18} />Performance
           </button>
