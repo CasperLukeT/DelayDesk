@@ -10,9 +10,14 @@ declare const __MORNING_REPORT__: {
 export const report = __MORNING_REPORT__
 export const reportPath = (limit: number) => limit === 20 ? '#report' : '#report/' + limit
 
+export function checksPath(limit: number, example = false) {
+  if (example) return '#checks/' + limit + '/example'
+  return limit === 20 ? '#checks' : '#checks/' + limit
+}
+
 export function requestedLimit() {
   const [view, key] = location.hash.split('/')
-  if (view === '#report') return Object.hasOwn(report.limits, key) ? Number(key) : 20
+  if (view === '#report' || view === '#checks') return Object.hasOwn(report.limits, key) ? Number(key) : 20
 }
 
 export function MorningLimit({ limit, choose }: LimitProps) {

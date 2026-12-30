@@ -105,7 +105,7 @@
 .story-detail b { color: white; font-weight: 640 }
 .delivery-example { padding-top: clamp(42px, 6vw, 87px); text-align: center }
 .delivery-example .story-place { justify-content: center; margin-bottom: 18px }
-.delivery-example h2 { font-size: clamp(28px, 3.24vw, 44px) }
+.delivery-example h2 { display: block; text-wrap: balance; font-size: clamp(28px, 3.24vw, 44px) }
 .delivery-example p { max-width: 590px; margin: 14px auto; font-size: 18px }
 .parcel-path {
   padding: 0; margin: 32px 0 23px; display: grid; grid-template-columns: repeat(4,1fr); list-style: none;
@@ -136,11 +136,14 @@
 .check-options select { flex: 1 }
 .check-options button { color: var(--sun) }
 .daily-list p { font-size: 15px }
-.check-scroll { max-height: 350px; overflow: auto; margin: 12px -18px -10px }
-.check-scroll th { position: sticky; top: 0; background: var(--raised); z-index: 1 }
+.check-scroll { position: relative; max-height: 350px; overflow: auto; margin: 12px -18px -10px }
+.check-scroll th { position: sticky; top: 0; background: var(--raised); z-index: 1; box-shadow: 0 -1px var(--raised) }
 .check-scroll tbody tr { cursor: auto }
 .check-scroll td { border-bottom: 1px solid var(--line); padding-block: 9px }
 .check-scroll small { display: block; font-size: 12px; color: var(--muted) }
+.check-scroll .example-order { background: #ffd16618 }
+.example-order td:first-child { box-shadow: inset 3px 0 var(--sun); color: white; font-weight: 680 }
+.example-order small:first-child { color: var(--sun); font-size: 11px }
 .check-scroll strong { color: var(--peach); font-weight: 600 }
 .story-method { margin-top: 48px; padding-top: 48px; border-top: 1px solid var(--hairline) }
 .story-method p + details { margin-top: 22px }

@@ -109,4 +109,7 @@
   .notice-chart { gap: 9px; margin-top: 8px }
   .notice-track { height: 9px }
   .report-next .primary { height: 41px }
+  .parcel-dialog .parcel-path { gap: 8px; margin-block: 12px }
+  .parcel-dialog .primary { margin-top: 12px }
+  .parcel-dialog .delivery-example h2 { font-size: 20px }
 }

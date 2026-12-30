@@ -3,7 +3,7 @@ import { Activity, ArrowRight, BarChart3, BookOpen, ChevronRight, ClipboardList,
 import CopyLink from './CopyLink'
 import { Dialog } from './Dialog'
 import { compare, format, percent, type Replay } from './domain'
-import { MorningLimit, report, reportPath, type LimitProps } from './MorningLimit'
+import { checksPath, MorningLimit, report, reportPath, type LimitProps } from './MorningLimit'
 import PageIntro from './PageIntro'
 import { Example } from './Story'
 import './full-report.css'
@@ -65,7 +65,7 @@ export default function FullReport({ limit, choose, days }: LimitProps & { days:
         </div>
         <div className="report-next">
           <button className="primary" onClick={() => showExample(true)}>Follow one real order <ArrowRight size={17} /></button>
-          <a href="#checks">View daily checklists <ChevronRight size={16} /></a>
+          <a href={checksPath(limit)}>View daily checklists <ChevronRight size={16} /></a>
         </div>
         <a className="jump-shipping" href="#planner" onClick={toTop}>Try the shipping planner <ArrowRight size={16} /></a>
         <details className="report-details">
@@ -99,7 +99,7 @@ export default function FullReport({ limit, choose, days }: LimitProps & { days:
     </div>
     {example && <Dialog title="From checkout to delivery" close={() => showExample(false)} className="parcel-dialog">
       <Example current={report.limits[limit]} />
-      <a className="primary" href="#checks">See the team’s daily list <ArrowRight size={16} /></a>
+      <a className="primary" href={checksPath(limit, true)}>Find it on the daily list <ArrowRight size={16} /></a>
     </Dialog>}
   </>
 }

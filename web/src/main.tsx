@@ -17,8 +17,8 @@ const Workspace = lazy(async () => {
   return { default: (options: LimitProps) => <App data={data} {...options} /> }
 })
 
-const atHome = () => ['', '#start', '#summary', '#round/risk', '#round/deadline', '#example', '#method', '#checks']
-  .includes(location.hash)
+const atHome = () => ['', '#start', '#summary', '#round/risk', '#round/deadline', '#example', '#method']
+  .includes(location.hash) || location.hash.split('/')[0] === '#checks'
 
 function Site() {
   const [home, setHome] = useState(atHome)

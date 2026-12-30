@@ -84,7 +84,7 @@ export default function Story({ limit, choose }: LimitProps) {
   const current = report.limits[limit]
   useEffect(() => {
     document.title = 'DelayDesk · Spot delivery delays early'
-    const target = document.getElementById(location.hash.slice(1))
+    const target = document.getElementById(location.hash.slice(1).split('/')[0])
     if (target) target.scrollIntoView()
     else if (location.hash) window.scrollTo(0, 0)
   }, [])

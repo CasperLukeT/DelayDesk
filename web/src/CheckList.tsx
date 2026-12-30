@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { ChevronDown, Download } from 'lucide-react'
 import states from './brazil.json'
-import { reportPath } from './MorningLimit'
+import { checksPath, report, reportPath } from './MorningLimit'
 import { dateLabel, downloadCsv, type StateCode } from './domain'
 
 const rules = { model: 'DelayDesk', deadline: 'Earliest deadline', pickup: 'Deadline + pickup' }
@@ -14,6 +14,21 @@ function DailyList({ days, limit, initialDay }: { days: Mornings, limit: number,
   const [rule, choose] = useState<Rule>('model')
   const rows = days[day][rule]
   const count = rows.filter(row => row.delay > 0).length
+  const list = useRef<HTMLDivElement>(null)
+  const example = useRef<HTMLTableRowElement>(null)
+
+  useLayoutEffect(() => {
+    const frame = list.current!
+    const row = example.current
+    if (row && location.hash === checksPath(limit, true)) {
+      const table = row.closest('table')!
+      const above = table.rows[Math.max(1, row.rowIndex - 1)]
+      frame.scrollTop = above.offsetTop - table.rows[1].offsetTop
+    } else {
+      frame.scrollTop = 0
+    }
+  }, [limit, rows])
+
   function save() {
     downloadCsv('checks-' + rule + '-' + limit + '-' + day + '.csv', [
       ['check_date', 'method', 'order', 'destination', 'pickup_recorded', 'due_in_days', 'days_late'],
@@ -32,16 +47,19 @@ function DailyList({ days, limit, initialDay }: { days: Mornings, limit: number,
       <button onClick={save}><Download size={15} /> CSV</button>
     </div>
     <p role="status">{count} of the {rows.length} flagged orders arrived late.</p>
-    <div tabIndex={0} role="region" aria-label="Orders checked" className="check-scroll">
+    <div ref={list} tabIndex={0} role="region" aria-label="Orders checked" className="check-scroll">
       <table>
         <thead><tr><th>Order</th><th>At 9 am</th><th>Due</th><th>Outcome</th></tr></thead>
         <tbody>
-          {rows.map(row => <tr key={row.id}>
-            <td>#{row.id}<small>{states[row.to].name}</small></td>
-            <td>{row.waiting ? 'No pickup scan' : 'With courier'}</td>
-            <td>{dateLabel(day, row.dueIn)}</td>
-            <td>{row.delay > 0 ? <strong>{row.delay} {row.delay === 1 ? 'day' : 'days'} late</strong> : 'On time'}</td>
-          </tr>)}
+          {rows.map(row => {
+            const match = row.id === report.example.id
+            return <tr key={row.id} ref={match ? example : null} className={match ? 'example-order' : undefined}>
+              <td>{match && <small>Example</small>}#{row.id}<small>{states[row.to].name}</small></td>
+              <td>{row.waiting ? 'No pickup scan' : 'With courier'}</td>
+              <td>{dateLabel(day, row.dueIn)}</td>
+              <td>{row.delay > 0 ? <strong>{row.delay} {row.delay === 1 ? 'day' : 'days'} late</strong> : 'On time'}</td>
+            </tr>
+          })}
         </tbody>
       </table>
     </div>
@@ -49,7 +67,7 @@ function DailyList({ days, limit, initialDay }: { days: Mornings, limit: number,
 }
 
 export default function CheckList({ limit, initialDay }: { limit: number, initialDay: string }) {
-  const [open, toggle] = useState(location.hash === '#checks')
+  const [open, toggle] = useState(location.hash.split('/')[0] === '#checks')
   const [days, update] = useState<Mornings>()
   const [error, fail] = useState(false)
   const [attempt, retry] = useState(0)
