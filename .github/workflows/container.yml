@@ -5,6 +5,8 @@ on:
     branches: [main, 'api/**', 'feature/**', 'data/**']
     paths:
       - 'api/**'
+      - 'playbook/**'
+      - 'pipeline/build_playbook.py'
       - 'web/**'
       - Dockerfile
       - .dockerignore
@@ -26,6 +28,8 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: web/package-lock.json
+      - name: Check that the search index matches the handbook
+        run: python -m pipeline.build_playbook --check
       - name: Start the planner and API
         run: docker compose up --build --wait --wait-timeout 90
       - name: Compare the dashboard with the API

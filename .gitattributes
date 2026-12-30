@@ -4,4 +4,5 @@
 *.woff2 binary
 web/public/replay.json linguist-generated=true -diff
 web/public/segments.json linguist-generated=true -diff
+web/public/playbook.json linguist-generated=true -diff
 web/src/brazil.json linguist-generated=true -diff

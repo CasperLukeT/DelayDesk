@@ -12,6 +12,7 @@ COPY api/requirements.txt api/requirements.txt
 RUN python -m pip install --no-cache-dir --only-binary=:all: -r api/requirements.txt
 COPY api/ api/
 COPY --from=planner /replay.json web/public/replay.json
+COPY --from=planner /build/public/playbook.json web/public/playbook.json
 COPY --from=planner /build/dist/ web/dist/
 USER 10001:10001
 EXPOSE 8000

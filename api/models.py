@@ -12,6 +12,18 @@ class SnapshotRow(BaseModel):
     model_config = ConfigDict(alias_generator=to_camel, extra="forbid")
 
 
+class PlaybookNote(SnapshotRow):
+    id: str = Field(pattern=r"^DD-\d{2}$")
+    title: str
+    kind: Literal["Dispatch guidance", "Replay finding", "Method", "Cost scenario"]
+    text: str
+    detail: str
+    action: str
+    view: Literal["planner", "performance", "segments", "budget"]
+    source: str = Field(description="Evidence file relative to the repository root")
+    source_label: str
+
+
 class Order(SnapshotRow):
     id: str
     seller: str = Field(pattern=r"^[0-9A-F]{8}$", description="Stable seller code within the replay")

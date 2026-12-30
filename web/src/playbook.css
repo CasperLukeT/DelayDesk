@@ -1,0 +1,106 @@
+.playbook-search { margin: 28px 0 22px; padding: 27px 32px 26px }
+.playbook-search img {
+  pointer-events: none; position: absolute; right: 4%; top: 50%; width: 30%; height: auto;
+  max-width: 316px; transform: translateY(-50%);
+}
+.playbook-search .title-line { position: relative; gap: 18px }
+.playbook-search h1 { font-size: 30px; letter-spacing: -1px }
+.playbook-search a {
+  display: inline-flex; gap: 6px; align-items: center; color: #cbc9fa; font-size: 12px;
+  font-weight: 550; text-decoration: none; padding-top: 4px;
+}
+.playbook-search a:hover { color: #8bf5d8 }
+.playbook-search form {
+  position: relative; display: flex; align-items: center; gap: 12px; color: #6b7086;
+  width: min(660px, 64%); background: white; margin: 18px 0 15px; border-radius: 12px;
+  padding-inline: 16px 9px; box-shadow: 0 3px 14px #13142b33;
+}
+.playbook-search form:focus-within { outline: 3px solid #8a81fc; outline-offset: 3px }
+.playbook-search input { width: 100%; min-width: 0; height: 48px; color: var(--ink); outline: none }
+.playbook-search input::placeholder { color: #70768d }
+.playbook-search form button { padding: 7px }
+.suggested-searches { position: relative; display: flex; flex-wrap: wrap; gap: 8px; width: 66% }
+.suggested-searches button {
+  font-size: 12px; font-weight: 480; color: #e2e2f5; background: #ffffff0f;
+  border: 1px solid #ffffff27; padding: 6px 11px; border-radius: 20px;
+}
+.suggested-searches button:not(:disabled):hover { color: #99ffdf; background: #ffffff17; border-color: #9af4de70 }
+.playbook-layout { display: grid; grid-template-columns: minmax(332px, 1fr) minmax(0, 1.94fr); gap: 22px }
+.note-browser { display: flex; flex-direction: column; min-width: 0; overflow: hidden }
+.note-browser .panel-header { padding: 15px 20px; border-bottom: 1px solid var(--line) }
+.note-browser strong { font-size: 15px; font-weight: 660; letter-spacing: -.3px }
+.note-browser select { font-size: 12px; font-weight: 560; height: 33px; padding-inline: 9px 5px }
+.note-browser > p { font-size: 12px; padding: 15px 20px; border-top: 1px solid var(--line); line-height: 1.6 }
+.note-list { overflow-y: auto; height: 326px; flex-grow: 1; position: relative; scrollbar-width: thin }
+.note-list button {
+  width: 100%; display: grid; grid-template-columns: 42px minmax(0, 1fr) 16px; text-align: left;
+  border-radius: 0; padding: 14px 14px 14px 20px; min-height: 58px; white-space: normal;
+  gap: 11px; font-weight: 570; line-height: 1.45; color: #33364d; border-bottom: 1px solid var(--line);
+}
+.note-list button span { font-size: 11px; color: #737991; font-weight: 600 }
+.note-list button svg { color: #8a90a8 }
+.note-list button:hover { background: #fafaff }
+.note-list button:focus-visible { outline-offset: -3px }
+.note-list button[aria-pressed=true] {
+  background: #f3f1ff; color: #5239cc; box-shadow: inset 3px 0 var(--primary); font-weight: 640;
+}
+.note-list button[aria-pressed=true] :is(span, svg) { color: var(--primary) }
+.reader-wrap { scroll-margin-block: 15px }
+.note-reader { display: flex; flex-direction: column; padding: 28px 32px; min-height: 100% }
+.note-kind { display: inline-flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 560; color: var(--muted) }
+.note-kind b { font-size: 12px; color: #543cce; background: var(--soft); border-radius: 6px; padding: 4px 8px }
+.note-reader h2 { display: block; margin-top: 20px; font-size: 25px; letter-spacing: -.7px }
+.note-link { background: var(--surface); padding: 8px; margin-top: 12px; border-radius: 7px; width: 100% }
+.note-reader > p { font-size: 15px; color: #454b63; margin-top: 12px; line-height: 1.7; max-width: 76ch }
+.note-action {
+  display: flex; gap: 10px; border-radius: 12px; padding: 15px 17px; margin: 22px 0;
+  background: #ebf8f5; color: #096958; font-size: 13px;
+}
+.note-action svg { margin-top: 1px }
+.note-action p { margin-top: 3px; color: #26574f; line-height: 1.55 }
+.note-links { display: flex; align-items: center; gap: 12px 20px; flex-wrap: wrap; margin-top: auto }
+.note-links a { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 560; text-decoration: none }
+.note-links a:hover { text-decoration: underline }
+.note-empty {
+  padding: 32px; height: 100%; min-height: 240px; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 12px; text-align: center;
+}
+.note-empty > svg { color: var(--primary) }
+@media (max-width: 1140px) {
+  .playbook-layout { gap: 16px }
+  .playbook-search { padding: 24px; margin: 24px 0 16px }
+  .playbook-search img { right: 3% }
+  .note-reader { padding: 24px }
+}
+@media (max-width: 860px) {
+  .playbook-layout { grid-template-columns: minmax(0, 1fr) }
+  .playbook-search img { width: 27%; right: 2% }
+  .playbook-search form, .suggested-searches { width: 71% }
+  .note-list { height: auto; max-height: 181px }
+  .note-list button { min-height: 50px; padding-block: 10px }
+  .note-browser > p { padding-block: 10px }
+}
+@media (max-width: 700px) {
+  .playbook-search { padding: 20px; margin-top: 16px }
+  .playbook-search .title-line { gap: 10px }
+  .playbook-search h1 { font-size: 25px; letter-spacing: -.65px }
+  .playbook-search img { display: none }
+  .playbook-search form, .suggested-searches { width: 100% }
+  .playbook-search input { font-size: 16px }
+  .suggested-searches { gap: 6px }
+  .suggested-searches button { font-size: 11px; padding: 6px 9px }
+  .note-reader { padding: 20px }
+  .note-reader h2 { font-size: 22px; margin-top: 16px }
+  .note-reader > p { font-size: 14px }
+  .note-links { align-items: start; flex-direction: column }
+}
+@media (max-width: 440px) {
+  .playbook-search { padding: 17px 15px }
+  .playbook-search form { margin: 12px 0; gap: 7px; padding-left: 11px }
+  .playbook-search input::placeholder { font-size: 12px }
+  .playbook-search a { display: none }
+  .note-kind { font-size: 12px; gap: 6px }
+  .note-kind b { font-size: 11px; padding-inline: 6px }
+  .note-reader, .note-browser .panel-header { padding: 15px }
+  .note-list button { padding-inline: 15px 10px; gap: 6px }
+}

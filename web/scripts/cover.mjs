@@ -22,6 +22,11 @@ try {
     await page.goto('http://127.0.0.1:4173/#budget')
     await page.getByRole('region', { name: 'Estimated net benefit' }).locator('.recharts-line-curve').first().waitFor()
     await page.screenshot({ path: 'dist/budget.png', animations: 'disabled', fullPage: true })
+
+    await page.goto('http://127.0.0.1:4173/#playbook/DD-02')
+    await page.getByRole('article', { name: 'What changed in August?' }).waitFor()
+    await page.locator('img[src="./handbook.svg"]').evaluate(img => img.decode())
+    await page.screenshot({ path: 'dist/playbook.png', animations: 'disabled', fullPage: true })
   } finally {
     await browser.close()
   }

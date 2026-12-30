@@ -1,5 +1,6 @@
 """Serve the same historical orders as the public planner."""
 
+import json
 from datetime import date
 from pathlib import Path
 from typing import Annotated
@@ -8,11 +9,13 @@ from fastapi import APIRouter, FastAPI, HTTPException, Query
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.staticfiles import StaticFiles
 
-from . import dispatch
-from .models import Comparison, Day, Policy, Queue, Replay
+from . import dispatch, lexical
+from .models import Comparison, Day, PlaybookNote, Policy, Queue, Replay
 
 WEB = Path(__file__).resolve().parents[1] / "web"
 history = Replay.model_validate_json((WEB / "public/replay.json").read_bytes())
+playbook = json.loads((WEB / "public/playbook.json").read_bytes())
+notes = {note["id"]: PlaybookNote.model_validate(note) for note in playbook["notes"]}
 
 app = FastAPI(
     title="DelayDesk",
@@ -77,6 +80,25 @@ def compare_policies(
 def get_replay() -> Replay:
     """Return the full dashboard snapshot, including historical outcomes."""
     return history
+
+
+@router.get("/playbook", tags=["Playbook"])
+def find_notes(
+    q: Annotated[str, Query(max_length=240)] = "",
+    limit: Annotated[int | None, Query(ge=1, le=20)] = None,
+) -> list[PlaybookNote]:
+    """Browse the handbook or retrieve matching notes with their source references."""
+    count = limit or (5 if q.strip() else len(notes))
+    return [notes[key] for key in lexical.search(playbook, q, count)]
+
+
+@router.get("/playbook/{note_id}", tags=["Playbook"])
+def get_note(note_id: str) -> PlaybookNote:
+    """Resolve a playbook citation such as DD-03."""
+    note = notes.get(note_id.upper())
+    if note is None:
+        raise HTTPException(404, "Unknown playbook note")
+    return note
 
 
 app.include_router(router)

@@ -110,6 +110,37 @@ try {
 
   assert.equal((await page.request.get('/api/v1/queue/2000-01-01')).status(), 404)
   assert.equal((await page.request.get('/api/v1/compare?capacity=0')).status(), 422)
+
+  await page.getByRole('button', { name: 'Playbook', exact: true }).click()
+  const search = page.getByRole('textbox', { name: 'Search the playbook' })
+  const notes = page.getByRole('region', { name: 'Playbook notes' })
+  for (const [query, citation] of [['Sao Paulo', 'DD-03'], ['Break-even', 'DD-06'], ['Model inputs', 'DD-09']]) {
+    const response = await page.request.get('/api/v1/playbook', { params: { q: query } })
+    const [top] = await response.json()
+    assert.equal(top.id, citation)
+    await search.fill(query)
+    await page.getByRole('article', { name: top.title }).waitFor()
+    assert.ok((await notes.getByRole('button', { pressed: true }).innerText()).includes(citation))
+    assert.ok((await page.getByRole('link', { name: top.sourceLabel }).getAttribute('href')).endsWith(top.source))
+  }
+  await search.fill('What is the weather in August?')
+  await page.getByText('No matching notes').waitFor()
+  await page.getByRole('button', { name: 'Browse all notes' }).click()
+  await notes.getByRole('button', { name: /DD-02/ }).click()
+  await page.reload()
+  await page.getByRole('article', { name: 'What changed in August?' }).waitFor()
+  for (const width of [320, 390, 521, 720, 861, 941, 1141, 1280]) {
+    await page.setViewportSize({ width, height: 800 })
+    await page.waitForFunction(() => [...document.querySelectorAll('body, .topbar, article, section')].every(
+      element => element.scrollWidth <= element.clientWidth + 1,
+    ))
+  }
+  await page.context().setOffline(true)
+  await search.fill('random baseline')
+  await page.getByRole('article', { name: 'How many delays would a random queue catch?' }).waitFor()
+  await page.context().setOffline(false)
+  await page.getByRole('button', { name: 'Open Performance' }).click()
+  await page.getByRole('heading', { name: 'Policy performance' }).waitFor()
 } finally {
   await browser.close()
 }

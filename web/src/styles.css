@@ -253,6 +253,8 @@ dialog p, .diagnostics p { font-size: 14px; margin-top: 9px; line-height: 1.65 }
 
 @media (max-width: 1140px) {
   .shell { width: 94% }
+  .topbar { gap: 20px }
+  nav, .links { gap: 16px }
   .planner-grid, .report-layout { gap: 16px; grid-template-columns: minmax(0, 1.5fr) minmax(340px, 1fr) }
   .network-copy { padding: 24px; min-height: 310px }
   .map-wrap { left: 39%; right: 0 }
@@ -266,8 +268,7 @@ dialog p, .diagnostics p { font-size: 14px; margin-top: 9px; line-height: 1.65 }
   td.category { max-width: 150px }
 }
 @media (max-width: 940px) {
-  .topbar { gap: 30px }
-  nav, .links { gap: 16px }
+  .topbar { gap: 22px }
   .links button span { display: none }
   .page-title { align-items: flex-start; flex-direction: column; margin: 24px 0 18px }
   .page-actions { width: 100%; justify-content: space-between }
@@ -285,8 +286,7 @@ dialog p, .diagnostics p { font-size: 14px; margin-top: 9px; line-height: 1.65 }
   .risk-track { width: 44px }
   .metric-list { grid-template-columns: repeat(3, 1fr) }
 }
-@media (max-width: 720px) {
-  .shell { width: calc(100% - 32px) }
+@media (max-width: 860px) {
   .topbar { height: auto; display: grid; grid-template-columns: 1fr auto; gap: 2px; padding-top: 12px }
   .brand { justify-content: start; font-size: 22px; gap: 7px }
   .brand img { width: 32px; height: 32px }
@@ -295,6 +295,9 @@ dialog p, .diagnostics p { font-size: 14px; margin-top: 9px; line-height: 1.65 }
   .links a { height: 32px; padding: 0 9px; font-size: 12px }
   nav { height: 47px; grid-column: 1 / -1; justify-content: flex-start; gap: 24px }
   nav button { font-size: 13px }
+}
+@media (max-width: 720px) {
+  .shell { width: calc(100% - 32px) }
   .title-line { gap: 9px; flex-wrap: wrap; justify-content: start }
   .badge { font-size: 10px; padding: 4px 6px; gap: 4px }
   h1 { font-size: 26px; letter-spacing: -.85px }
@@ -370,9 +373,13 @@ dialog p, .diagnostics p { font-size: 14px; margin-top: 9px; line-height: 1.65 }
   .check { font-size: 11px }
   .risk { font-size: 11px }
 }
-@media (max-width: 400px) {
-  nav { gap: 16px }
+@media (max-width: 520px) {
+  nav { gap: 4px; justify-content: space-between }
+  nav button { padding: 0 1px }
   nav button svg { display: none }
+}
+@media (max-width: 360px) {
+  nav button { font-size: 12px }
 }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important }

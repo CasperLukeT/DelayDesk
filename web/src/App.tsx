@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import {
-  ArrowUpRight, ChartNoAxesCombined, CircleHelp, Eye, EyeOff, Github, History, LayoutDashboard, Wallet,
+  ArrowUpRight, BookOpen, ChartNoAxesCombined, CircleHelp, Eye, EyeOff, Github, History, LayoutDashboard, Wallet,
 } from 'lucide-react'
 import { DayPicker, Controls, Outcomes } from './Controls'
 import { Method } from './Dialog'
@@ -11,14 +11,16 @@ import { defaults } from './budget'
 
 const Performance = lazy(() => import('./Performance'))
 const Budget = lazy(() => import('./BudgetView'))
+const Playbook = lazy(() => import('./Playbook'))
 const repo = 'https://github.com/CasperLukeT/DelayDesk'
 
-type Page = 'planner' | 'performance' | 'segments' | 'budget'
+type Page = 'planner' | 'performance' | 'segments' | 'budget' | 'playbook'
 
 function currentPage(): Page {
   if (location.hash === '#performance') return 'performance'
   if (location.hash === '#segments') return 'segments'
   if (location.hash === '#budget') return 'budget'
+  if (location.hash.split('/')[0] === '#playbook') return 'playbook'
   return 'planner'
 }
 
@@ -40,6 +42,7 @@ export default function App({ data }: { data: Replay }) {
     performance: { label: 'Comparison as JSON', url: `/api/v1/compare?capacity=${capacity}` },
     segments: { label: 'Segments as JSON', url: './segments.json' },
     budget: { label: 'Source data as JSON', url: '/api/v1/replay' },
+    playbook: { label: 'Playbook as JSON', url: '/api/v1/playbook' },
   }
 
   useEffect(() => {
@@ -69,6 +72,9 @@ export default function App({ data }: { data: Replay }) {
           </button>
           <button aria-current={page === 'budget' ? 'page' : undefined} onClick={() => navigate('budget')}>
             <Wallet size={17} />Budget
+          </button>
+          <button aria-current={page === 'playbook' ? 'page' : undefined} onClick={() => navigate('playbook')}>
+            <BookOpen size={17} />Playbook
           </button>
         </nav>
         <div className="links">
@@ -106,8 +112,8 @@ export default function App({ data }: { data: Replay }) {
         {revealed && <Outcomes orders={orders} selected={selected} other={other}
           alternate={rank(orders, other).slice(0, capacity)} openReport={() => navigate('performance')} />}
         <Queue key={day} day={day} ranked={ranked} selected={selected} policy={policy} revealed={revealed} />
-      </> : <Suspense fallback={<div className="loading">Comparing dispatch policies…</div>}>
-        {page === 'budget'
+      </> : <Suspense fallback={<div className="loading">Opening workspace…</div>}>
+        {page === 'playbook' ? <Playbook navigate={navigate} repo={repo} /> : page === 'budget'
           ? <Budget days={data.days} capacity={capacity} setCapacity={setCapacity}
               scenario={scenario} setScenario={setScenario} />
           : <Performance data={data} capacity={capacity} setCapacity={setCapacity} view={page} navigate={navigate} />}
