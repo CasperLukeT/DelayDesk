@@ -63,7 +63,7 @@
 .note-kind { display: inline-flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 560; color: var(--muted) }
 .note-kind b { font-size: 12px; color: #543cce; background: var(--soft); border-radius: 6px; padding: 4px 8px }
 .note-reader h2 { display: block; margin-top: 20px; font-size: 25px; letter-spacing: -.7px }
-.note-link { background: var(--surface); padding: 8px; margin-top: 12px; border-radius: 7px; width: 100% }
+.note-reader .copy-address { background: var(--surface); padding: 8px; border-radius: 7px; width: 44%; min-width: 0 }
 .note-reader > p { font-size: 15px; color: #454b63; margin-top: 12px; line-height: 1.7; max-width: 76ch }
 .note-action {
   display: flex; gap: 10px; border-radius: 12px; padding: 15px 17px; margin: 22px 0;

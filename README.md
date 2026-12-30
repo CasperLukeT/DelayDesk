@@ -2,7 +2,7 @@
 
 **326 orders came in. You can fast-track 20. Which ones do you pick?**
 
-[**Open the live planner ↗**](https://casperluket.github.io/DelayDesk/) · [Results](#what-changed-in-august) · [Delay patterns](https://casperluket.github.io/DelayDesk/#segments) · [Budget simulator](https://casperluket.github.io/DelayDesk/#budget) · [Run locally](#run-locally)
+[**Open the live planner ↗**](https://casperluket.github.io/DelayDesk/) · [Dispatch assistant](https://casperluket.github.io/DelayDesk/#assistant/august) · [Delay patterns](https://casperluket.github.io/DelayDesk/#segments) · [Budget simulator](https://casperluket.github.io/DelayDesk/#budget) · [Run locally](#run-locally)
 
 Choose a dispatch rule, move the capacity slider and reveal which deliveries arrived late. Then see how your choice holds up over 55 active days in a Brazilian marketplace.
 
@@ -52,14 +52,16 @@ The simulator fills each queue up to the daily capacity, spend limit and number 
 
 ## From a question to the evidence
 
-Open the [dispatch playbook](https://casperluket.github.io/DelayDesk/#playbook) and try **“Did the model stay ahead in the second month?”** The keywords alone miss it. Turn on **Search by meaning** to find [the July and August comparison](https://casperluket.github.io/DelayDesk/#playbook/DD-02). Each note links to its source and suggests a next step.
+**[Did the model stay ahead in the second month?](https://casperluket.github.io/DelayDesk/#assistant/august)** Open the dispatch assistant to see the answer, compare both months and read the exact passage the model used. Then try [How much did Olist save?](https://casperluket.github.io/DelayDesk/#assistant/savings) The assistant declines because the replay contains no record of an intervention.
 
-The first search by meaning loads about 36 MB. The model runs in your browser and your question stays on your device.
+The public demo has nine saved examples generated with Qwen3 4B. The charts use the underlying order records. [Run the local assistant](playbook/answers.md) to ask your own questions through the same interface.
 
-The [local assistant](playbook/answers.md) can also answer questions in plain English. Ask whether the model kept its lead and it cites the August result, **27 delays flagged by the model versus 86 by the deadline rule**. Ask how much Olist actually saved and it declines. The replay contains no record of an intervention.
+[![A saved answer with monthly policy results and the exact passage from the dispatch playbook](https://casperluket.github.io/DelayDesk/assistant.png)](https://casperluket.github.io/DelayDesk/#assistant/august)
 
 <details>
-<summary>Preview the playbook</summary>
+<summary>Search the playbook by meaning</summary>
+
+Try the same “second month” question in the [playbook](https://casperluket.github.io/DelayDesk/#playbook). Keywords alone miss it. Turn on **Search by meaning** to find [the July and August comparison](https://casperluket.github.io/DelayDesk/#playbook/DD-02). The first use loads about 36 MB. MiniLM runs in your browser and your question stays on your device.
 
 [![A playbook note about the August change with links to the monthly results and dashboard](https://casperluket.github.io/DelayDesk/playbook.png)](https://casperluket.github.io/DelayDesk/#playbook/DD-02)
 

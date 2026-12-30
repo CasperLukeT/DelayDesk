@@ -1,12 +1,12 @@
 # Answers a dispatcher can check
 
-**Did the model stay ahead in the second month?**
+**[Did the model stay ahead in the second month?](https://casperluket.github.io/DelayDesk/#assistant/august)**
 
 > In August, the model caught 27 late deliveries, while the deadline rule caught 86, so the model did not stay ahead.
 
 [Read the cited passage in DD-02](https://casperluket.github.io/DelayDesk/#playbook/DD-02) or [reproduce the comparison in SQL](../warehouse/policy_report.sql). Both policies had up to 20 slots per day.
 
-**How much did Olist save by using express delivery?**
+**[How much did Olist save by using express delivery?](https://casperluket.github.io/DelayDesk/#assistant/savings)**
 
 The assistant returned `no_evidence`. We have a [cost scenario](https://casperluket.github.io/DelayDesk/#playbook/DD-06) and a [proposed pilot](https://casperluket.github.io/DelayDesk/#playbook/DD-07). Neither measures actual savings.
 
@@ -21,7 +21,9 @@ docker compose --profile assistant up --build --wait assistant
 docker compose --profile assistant exec ollama ollama pull qwen3:4b-instruct
 ```
 
-The first run downloads the Docker images and about 2.5 GB of model weights. A named volume keeps the model between runs. PostgreSQL and Ollama stay inside the Compose network. Only the planner and API are exposed on your machine, at [127.0.0.1:8002](http://127.0.0.1:8002/docs). No cloud API key is needed.
+Open the [local assistant](http://127.0.0.1:8002/#assistant) and type a question into **Ask your local model**. Each request stands on its own. The model uses the playbook, so changing a slider in the planner does not change its evidence. Use the planner or budget simulator for custom scenarios.
+
+The first run downloads the Docker images and about 2.5 GB of model weights. A named volume keeps the model between runs. PostgreSQL and Ollama stay inside the Compose network. The planner and [API](http://127.0.0.1:8002/docs) listen on your machine. No cloud API key is needed.
 
 ```sh
 curl -X POST http://127.0.0.1:8002/api/v1/ask \

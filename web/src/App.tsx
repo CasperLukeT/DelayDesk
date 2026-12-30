@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import {
-  ArrowUpRight, BookOpen, ChartNoAxesCombined, CircleHelp, Eye, EyeOff, Github, History, LayoutDashboard, Wallet,
+  ArrowUpRight, BookOpen, ChartNoAxesCombined, CircleHelp, Eye, EyeOff, Github, History, LayoutDashboard,
+  MessageSquareText, Wallet,
 } from 'lucide-react'
 import { DayPicker, Controls, Outcomes } from './Controls'
 import { Method } from './Dialog'
@@ -12,15 +13,17 @@ import { defaults } from './budget'
 const Performance = lazy(() => import('./Performance'))
 const Budget = lazy(() => import('./BudgetView'))
 const Playbook = lazy(() => import('./Playbook'))
+const Assistant = lazy(() => import('./Assistant'))
 const repo = 'https://github.com/CasperLukeT/DelayDesk'
 
-type Page = 'planner' | 'performance' | 'segments' | 'budget' | 'playbook'
+type Page = 'planner' | 'performance' | 'segments' | 'budget' | 'playbook' | 'assistant'
 
 function currentPage(): Page {
   if (location.hash === '#performance') return 'performance'
-  if (location.hash === '#segments') return 'segments'
+  if (location.hash.split('/')[0] === '#segments') return 'segments'
   if (location.hash === '#budget') return 'budget'
   if (location.hash.split('/')[0] === '#playbook') return 'playbook'
+  if (location.hash.split('/')[0] === '#assistant') return 'assistant'
   return 'planner'
 }
 
@@ -43,6 +46,7 @@ export default function App({ data }: { data: Replay }) {
     segments: { label: 'Segments as JSON', url: './segments.json' },
     budget: { label: 'Source data as JSON', url: '/api/v1/replay' },
     playbook: { label: 'Playbook as JSON', url: '/api/v1/playbook' },
+    assistant: { label: 'Saved answers as JSON', url: './briefings.json' },
   }
 
   useEffect(() => {
@@ -52,7 +56,9 @@ export default function App({ data }: { data: Replay }) {
   }, [])
 
   function navigate(target: Page) {
-    location.hash = target
+    const topic = page === 'budget' ? 'cost' : location.hash === '#segments/seller' ? 'seller'
+      : page === 'segments' ? 'route' : 'august'
+    location.hash = target === 'assistant' ? 'assistant/' + topic : target
     window.scrollTo(0, 0)
   }
 
@@ -75,6 +81,9 @@ export default function App({ data }: { data: Replay }) {
           </button>
           <button aria-current={page === 'playbook' ? 'page' : undefined} onClick={() => navigate('playbook')}>
             <BookOpen size={17} />Playbook
+          </button>
+          <button aria-current={page === 'assistant' ? 'page' : undefined} onClick={() => navigate('assistant')}>
+            <MessageSquareText size={17} />Assistant
           </button>
         </nav>
         <div className="links">
@@ -113,7 +122,8 @@ export default function App({ data }: { data: Replay }) {
           alternate={rank(orders, other).slice(0, capacity)} openReport={() => navigate('performance')} />}
         <Queue key={day} day={day} ranked={ranked} selected={selected} policy={policy} revealed={revealed} />
       </> : <Suspense fallback={<div className="loading">Opening workspace…</div>}>
-        {page === 'playbook' ? <Playbook navigate={navigate} repo={repo} /> : page === 'budget'
+        {page === 'assistant' ? <Assistant days={data.days} repo={repo} />
+          : page === 'playbook' ? <Playbook repo={repo} /> : page === 'budget'
           ? <Budget days={data.days} capacity={capacity} setCapacity={setCapacity}
               scenario={scenario} setScenario={setScenario} />
           : <Performance data={data} capacity={capacity} setCapacity={setCapacity} view={page} navigate={navigate} />}

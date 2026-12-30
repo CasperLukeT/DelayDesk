@@ -17,6 +17,12 @@ export type Index = {
   weights: Record<string, Record<string, number>>
 }
 
+export function reportFor(note: Note) {
+  if (note.id === 'DD-13') return { path: '#segments/seller', name: 'sellers' }
+  const views = { planner: 'Planner', performance: 'Performance', segments: 'Segments', budget: 'Budget' }
+  return { path: '#' + note.view, name: views[note.view] }
+}
+
 let cached: Promise<Index> | undefined
 
 export function loadPlaybook() {

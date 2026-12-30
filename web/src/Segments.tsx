@@ -90,8 +90,13 @@ function FollowUp({ data, dimension, row, minimum }: {
   </section>
 }
 
+function currentDimension(): Dimension {
+  const key = location.hash.split('/')[1]
+  return key === 'seller' || key === 'category' ? key : 'destination'
+}
+
 function Breakdown({ report, data }: { report: SegmentReport, data: Replay }) {
-  const [dimension, setDimension] = useState<Dimension>('destination')
+  const [dimension, setDimension] = useState<Dimension>(currentDimension)
   const [minimum, setMinimum] = useState(report.minimum)
   const [query, setQuery] = useState('')
   const [sort, setSort] = useState<SortKey>('late')
@@ -115,6 +120,16 @@ function Breakdown({ report, data }: { report: SegmentReport, data: Replay }) {
     setSelected('')
   }
 
+  useEffect(() => {
+    function sync() {
+      setDimension(currentDimension())
+      setQuery('')
+      showPage(0)
+    }
+    window.addEventListener('hashchange', sync)
+    return () => window.removeEventListener('hashchange', sync)
+  }, [])
+
   return <>
     <div className="report-layout segment-layout">
       <section className="panel group-browser" aria-label="Delivery groups">
@@ -123,7 +138,7 @@ function Breakdown({ report, data }: { report: SegmentReport, data: Replay }) {
             {(Object.keys(dimensions) as Dimension[]).map(key => {
               const Icon = icons[key]
               return <button key={key} aria-pressed={dimension === key}
-                onClick={() => { setDimension(key); setQuery(''); showPage(0) }}>
+                onClick={() => { location.hash = key === 'destination' ? 'segments' : 'segments/' + key }}>
                 <Icon size={16} />{dimensions[key]}
               </button>
             })}

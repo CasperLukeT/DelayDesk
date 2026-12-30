@@ -1,39 +1,26 @@
 import { useEffect, useRef, useState } from 'react'
 import {
-  ArrowRight, ArrowUpRight, BookOpen, Check, ChevronRight, ClipboardList, Link2, Search, X,
+  ArrowRight, ArrowUpRight, BookOpen, ChevronRight, ClipboardList, MessageSquareText, Search, X,
 } from 'lucide-react'
-import { loadPlaybook, type Index, type Note } from './playbookSearch'
+import { loadPlaybook, reportFor, type Index, type Note } from './playbookSearch'
 import { useNoteSearch } from './useNoteSearch'
+import { savedAnswers, type Example, type Topic } from './assistantData'
+import CopyLink from './CopyLink'
 import './playbook.css'
 
-type Props = { navigate: (view: Note['view']) => void, repo: string }
+type Props = { repo: string }
 const suggestions = ['What changed in August?', 'São Paulo', 'Break-even', 'Model inputs']
 const questions = ['Did the model stay ahead in the second month?', 'Do cancellations count?', 'Break-even']
-const views = { planner: 'Planner', performance: 'Performance', segments: 'Segments', budget: 'Budget' }
 const citation = () => location.hash.split('/')[1]?.toUpperCase() ?? ''
 const path = (id: string) => '#playbook' + (id ? '/' + id : '')
 
-function Reader({ note, navigate, repo }: Props & { note: Note }) {
-  const [copy, setCopy] = useState<'idle' | 'copied' | 'manual'>('idle')
-  const link = new URL(path(note.id), location.href).href
-
-  async function copyLink() {
-    try {
-      await navigator.clipboard.writeText(link)
-      setCopy('copied')
-    } catch {
-      setCopy('manual')
-    }
-  }
-
+function Reader({ note, repo, topic }: Props & { note: Note, topic?: Topic }) {
+  const report = reportFor(note)
   return <article className="panel note-reader" aria-labelledby="note-title">
     <div className="panel-header">
       <span className="note-kind"><b>{note.id}</b>{note.kind}</span>
-      <button className="plain" onClick={copyLink}>{copy === 'copied'
-        ? <><Check size={15} />Copied</> : <><Link2 size={15} />Copy link</>}</button>
+      <CopyLink path={path(note.id)} label="Note link" />
     </div>
-    {copy === 'manual' && <input className="note-link" aria-label="Note link" readOnly value={link}
-      autoFocus onFocus={event => event.target.select()} />}
     <h2 id="note-title">{note.title}</h2>
     <p>{note.text}</p>
     <p>{note.detail}</p>
@@ -42,7 +29,12 @@ function Reader({ note, navigate, repo }: Props & { note: Note }) {
       <div><strong>Next step</strong><p>{note.action}</p></div>
     </div>
     <div className="note-links">
-      <button className="primary" onClick={() => navigate(note.view)}>Open {views[note.view]} <ArrowRight size={16} /></button>
+      <button className="primary" onClick={() => { location.hash = report.path; window.scrollTo(0, 0) }}>
+        Open {report.name} <ArrowRight size={16} />
+      </button>
+      {topic && <a href={'#assistant/' + topic} onClick={() => window.scrollTo(0, 0)}>
+        <MessageSquareText size={15} />Saved answer
+      </a>}
       <a href={repo + '/blob/main/' + note.source} target="_blank" rel="noreferrer">
         {note.sourceLabel} <ArrowUpRight size={15} />
       </a>
@@ -54,6 +46,7 @@ function Handbook({ index, ...props }: Props & { index: Index }) {
   const [query, setQuery] = useState('')
   const [kind, setKind] = useState('')
   const [selected, setSelected] = useState(citation)
+  const [examples, setExamples] = useState<Example[]>([])
   const list = useRef<HTMLDivElement>(null)
   const reader = useRef<HTMLDivElement>(null)
   const input = useRef<HTMLInputElement>(null)
@@ -61,8 +54,10 @@ function Handbook({ index, ...props }: Props & { index: Index }) {
   const search = useNoteSearch(index, query)
   const matches = search.notes.filter(note => !kind || note.kind === kind)
   const active = selected ? matches.find(note => note.id === selected) : matches[0]
+  const example = examples.find(item => item.status === 'answered' && item.sources[0]?.id === active?.id)
 
   useEffect(() => {
+    savedAnswers().then(setExamples).catch(() => setExamples([]))
     function onLink() {
       setQuery('')
       setKind('')
@@ -152,7 +147,7 @@ function Handbook({ index, ...props }: Props & { index: Index }) {
           {' '}Select a note to see its source.</p>
       </section>
       <div className="reader-wrap" ref={reader}>
-        {active ? <Reader key={active.id} note={active} {...props} /> :
+        {active ? <Reader key={active.id} note={active} topic={example?.key} {...props} /> :
           <section className="panel note-empty" role="status">
             <Search size={28} />
             <h2>{search.busy ? 'Searching the playbook…' : selected ? 'This citation is unavailable' : 'No matching notes'}</h2>

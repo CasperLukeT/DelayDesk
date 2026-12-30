@@ -2,7 +2,7 @@ name: Publish the dispatch planner
 
 on:
   push:
-    branches: [main, 'data/**']
+    branches: [main, 'data/**', 'feature/**']
     paths: ['web/**', 'api/encoder.py', 'pipeline/fetch_encoder.py', '.github/workflows/pages.yml']
   workflow_dispatch:
 
