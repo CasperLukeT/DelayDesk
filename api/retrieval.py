@@ -47,6 +47,15 @@ class Retriever:
                 self.store = VectorStore(self.index["corpus"], self.index["vectors"])
                 self.mode = "pgvector"
 
+    def ready(self) -> bool:
+        """Check one saved vector against the entire revision without running the encoder."""
+        if self.store:
+            try:
+                self.store.similarities(next(iter(self.index["vectors"].values())))
+            except ConnectionError:
+                return False
+        return True
+
     def search(self, question: str, limit: int = 3) -> list[Match]:
         text = question.strip()
         if not text:

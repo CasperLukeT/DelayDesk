@@ -51,10 +51,10 @@ where area in ('SP', 'BR')
 order by checked_on, area;
 ```
 
-With the database running, refresh the dashboard from the repository root in a UTF-8 shell.
+To refresh the dashboard, [rebuild the warehouse](README.md#build-locally) from the repository root. This updates both the forecast and segment reports.
 
 ```sh
-docker compose --profile warehouse run --rm --no-deps -T warehouse python export_monitor.py > web/public/monitor.json
+python delaydesk.py warehouse --write
 ```
 
 The [React view](../web/src/Monitor.tsx) compares the selected summary with the [open orders reconstructed from the replay](../web/src/monitorData.ts). If the two snapshots disagree, it stops before displaying a work list.

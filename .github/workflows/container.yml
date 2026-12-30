@@ -34,7 +34,9 @@ jobs:
           python -m pipeline.build_playbook --check
           python -m pipeline.embed_playbook --check
       - name: Start the planner and API
-        run: docker compose up --build --wait --wait-timeout 90
+        run: |
+          docker compose up --build --wait --wait-timeout 90
+          curl -fsS http://127.0.0.1:8000/readyz | jq -e '.retrieval == "keyword" and .assistant == "disabled"'
       - name: Compare the dashboard with the API
         working-directory: web
         run: |

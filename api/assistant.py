@@ -6,9 +6,9 @@ from contextlib import closing
 from http.client import HTTPConnection, HTTPException
 from threading import BoundedSemaphore
 
+from . import ASSISTANT_MODEL as MODEL
 from .models import AnswerDraft, PlaybookAnswer, PlaybookNote, RetrievalBackend
 
-MODEL = "qwen3:4b-instruct"
 SELECT = """You check whether a dispatch question is fully answerable from historical evidence.
 Pick the one passage ID that can answer the question directly. A shared topic is insufficient.
 Choose NONE if the notes do not cover the requested date, location, company, figures or outcome.
@@ -89,6 +89,23 @@ class Assistant:
     def __init__(self, host: str):
         self.host = host
         self.slot = BoundedSemaphore(1)
+
+    def model_status(self) -> str:
+        """Check the local model inventory without starting a generation."""
+        if not self.host:
+            return "disabled"
+        try:
+            with closing(HTTPConnection(self.host, timeout=2)) as connection:
+                connection.request("GET", "/api/tags")
+                response = connection.getresponse()
+                if response.status != 200:
+                    return "unavailable"
+                models = json.loads(response.read(1_048_576))["models"]
+            if not isinstance(models, list):
+                return "unavailable"
+            return "ready" if any(item["name"] == MODEL for item in models) else "missing"
+        except (OSError, HTTPException, KeyError, TypeError, ValueError):
+            return "unavailable"
 
     def answer(
         self, question: str, notes: list[PlaybookNote], backend: RetrievalBackend,

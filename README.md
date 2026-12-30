@@ -127,13 +127,30 @@ Open [Performance](https://casperluket.github.io/DelayDesk/#performance) and swi
 
 ## Run locally
 
-From the repository root, start the planner and API with Docker Compose.
+From the repository root, start the planner and API with Docker Compose. The replay is included. You can try the full dispatch exercise without a database or API key.
 
 ```sh
-docker compose up --build
+docker compose up --build --wait
 ```
 
-Open the [planner](http://127.0.0.1:8000/) or [interactive API docs](http://127.0.0.1:8000/docs). The planner footer links to a JSON response for the current date, capacity and policy. The public GitHub Pages demo runs independently of this service.
+Open the [planner](http://127.0.0.1:8000/) or [interactive API docs](http://127.0.0.1:8000/docs). The planner footer links to the queue for the date, capacity and policy you chose. Run `docker compose down` when you finish.
+
+### Optional services
+
+Pick a command below. Each one works from a fresh checkout with Docker Compose and Python 3.10+ using only the standard library.
+
+| What you want to do | Command | Where to look |
+| --- | --- | --- |
+| Rebuild the PostgreSQL tables and check both dashboard reports with dbt | `python delaydesk.py warehouse` | [Explore the results in SQL](warehouse/) |
+| Find handbook notes by meaning with MiniLM and pgvector | `python delaydesk.py search` | [Local playbook](http://127.0.0.1:8001/#playbook) · [How ranking works](playbook/search.md) |
+| Ask your own questions with Qwen through Ollama | `python delaydesk.py assistant` | [Local assistant](http://127.0.0.1:8002/#assistant) · [How to check an answer](playbook/answers.md) |
+
+The assistant downloads about 2.5 GB of model weights on first use. All three commands share a local database. [The launcher](delaydesk.py) saves a random password in a new `.env` file that Git ignores. If you already have a `.env` file, set `DELAYDESK_DB_PASSWORD` there. Keep the password for the lifetime of the database.
+
+Run `docker compose --profile "*" down` to stop all services and keep the database and model for next time.
+
+<details>
+<summary>Explore the API</summary>
 
 Try a queue of five orders, then compare the two rules over July.
 
@@ -146,11 +163,11 @@ The queue omits outcomes by default. Append `&reveal=true` to see how many deliv
 
 For a single order, [`GET /api/v1/explanations/98A99076`](http://127.0.0.1:8000/api/v1/explanations/98A99076) returns the model baseline, all 12 inputs and their contributions to the score.
 
-Search the handbook with [`GET /api/v1/playbook?q=Sao%20Paulo`](http://127.0.0.1:8000/api/v1/playbook?q=Sao%20Paulo) or look up a citation such as [DD-03](http://127.0.0.1:8000/api/v1/playbook/DD-03). For semantic search, [start the pgvector profile](playbook/search.md#run-the-search-service).
+Search the handbook with [`GET /api/v1/playbook?q=Sao%20Paulo`](http://127.0.0.1:8000/api/v1/playbook?q=Sao%20Paulo) or look up a citation such as [DD-03](http://127.0.0.1:8000/api/v1/playbook/DD-03). Use `POST /api/v1/retrieve` on port 8001 for semantic search or `POST /api/v1/ask` on port 8002 for a cited answer.
 
-To ask your own questions through `POST /api/v1/ask`, [run the assistant profile](playbook/answers.md#run-the-assistant). The basic planner works without downloading an LLM.
+On each port, `GET /healthz` reports the loaded order count and configuration. `GET /readyz` checks the active search index and model inventory. A missing dependency returns HTTP 503 with its status. You can still use the dispatch queue.
 
-The [optional warehouse](warehouse/README.md) runs in a separate Compose profile. Its setup guide includes a query for states where actual delays exceeded the forecast.
+</details>
 
 <details>
 <summary>Run the web app or API separately</summary>

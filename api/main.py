@@ -6,7 +6,7 @@ from datetime import date
 from pathlib import Path
 from typing import Annotated
 
-from fastapi import APIRouter, FastAPI, HTTPException, Query
+from fastapi import APIRouter, FastAPI, HTTPException, Query, Response
 from fastapi import Path as PathParam
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.staticfiles import StaticFiles
@@ -16,9 +16,9 @@ from .assistant import Assistant
 from .explanations import ExplanationIndex
 from .models import (
     Comparison, Day, Evidence, PlaybookAnswer, PlaybookNote, Policy, Question, Queue,
-    Replay, RetrievalRequest, RetrievalResult, RiskExplanation,
+    Readiness, Replay, RetrievalRequest, RetrievalResult, RiskExplanation,
 )
-from .retrieval import Retriever
+from .retrieval import Match, Retriever
 
 WEB = Path(__file__).resolve().parents[1] / "web"
 history = Replay.model_validate_json((WEB / "public/replay.json").read_bytes())
@@ -50,10 +50,29 @@ Capacity = Annotated[int, Query(ge=1, le=50, description="Maximum orders to fast
 
 @app.get("/healthz", tags=["Service"])
 def health():
+    """Report the loaded replay and configured services without contacting them."""
     return {
         "status": "ok", "orders": history.metrics.orders, "retrieval": retriever.mode,
         "assistant_configured": bool(assistant.host),
     }
+
+
+@app.get(
+    "/readyz", tags=["Service"],
+    responses={503: {"model": Readiness, "description": "A configured service is unavailable"}},
+)
+def readiness(response: Response) -> Readiness:
+    """Check that the configured search index and local model are available."""
+    search = retriever.ready()
+    model = assistant.model_status()
+    ready = search and model in {"disabled", "ready"}
+    if not ready:
+        response.status_code = 503
+    return Readiness(
+        status="ready" if ready else "unavailable",
+        retrieval=retriever.mode if search else "unavailable",
+        assistant=model,
+    )
 
 
 @router.get("/days", tags=["Dispatch"])
@@ -118,10 +137,17 @@ def find_notes(
     return [notes[key] for key in lexical.search(playbook, q, count)]
 
 
+def search_notes(question: str, limit: int) -> list[Match]:
+    try:
+        return retriever.search(question, limit)
+    except ConnectionError as error:
+        raise HTTPException(503, str(error)) from None
+
+
 @router.post("/retrieve", tags=["Playbook"])
 def retrieve(request: RetrievalRequest) -> RetrievalResult:
     """Find source notes by meaning and keywords when the local encoder is available."""
-    matches = retriever.search(request.question, request.limit)
+    matches = search_notes(request.question, request.limit)
     return RetrievalResult(backend=retriever.mode, matches=[
         Evidence(note=notes[hit.id], cosine=hit.cosine, keyword_rank=hit.keyword_rank)
         for hit in matches
@@ -131,7 +157,7 @@ def retrieve(request: RetrievalRequest) -> RetrievalResult:
 @router.post("/ask", tags=["Playbook"], response_model_exclude_none=True)
 def ask(request: Question) -> PlaybookAnswer:
     """Answer from cited handbook passages or return the available sources without a draft."""
-    matches = retriever.search(request.question, limit=3)
+    matches = search_notes(request.question, limit=3)
     return assistant.answer(request.question, [notes[hit.id] for hit in matches], retriever.mode)
 
 

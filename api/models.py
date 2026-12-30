@@ -9,6 +9,12 @@ Probability = Annotated[float, Field(ge=0, le=1)]
 RetrievalBackend = Literal["keyword", "memory", "pgvector"]
 
 
+class Readiness(BaseModel):
+    status: Literal["ready", "unavailable"]
+    retrieval: RetrievalBackend | Literal["unavailable"]
+    assistant: Literal["disabled", "ready", "missing", "unavailable"]
+
+
 class SnapshotRow(BaseModel):
     model_config = ConfigDict(alias_generator=to_camel, extra="forbid")
 

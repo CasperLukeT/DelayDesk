@@ -6,10 +6,10 @@ Try that question in the [playbook](https://casperluket.github.io/DelayDesk/#pla
 
 ## Run the search service
 
-Set `DELAYDESK_DB_PASSWORD` in a local `.env` file at the project root. If you have already used the [warehouse](../warehouse/), keep the same password. Both services use the same local PostgreSQL volume.
+From the repository root, run the [launcher](../delaydesk.py) with Python 3.10+ and Docker Compose. It creates a local `.env` if needed. If you already have a `.env` file, set `DELAYDESK_DB_PASSWORD` there. Search and the [warehouse](../warehouse/) share the same local PostgreSQL volume and password.
 
 ```sh
-docker compose --profile search up --build --wait search
+python delaydesk.py search
 ```
 
 Open the [local playbook](http://127.0.0.1:8001/#playbook) and enable **Search by meaning**. In this version the browser sends questions to your local API. The service runs the encoder on the CPU and compares vectors in PostgreSQL. There is no separate model server or API key.
@@ -21,6 +21,8 @@ curl -X POST http://127.0.0.1:8001/api/v1/retrieve \
 ```
 
 Look for `backend` set to `pgvector` and `DD-02` at the top. Each match includes the note, source path, cosine similarity and keyword rank when available. The default planner on port 8000 also accepts this request and returns keyword matches only.
+
+[Check the search index](http://127.0.0.1:8001/readyz) if a query fails. Run `docker compose --profile search stop search` to stop just the search service.
 
 ## How ranking works
 

@@ -3,7 +3,13 @@ name: Check answers with a local LLM
 on:
   push:
     branches: ['api/**', 'feature/**']
-    paths: ['api/assistant.py', 'web/scripts/check-assistant.mjs', '.github/workflows/assistant.yml']
+    paths:
+      - api/assistant.py
+      - api/__init__.py
+      - delaydesk.py
+      - compose.yaml
+      - web/scripts/check-assistant.mjs
+      - .github/workflows/assistant.yml
   workflow_dispatch:
 
 permissions:
@@ -14,7 +20,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
-      COMPOSE_PROFILES: assistant
+      COMPOSE_PROFILES: search,assistant
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
@@ -22,18 +28,23 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: web/package-lock.json
-      - name: Start the assistant with PostgreSQL and Ollama
+      - name: Start the assistant and reuse its database for search
         run: |
-          export DELAYDESK_DB_PASSWORD="$(openssl rand -hex 32)"
-          docker compose up --build --wait --wait-timeout 180 assistant
-      - name: Download the instruction model
-        run: docker compose exec -T ollama ollama pull qwen3:4b-instruct
+          python delaydesk.py assistant
+          python delaydesk.py search
+          curl -fsS http://127.0.0.1:8001/readyz | jq -e '.retrieval == "pgvector" and .assistant == "disabled"'
+          curl -fsS http://127.0.0.1:8002/readyz | jq -e '.retrieval == "pgvector" and .assistant == "ready"'
       - name: Ask for an August comparison and evidence of actual savings in Chrome
         working-directory: web
         run: |
           npm ci --ignore-scripts --no-fund --no-audit
           node scripts/check-assistant.mjs
+      - name: Keep the planner available when Ollama stops
+        run: |
+          docker compose stop ollama
+          test "$(curl -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:8002/readyz)" = 503
+          curl -fsS http://127.0.0.1:8002/api/v1/days | jq -e 'length == 55'
       - if: failure()
-        run: docker compose logs --tail 60 assistant ollama
+        run: docker compose logs --tail 60 assistant search ollama
       - if: always()
         run: docker compose down

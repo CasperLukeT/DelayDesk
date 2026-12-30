@@ -14,11 +14,10 @@ These are two of [nine saved examples](../web/public/briefings.json) generated l
 
 ## Run the assistant
 
-Set `DELAYDESK_DB_PASSWORD` in a local `.env` file at the project root. If you already use the [warehouse](../warehouse/) or [search service](search.md), keep the same password. Run the following from the repository root.
+Use Docker Compose and Python 3.10+ from the repository root. [The launcher](../delaydesk.py) creates a local `.env` if needed. If you already have this file, set `DELAYDESK_DB_PASSWORD` there. Keep the same password as the [warehouse](../warehouse/) and [search service](search.md).
 
 ```sh
-docker compose --profile assistant up --build --wait assistant
-docker compose --profile assistant exec ollama ollama pull qwen3:4b-instruct
+python delaydesk.py assistant
 ```
 
 Open the [local assistant](http://127.0.0.1:8002/#assistant) and type a question into **Ask your local model**. Each request stands on its own. The model uses the playbook, so changing a slider in the planner does not change its evidence. Use the planner or budget simulator for custom scenarios.
@@ -31,7 +30,7 @@ curl -X POST http://127.0.0.1:8002/api/v1/ask \
   -d '{"question":"Did the model stay ahead in the second month?"}'
 ```
 
-The first response can take longer while the model loads. To stop the assistant, run `docker compose --profile assistant stop assistant ollama`. This leaves the shared database running for the other profiles.
+The first response can take longer while the model loads. [Check readiness](http://127.0.0.1:8002/readyz) to see whether the search index and model are available. If the model is missing, rerun the launcher to download it. To stop the assistant, run `docker compose --profile assistant stop assistant ollama`. This leaves the shared database running for the other profiles.
 
 ## Read the response
 

@@ -4,14 +4,14 @@ How many late deliveries did each policy flag in July and August? This PostgreSQ
 
 ## Build locally
 
-In the repository root, add `DELAYDESK_DB_PASSWORD` to a local `.env` file and set it to a new password. Git ignores this file. Keep the password for as long as you keep the database volume.
+Run these commands from the repository root with Docker Compose and Python 3.10+. [The launcher](../delaydesk.py) creates a local `.env` for the shared database if needed. If you already have this file, set `DELAYDESK_DB_PASSWORD` in it. Keep the same password when using search or the assistant.
 
 ```sh
-docker compose --profile warehouse run --rm --build warehouse
+python delaydesk.py warehouse
 docker compose --profile warehouse exec postgres psql -U delaydesk -d delaydesk
 ```
 
-The first command starts PostgreSQL 17 on the internal Compose network, loads the snapshot and runs dbt. The second opens a SQL prompt. Try the [monthly report](policy_report.sql) or the [budget comparison](budget_report.sql). The [budget walkthrough](budget.md) explains how to change the upgrade fee, the assumed loss and the share of delays prevented.
+The first command starts PostgreSQL 17 on the internal Compose network, loads the snapshot and runs dbt. It compares the segment and forecast reports with the published JSON files and leaves both files untouched. The second command opens a SQL prompt. Try the [monthly report](policy_report.sql) or the [budget comparison](budget_report.sql). The [budget walkthrough](budget.md) explains how to change the upgrade fee, the assumed loss and the share of delays prevented.
 
 To find destinations where more orders arrived late than the model expected, run the following query.
 
@@ -32,7 +32,7 @@ order by gap desc;
 
 São Paulo (SP) was the only state with at least 100 orders where delays exceeded the forecast. Of 5,646 orders, 383 arrived late against a forecast of 319.0. That gap warrants a closer look at delivery promises, route mix and timing. It does not identify a cause.
 
-Exit with `\q`. Run `docker compose --profile warehouse stop postgres` to stop the database and retain its volume.
+Exit with `\q`. When no other service needs the database, run `docker compose --profile warehouse stop postgres` to stop it and retain its volume.
 
 ## What one row represents
 
@@ -50,10 +50,10 @@ Exit with `\q`. Run `docker compose --profile warehouse stop postgres` to stop t
 
 ## Refresh the dashboard breakdown
 
-After rebuilding the warehouse, run this command from the repository root while PostgreSQL is running.
+If you change the replay or SQL, run this command from the repository root. It rebuilds the warehouse and updates `web/public/segments.json` and [the forecast monitor](monitor.md) only after both exports succeed. Rebuild any running planner image to include the new reports.
 
 ```sh
-docker compose --profile warehouse run --rm --no-deps -T warehouse python export_segments.py > web/public/segments.json
+python delaydesk.py warehouse --write
 ```
 
 [The query](segment_report.sql) counts each dimension’s groups before excluding groups below 30 orders. This stops a handful of shipments from dominating the late-rate ranking. It also limits coverage. At 30 orders, 82 of 1,577 sellers qualify, representing 41.4% of all orders. The cutoff is a display rule. It does not establish statistical significance.

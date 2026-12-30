@@ -20,8 +20,8 @@ COPY --from=planner /build/public/embeddings.json web/public/embeddings.json
 COPY --from=planner /build/dist/ web/dist/
 USER 10001:10001
 EXPOSE 8000
-HEALTHCHECK --interval=10s --timeout=4s --start-period=5s --retries=3 \
-    CMD ["python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/healthz', timeout=3).close()"]
+HEALTHCHECK --interval=10s --timeout=8s --start-period=5s --retries=3 \
+    CMD ["python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/readyz', timeout=7).close()"]
 CMD ["python", "-m", "uvicorn", "api.main:app", "--host", "0.0.0.0", "--port", "8000"]
 
 FROM runtime AS search
