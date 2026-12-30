@@ -6,6 +6,7 @@ on:
     paths:
       - 'warehouse/**'
       - 'web/public/replay.json'
+      - 'web/public/segments.json'
       - compose.yaml
       - .github/workflows/warehouse.yml
   workflow_dispatch:
@@ -25,6 +26,8 @@ jobs:
         run: |
           export DELAYDESK_DB_PASSWORD="$(openssl rand -hex 32)"
           docker compose run --rm --build warehouse
+          docker compose run --rm --no-deps -T warehouse python export_segments.py > "$RUNNER_TEMP/segments.json"
+          diff -q web/public/segments.json "$RUNNER_TEMP/segments.json"
       - name: Reproduce the monthly results at 20 orders per day
         run: |
           docker compose exec -T postgres psql -X -U delaydesk -d delaydesk --csv -t -v ON_ERROR_STOP=1 \

@@ -3,6 +3,8 @@
 !dbt_project.yml
 !profiles.yml
 !load.py
+!export_segments.py
+!segment_report.sql
 !schema.sql
 !models/
 !models/**/*.yml

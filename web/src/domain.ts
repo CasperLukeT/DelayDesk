@@ -80,9 +80,9 @@ export function compare(days: Replay['days'], capacity: number) {
 
 export function exportQueue(orders: Order[], day: string, revealed: boolean) {
   const rows = [
-    ['rank', 'order', 'origin', 'destination', 'category', 'value_brl', 'days_to_deadline', 'risk', ...(revealed ? ['days_late'] : [])],
+    ['rank', 'order', 'seller', 'origin', 'destination', 'category', 'value_brl', 'days_to_deadline', 'risk', ...(revealed ? ['days_late'] : [])],
     ...orders.map((order, i) => [
-      i + 1, order.id, order.from, order.to, order.category, order.value, order.days, order.risk,
+      i + 1, order.id, order.seller, order.from, order.to, order.category, order.value, order.days, order.risk,
       ...(revealed ? [Math.max(0, order.delay)] : []),
     ]),
   ]

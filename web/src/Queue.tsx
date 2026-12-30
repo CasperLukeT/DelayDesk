@@ -49,7 +49,7 @@ export default function Queue({ ranked, selected, day, revealed, policy }: Queue
   const rows = showAll ? ranked : selected
   const filter = query.trim().replace(/^#/, '').toLowerCase()
   const matches = rows.filter(o => !filter ||
-    [o.id, o.category, o.from, o.to, states[o.from].name, states[o.to].name]
+    [o.id, o.seller, o.category, o.from, o.to, states[o.from].name, states[o.to].name]
       .some(field => field.toLowerCase().includes(filter)))
   const pages = Math.ceil(matches.length / PAGE_SIZE)
   const current = Math.min(page, Math.max(pages - 1, 0))
@@ -64,7 +64,7 @@ export default function Queue({ ranked, selected, day, revealed, policy }: Queue
           onChange={event => { setShowAll(!event.target.checked); setPage(0) }} />
           <span><Check size={12} /></span>Selected only</label>
         <label className="search"><Search size={16} />
-          <input type="search" placeholder="Search orders…" aria-label="Search orders, states or categories"
+          <input type="search" placeholder="Search orders…" aria-label="Search orders, sellers, states or categories"
             value={query} onChange={event => { setQuery(event.target.value); setPage(0) }} />
           {query && <button aria-label="Clear search" onClick={() => setQuery('')}><X size={14} /></button>}
         </label>

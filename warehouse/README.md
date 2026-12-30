@@ -44,3 +44,15 @@ Exit with `\q`. Run `docker compose --profile warehouse stop postgres` to stop t
 [The loader](load.py) copies approvals and outcomes into separate tables in `delaydesk_raw`. It reconciles counts, merchandise and risk totals before committing the replacement. A failed load rolls back. The default dashboard runs independently, including while the warehouse is rebuilding.
 
 **Timing matters.** The daily queues are ranked before outcomes are joined. The seller history counts only deliveries completed before the approval date because the snapshot omits times of day. The model uses a longer history and the original timestamps during [feature preparation](../pipeline/data.py). The segment and policy reports look back at the completed cohort.
+
+## Refresh the dashboard breakdown
+
+After rebuilding the warehouse, run this command from the repository root while PostgreSQL is running.
+
+```sh
+docker compose --profile warehouse run --rm --no-deps -T warehouse python export_segments.py > web/public/segments.json
+```
+
+[The query](segment_report.sql) counts each dimension’s groups before excluding groups below 30 orders. This stops a handful of shipments from dominating the late-rate ranking. It also limits coverage. At 30 orders, 82 of 1,577 sellers qualify, representing 41.4% of all orders. The cutoff is a display rule. It does not establish statistical significance.
+
+[Segments](https://casperluket.github.io/DelayDesk/#segments) reads these aggregates and applies the selected volume threshold across the full replay. Monthly rates need 30 orders in that month. For a selected group, the app uses the order snapshot to find the origin or destination state with the most late orders among states with at least 30 orders in the group. The CSV includes all late orders in that group.

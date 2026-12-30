@@ -1,9 +1,11 @@
-import { useMemo } from 'react'
+import { lazy, useMemo } from 'react'
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import { BarChart3, ArrowRight } from 'lucide-react'
+import { BarChart3, ChartNoAxesCombined, Layers } from 'lucide-react'
 import { compare, format, percent, type Replay } from './domain'
 import { Capacity } from './Controls'
 import { Coverage } from './Coverage'
+
+const Segments = lazy(() => import('./Segments'))
 
 const series = [
   { key: 'deadline', name: 'Earliest deadline', color: '#097969' },
@@ -11,20 +13,38 @@ const series = [
   { key: 'random', name: 'Random, expected', color: '#8591a7' },
 ] as const
 
-export default function Performance({ data, capacity, setCapacity, goBack }: {
-  data: Replay, capacity: number, setCapacity: (n: number) => void, goBack: () => void
+type PolicyProps = { data: Replay, capacity: number, setCapacity: (n: number) => void }
+type View = 'performance' | 'segments'
+
+export default function Performance({ view, navigate, ...props }: PolicyProps & {
+  view: View, navigate: (page: View) => void
 }) {
+  const { days, metrics } = props.data
+  const policies = view === 'performance'
+  return <>
+    <div className="page-title">
+      <div>
+        <h1>{policies ? 'Policy performance' : 'Where delays clustered'}</h1>
+        <p>1 July – 26 August 2018 · {Object.keys(days).length} active days · {format(metrics.orders)} orders</p>
+      </div>
+      <div className="segments report-tabs" role="group" aria-label="Performance view">
+        <button aria-pressed={policies} onClick={() => navigate('performance')}>
+          <ChartNoAxesCombined size={17} />Policies
+        </button>
+        <button aria-pressed={!policies} onClick={() => navigate('segments')}>
+          <Layers size={16} />Segments
+        </button>
+      </div>
+    </div>
+    {policies ? <PolicyReport {...props} /> : <Segments data={props.data} />}
+  </>
+}
+
+function PolicyReport({ data, capacity, setCapacity }: PolicyProps) {
   const { metrics: m, days } = data
   const report = useMemo(() => compare(days, capacity), [days, capacity])
   const diff = report.deadline - report.risk
   return <>
-    <div className="page-title">
-      <div>
-        <h1>Policy performance</h1>
-        <p>1 July – 26 August 2018 · {Object.keys(days).length} active days · {format(m.orders)} orders</p>
-      </div>
-      <button className="primary" onClick={goBack}>Try a single day <ArrowRight size={17} /></button>
-    </div>
     <div className="report-layout">
       <section className="panel trend">
         <h2><BarChart3 size={20} />Late orders flagged over time</h2>

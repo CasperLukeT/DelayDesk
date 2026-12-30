@@ -13,10 +13,11 @@ const Performance = lazy(() => import('./Performance'))
 const Budget = lazy(() => import('./BudgetView'))
 const repo = 'https://github.com/CasperLukeT/DelayDesk'
 
-type Page = 'planner' | 'performance' | 'budget'
+type Page = 'planner' | 'performance' | 'segments' | 'budget'
 
 function currentPage(): Page {
   if (location.hash === '#performance') return 'performance'
+  if (location.hash === '#segments') return 'segments'
   if (location.hash === '#budget') return 'budget'
   return 'planner'
 }
@@ -37,6 +38,7 @@ export default function App({ data }: { data: Replay }) {
   const apiLinks = {
     planner: { label: 'Queue as JSON', url: `/api/v1/queue/${day}?policy=${policy}&capacity=${capacity}&reveal=${revealed}` },
     performance: { label: 'Comparison as JSON', url: `/api/v1/compare?capacity=${capacity}` },
+    segments: { label: 'Segments as JSON', url: './segments.json' },
     budget: { label: 'Source data as JSON', url: '/api/v1/replay' },
   }
 
@@ -61,7 +63,8 @@ export default function App({ data }: { data: Replay }) {
           <button aria-current={page === 'planner' ? 'page' : undefined} onClick={() => navigate('planner')}>
             <LayoutDashboard size={17} />Planner
           </button>
-          <button aria-current={page === 'performance' ? 'page' : undefined} onClick={() => navigate('performance')}>
+          <button aria-current={page === 'performance' || page === 'segments' ? 'page' : undefined}
+            onClick={() => navigate('performance')}>
             <ChartNoAxesCombined size={18} />Performance
           </button>
           <button aria-current={page === 'budget' ? 'page' : undefined} onClick={() => navigate('budget')}>
@@ -107,7 +110,7 @@ export default function App({ data }: { data: Replay }) {
         {page === 'budget'
           ? <Budget days={data.days} capacity={capacity} setCapacity={setCapacity}
               scenario={scenario} setScenario={setScenario} />
-          : <Performance data={data} capacity={capacity} setCapacity={setCapacity} goBack={() => navigate('planner')} />}
+          : <Performance data={data} capacity={capacity} setCapacity={setCapacity} view={page} navigate={navigate} />}
       </Suspense>}
     </main>
     <footer className="shell">

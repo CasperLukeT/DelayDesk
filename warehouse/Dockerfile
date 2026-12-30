@@ -7,6 +7,7 @@ COPY requirements.txt .
 RUN python -m pip install --no-cache-dir --only-binary=:all: -r requirements.txt \
     && chown 10001:10001 /warehouse
 COPY dbt_project.yml profiles.yml load.py schema.sql ./
+COPY export_segments.py segment_report.sql ./
 COPY models/ models/
 COPY tests/ tests/
 USER 10001:10001

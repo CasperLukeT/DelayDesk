@@ -2,7 +2,7 @@
 
 **326 orders came in. You can fast-track 20. Which ones do you pick?**
 
-[**Open the live planner ↗**](https://casperluket.github.io/DelayDesk/) · [Results](#what-changed-in-august) · [Budget simulator](https://casperluket.github.io/DelayDesk/#budget) · [Run locally](#run-locally)
+[**Open the live planner ↗**](https://casperluket.github.io/DelayDesk/) · [Results](#what-changed-in-august) · [Delay patterns](https://casperluket.github.io/DelayDesk/#segments) · [Budget simulator](https://casperluket.github.io/DelayDesk/#budget) · [Run locally](#run-locally)
 
 Choose a dispatch rule, move the capacity slider and reveal which deliveries arrived late. Then see how your choice holds up over 55 active days in a Brazilian marketplace.
 
@@ -21,6 +21,19 @@ In July, the model flagged almost twice as many late deliveries as the earliest-
 Both queues had up to 20 slots per day. They used 1,069 each. Random selection at the same daily limit would flag about 47 late orders on average. [Reproduce the table in SQL](warehouse/policy_report.sql).
 
 **Dispatch recommendation.** Keep earliest deadline as the default operating rule while monitoring the model alongside it. Before paying to expedite orders, run an experiment to measure how often faster shipping actually prevents a late delivery. Historical records only tell us what arrived late.
+
+## Where would you investigate first?
+
+Start with deliveries to **São Paulo state**. Its late rate rose from 3.4% in July to 9.6% over 1–26 August. Across the rest of Brazil, the rate moved from 3.1% to 3.5%. Of the 383 late orders going to São Paulo across both periods, 339 also shipped from there.
+
+Open [Segments](https://casperluket.github.io/DelayDesk/#segments) to compare destinations, categories and sellers. Sort by volume or late rate, raise the minimum order count and download the affected orders for a closer look.
+
+<details>
+<summary>See the São Paulo breakdown</summary>
+
+[![July and August late rates for São Paulo alongside destination volumes and forecast delays](https://casperluket.github.io/DelayDesk/segments.png)](https://casperluket.github.io/DelayDesk/#segments)
+
+</details>
 
 ## Would faster shipping pay for itself?
 

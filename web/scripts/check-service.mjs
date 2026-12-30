@@ -46,6 +46,39 @@ try {
   await page.getByText('Full dataset', { exact: true }).click()
   await page.getByText(/95,121 of 99,441 orders eligible/).waitFor()
 
+  await page.getByRole('button', { name: 'Segments', exact: true }).click()
+  const details = page.getByRole('region', { name: 'Segment details' })
+  await details.getByText('88 late out of 2,574 orders').waitFor()
+  await details.getByText('295 late out of 3,072 orders').waitFor()
+  await page.getByText('Check orders within São Paulo').waitFor()
+  const csv = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Export 383 late orders' }).click()
+  const file = await csv
+  assert.equal(file.suggestedFilename(), 'delaydesk-destination-sp-late.csv')
+  let contents = ''
+  for await (const chunk of await file.createReadStream()) contents += chunk.toString()
+  const ids = contents.split('\r\n').slice(1).map(row => row.split('","')[1])
+  const expected = Object.values(data.days).flat().filter(o => o.to === 'SP' && o.delay > 0)
+  assert.deepEqual(ids.sort(), expected.map(o => o.id).sort())
+  await page.getByRole('button', { name: 'Category', exact: true }).click()
+  await details.getByText('Health & beauty').waitFor()
+  await page.getByRole('button', { name: 'Seller', exact: true }).click()
+  await page.getByText(/82 of 1,577 groups/).waitFor()
+  await page.getByLabel('Minimum orders').selectOption('100')
+  await page.getByText(/12 of 1,577 groups/).waitFor()
+  await page.getByLabel('Find a group').fill('B2618FB3')
+  await details.getByText('#B2618FB3').waitFor()
+  await page.getByLabel('Find a group').fill('')
+  await page.getByRole('button', { name: 'Destination', exact: true }).click()
+  await page.getByRole('button', { name: 'Rio de Janeiro', exact: true }).click()
+  await details.getByText('Rio de Janeiro').waitFor()
+  for (const width of [942, 600, 390, 320, 1280]) {
+    await page.setViewportSize({ width, height: 800 })
+    await page.waitForFunction(() => [...document.querySelectorAll('body, section')].every(
+      element => element.scrollWidth <= element.clientWidth + 1,
+    ))
+  }
+
   await page.getByRole('button', { name: 'Budget', exact: true }).click()
   const breakdown = page.getByRole('table', { name: 'Estimated costs by policy' })
   const deadlineRow = breakdown.getByRole('row').filter({ hasText: 'Earliest deadline' })

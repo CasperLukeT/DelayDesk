@@ -15,6 +15,10 @@ try {
     const coverage = page.getByRole('region', { name: 'Order coverage' })
     await coverage.screenshot({ path: 'dist/coverage.png', animations: 'disabled' })
 
+    await page.goto('http://127.0.0.1:4173/#segments')
+    await page.getByRole('region', { name: 'Investigation' }).waitFor()
+    await page.screenshot({ path: 'dist/segments.png', animations: 'disabled', fullPage: true })
+
     await page.goto('http://127.0.0.1:4173/#budget')
     await page.getByRole('region', { name: 'Estimated net benefit' }).locator('.recharts-line-curve').first().waitFor()
     await page.screenshot({ path: 'dist/budget.png', animations: 'disabled', fullPage: true })

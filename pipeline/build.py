@@ -22,6 +22,18 @@ CATEGORIES = {
     "cool_stuff": "Lifestyle", "construction_tools_construction": "Construction tools",
     "home_confort": "Home comfort", "consoles_games": "Games & consoles",
     "fashion_bags_accessories": "Bags & accessories", "perfumery": "Fragrances",
+    "arts_and_craftmanship": "Arts & crafts", "books_general_interest": "General books",
+    "books_imported": "Imported books", "books_technical": "Technical books",
+    "construction_tools_lights": "Work lighting", "construction_tools_safety": "Safety equipment",
+    "costruction_tools_garden": "Landscaping tools", "costruction_tools_tools": "General tools",
+    "fashio_female_clothing": "Women's clothing", "fashion_male_clothing": "Men's clothing",
+    "fashion_shoes": "Footwear", "fashion_sport": "Sportswear",
+    "fashion_underwear_beach": "Underwear & swimwear", "cine_photo": "Photo & video",
+    "dvds_blu_ray": "DVDs & Blu-ray", "market_place": "Marketplace",
+    "furniture_bedroom": "Bedroom furniture", "furniture_living_room": "Living room furniture",
+    "furniture_mattress_and_upholstery": "Mattresses & upholstery",
+    "kitchen_dining_laundry_garden_furniture": "Kitchen, dining, laundry & garden furniture",
+    "small_appliances_home_oven_and_coffee": "Ovens & coffee makers",
 }
 
 
